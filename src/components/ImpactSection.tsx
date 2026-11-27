@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { motion } from "motion/react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { Marquee } from "@/components/ui/marquee"
@@ -79,8 +78,6 @@ const TECH_TAGS = [
 ]
 
 export function ImpactSection() {
-  const [activeQuote, setActiveQuote] = useState(0)
-
   return (
     <section
       id="impact"
@@ -132,31 +129,22 @@ export function ImpactSection() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {TESTIMONIALS.map((t, i) => {
-              const isActive = i === activeQuote
-              return (
-                <motion.button
-                  key={t.name}
-                  type="button"
-                  onClick={() => setActiveQuote(i)}
-                  whileHover={{ y: -4 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex flex-col justify-between rounded-3xl p-6 text-left transition-colors duration-200"
-                  style={{
-                    backgroundColor: isActive ? "#FDE047" : "#FFFFFF",
-                    color: "#111315",
-                  }}
-                >
-                  <p className="text-sm leading-relaxed font-medium">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <div className="mt-6 border-t border-black/10 pt-4">
-                    <div className="text-sm font-semibold">{t.name}</div>
-                    <div className="text-xs opacity-75">{t.role}</div>
-                  </div>
-                </motion.button>
-              )
-            })}
+            {TESTIMONIALS.map((t) => (
+              <motion.div
+                key={t.name}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="flex flex-col justify-between rounded-3xl bg-white p-6 text-left text-[#111315] transition-colors duration-200 hover:bg-[#FDE047]"
+              >
+                <p className="text-sm leading-relaxed font-medium">
+                  &ldquo;{t.quote}&rdquo;
+                </p>
+                <div className="mt-6 border-t border-black/10 pt-4">
+                  <div className="text-sm font-semibold">{t.name}</div>
+                  <div className="text-xs opacity-75">{t.role}</div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </BlurFade>
       </div>
