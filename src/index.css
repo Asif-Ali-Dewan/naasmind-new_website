@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --font-display: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --font-sans: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+  --color-raised: #f6f8f7;
+  --color-ink: #111315;
+  --color-ink-secondary: #525860;
+  --color-ink-muted: #868e96;
+  --color-accent: #00d664;
+  --color-accent-bright: #00ea6a;
+  --color-accent-deep: #047857;
+  --color-accent-soft: #dcfce7;
+}
+
+:root {
+  --shadow-border:
+    0px 0px 0px 1px rgba(17, 19, 21, 0.06),
+    0px 2px 4px -1px rgba(17, 19, 21, 0.04),
+    0px 6px 14px 0px rgba(17, 19, 21, 0.03);
+  --shadow-border-hover:
+    0px 0px 0px 1px rgba(17, 19, 21, 0.1),
+    0px 14px 34px -6px rgba(17, 19, 21, 0.08),
+    0px 4px 10px 0px rgba(17, 19, 21, 0.04);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.03em;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+}
+
+.surface-card {
+  box-shadow: var(--shadow-border);
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surface-card:hover {
+  box-shadow: var(--shadow-border-hover);
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
+.animate-marquee {
+  animation: marquee var(--duration, 32s) linear infinite;
+}
