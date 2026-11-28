@@ -35,6 +35,8 @@ const FOOTER_COLUMNS = [
       { label: "How We Work", href: "#bento" },
       { label: "Global Culture", href: "#culture" },
       { label: "Client Voices", href: "#impact" },
+      { label: "Career", href: "#career" },
+      { label: "Policy", href: "#policy" },
       { label: "naasmind.com", href: "https://www.naasmind.com/", external: true },
     ],
   },
@@ -158,7 +160,7 @@ export function FooterSection() {
           <span>
             © {new Date().getFullYear()} Naasmind Limited. Connecting Tech &amp; People.
           </span>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <a
               href="https://www.naasmind.com/"
               target="_blank"
@@ -169,6 +171,12 @@ export function FooterSection() {
             </a>
             <a href="mailto:info@naasmind.com" className="hover:text-white">
               Email
+            </a>
+            <a href="#career" className="hover:text-white">
+              Career
+            </a>
+            <a href="#policy" className="hover:text-white">
+              Policy
             </a>
             <a href="#flagship" className="hover:text-white">
               Work

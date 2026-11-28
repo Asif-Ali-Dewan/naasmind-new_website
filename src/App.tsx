@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import Lenis from "lenis"
 import { SmoothCursor } from "@/components/ui/smooth-cursor"
 import { ScrollProgress } from "@/components/ui/scroll-progress"
@@ -16,8 +16,38 @@ import { CapabilitiesMatrix } from "@/components/CapabilitiesMatrix"
 import { StudioCulture } from "@/components/StudioCulture"
 import { ImpactSection } from "@/components/ImpactSection"
 import { FooterSection } from "@/components/FooterSection"
+import { CareersPage } from "@/components/CareersPage"
+import { PolicyPage } from "@/components/PolicyPage"
+
+type ActivePage = "home" | "career" | "policy"
+
+function getPageFromHash(): ActivePage {
+  const hash = window.location.hash
+  if (hash === "#career") return "career"
+  if (hash === "#policy") return "policy"
+  return "home"
+}
 
 export function App() {
+  const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash())
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = getPageFromHash()
+      setActivePage(next)
+      if (next !== "home") {
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
+      }
+    }
+    window.addEventListener("hashchange", onHashChange)
+    return () => window.removeEventListener("hashchange", onHashChange)
+  }, [])
+
+  const handleBackHome = () => {
+    window.location.hash = ""
+    setActivePage("home")
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
+  }
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.15,
@@ -44,7 +74,16 @@ export function App() {
       <ScrollPercentageRing />
       <Navbar />
 
-      <main>
+      {activePage === "career" ? (
+        <main>
+          <CareersPage onBackHome={handleBackHome} />
+        </main>
+      ) : activePage === "policy" ? (
+        <main>
+          <PolicyPage onBackHome={handleBackHome} />
+        </main>
+      ) : (
+        <main>
         {/* 1. Light (#F7F8F6) */}
         <div data-cursor-color="#00D664">
           <HeroSection />
@@ -108,7 +147,8 @@ export function App() {
         <div data-cursor-color="#A3E635">
           <StudioCulture />
         </div>
-      </main>
+        </main>
+      )}
 
       {/* 12. White (#FFFFFF) + Emerald CTA */}
       <div data-cursor-color="#111315">
