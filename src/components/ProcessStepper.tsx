@@ -49,25 +49,22 @@ export function ProcessStepper() {
   return (
     <section
       data-cursor-color={isLight ? "#111315" : "#FFFFFF"}
-      className={`py-24 transition-colors duration-300 md:py-32 ${
-        isLight ? "text-[#111315]" : "text-white"
-      }`}
+      className={`py-24 transition-colors duration-300 md:py-32 ${isLight ? "text-[#111315]" : "text-white"
+        }`}
       style={{ backgroundColor: colors.process }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <span
-              className={`font-mono text-xs font-semibold tracking-wider uppercase ${
-                isLight ? "text-[#525860]" : "text-white/80"
-              }`}
+              className={`font-mono text-xs font-semibold tracking-wider uppercase ${isLight ? "text-[#525860]" : "text-white/80"
+                }`}
             >
               How a project moves
             </span>
             <h2
-              className={`mt-2 text-4xl font-semibold tracking-tight md:text-5xl ${
-                isLight ? "text-[#111315]" : "text-white"
-              }`}
+              className={`mt-2 text-4xl font-semibold tracking-tight md:text-5xl ${isLight ? "text-[#111315]" : "text-white"
+                }`}
             >
               Twelve weeks from workshop to launch.
             </h2>
@@ -75,9 +72,8 @@ export function ProcessStepper() {
 
           <div className="flex flex-wrap items-center gap-3 lg:col-span-7 lg:justify-end">
             <div
-              className={`inline-flex items-center gap-2 rounded-full p-2 backdrop-blur-xs ${
-                isLight ? "bg-black/[0.06]" : "bg-white/15"
-              }`}
+              className={`inline-flex items-center gap-2 rounded-full p-2 backdrop-blur-xs ${isLight ? "bg-black/[0.06]" : "bg-white/15"
+                }`}
             >
               {STEPS.map((step) => {
                 const isSelected = step.id === activeId
@@ -101,9 +97,8 @@ export function ProcessStepper() {
                       <motion.span
                         layoutId="process-step-pill"
                         transition={MAGIC_MOVE_SPRING}
-                        className={`absolute inset-0 rounded-full ${
-                          isLight ? "bg-[#111315]" : "bg-white"
-                        }`}
+                        className={`absolute inset-0 rounded-full ${isLight ? "bg-[#111315]" : "bg-white"
+                          }`}
                       />
                     )}
                     <span className="relative z-10">{step.num}</span>
