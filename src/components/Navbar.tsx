@@ -5,8 +5,47 @@ export function Navbar() {
     <header className="sticky top-4 z-40 mx-auto max-w-6xl px-4">
       <div className="surface-card flex h-16 items-center justify-between rounded-full bg-white/90 px-4 pl-5 backdrop-blur-md">
         <a href="#" className="group flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111315] transition-transform duration-200 group-hover:scale-105">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#00EA6A]" />
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#111315] p-1 transition-transform duration-200 group-hover:scale-105">
+            <svg
+              viewBox="0 0 32 32"
+              className="h-full w-full"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              {/* Top-left white wing */}
+              <polygon
+                points="6,6.4 8.2,6.4 16.4,14.6 11.8,19.2 6,13.4"
+                fill="#FFFFFF"
+                stroke="#FFFFFF"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              {/* Bottom-left green wedge */}
+              <polygon
+                points="6,17.4 6,26 14.6,26"
+                fill="#22C55E"
+                stroke="#22C55E"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              {/* Diagonal green bar */}
+              <polygon
+                points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
+                fill="#00EA6A"
+                stroke="#00EA6A"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              {/* Bottom-right white wedge */}
+              <polygon
+                points="16,26 26,26 26,16"
+                fill="#FFFFFF"
+                stroke="#FFFFFF"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
           <span className="text-base font-semibold tracking-tight text-[#111315]">
             naasmind
