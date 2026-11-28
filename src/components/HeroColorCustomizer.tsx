@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { Check, Copy, Palette, RotateCcw, Shuffle, SlidersHorizontal } from "lucide-react"
-import { SECTION_LABELS, useThemeColors } from "@/context/ThemeColorContext"
+import { PALETTE_PRESETS, SECTION_LABELS, useThemeColors } from "@/context/ThemeColorContext"
 
 const BASE_PRESETS = [
   { name: "Mist", hex: "#F7F8F6" },
@@ -19,9 +19,11 @@ export function HeroColorCustomizer() {
     baseColor,
     harmonyInfo,
     contrastScore,
+    activePresetId,
     applyToAllSections,
     setApplyToAllSections,
     applyBaseColor,
+    applyPalettePreset,
     setSectionColor,
     randomizeBase,
     randomizeAllSections,
@@ -155,6 +157,52 @@ export function HeroColorCustomizer() {
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
         </div>
+      </div>
+
+      {/* Saved Full-Site Palette Presets */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-black/[0.06] pt-3">
+        <span className="font-mono text-[10px] font-semibold tracking-wider text-[#525860] uppercase">
+          Saved Presets
+        </span>
+
+        {PALETTE_PRESETS.map((preset) => {
+          const isActive = activePresetId === preset.id
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => applyPalettePreset(preset.id)}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+                isActive
+                  ? "border-[#111315] bg-[#111315] text-white"
+                  : "border-black/10 bg-[#F7F8F6] text-[#111315] hover:border-black/30"
+              }`}
+            >
+              <span className="flex -space-x-1">
+                {preset.preview.map((hex, i) => (
+                  <span
+                    key={i}
+                    className="h-3.5 w-3.5 rounded-full border border-black/20"
+                    style={{ backgroundColor: hex }}
+                  />
+                ))}
+              </span>
+              <span>{preset.name}</span>
+            </button>
+          )
+        })}
+
+        <button
+          type="button"
+          onClick={resetColors}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+            activePresetId === null && harmonyInfo === "Default Studio"
+              ? "border-[#111315] bg-[#111315] text-[#00EA6A]"
+              : "border-black/10 bg-[#F7F8F6] text-[#525860] hover:text-[#111315]"
+          }`}
+        >
+          <span>Original</span>
+        </button>
       </div>
 
       {/* Expandable Per-Section Fine Tuner */}

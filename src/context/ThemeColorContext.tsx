@@ -36,6 +36,73 @@ export const DEFAULT_SECTION_COLORS: SectionColors = {
   footer: "#38BDF8",
 }
 
+export interface PalettePreset {
+  id: string
+  name: string
+  preview: [string, string, string]
+  colors: SectionColors
+}
+
+export const PALETTE_PRESETS: PalettePreset[] = [
+  {
+    id: "editorial-obsidian",
+    name: "Editorial Obsidian",
+    preview: ["#F7F8F6", "#111315", "#00D664"],
+    colors: {
+      hero: "#F7F8F6",
+      marquee: "#00D664",
+      flagship: "#FFFFFF",
+      disciplines: "#111315",
+      projects: "#F7F8F6",
+      impact: "#18181B",
+      motion: "#FFFFFF",
+      process: "#1E293B",
+      capabilities: "#F7F8F6",
+      story: "#00D664",
+      culture: "#FFFFFF",
+      footer: "#DCFCE7",
+    },
+  },
+  {
+    id: "tokyo-slate",
+    name: "Tokyo Slate",
+    preview: ["#F3F6F4", "#064E3B", "#0F172A"],
+    colors: {
+      hero: "#F3F6F4",
+      marquee: "#00D664",
+      flagship: "#FFFFFF",
+      disciplines: "#064E3B",
+      projects: "#F3F6F4",
+      impact: "#0F172A",
+      motion: "#FFFFFF",
+      process: "#0F766E",
+      capabilities: "#F3F6F4",
+      story: "#A3E635",
+      culture: "#FFFFFF",
+      footer: "#BAE6FD",
+    },
+  },
+  {
+    id: "warm-cobalt",
+    name: "Warm Cobalt",
+    preview: ["#FAF8F5", "#1D4ED8", "#2563EB"],
+    colors: {
+      hero: "#FAF8F5",
+      marquee: "#00D664",
+      flagship: "#FFFFFF",
+      disciplines: "#1D4ED8",
+      projects: "#FAF8F5",
+      impact: "#1E293B",
+      motion: "#FFFFFF",
+      process: "#2563EB",
+      capabilities: "#FAF8F5",
+      story: "#DCFCE7",
+      culture: "#F3EFE8",
+      footer: "#DBEAFE",
+    },
+  },
+]
+
 export const SECTION_LABELS: { key: SectionKey; label: string; kind: "base" | "accent" }[] = [
   { key: "hero", label: "Hero", kind: "base" },
   { key: "marquee", label: "Ticker Strip", kind: "accent" },
@@ -66,9 +133,11 @@ interface ThemeColorContextValue {
   baseColor: string
   harmonyInfo: string
   contrastScore: number
+  activePresetId: string | null
   applyToAllSections: boolean
   setApplyToAllSections: (val: boolean) => void
   applyBaseColor: (hex: string, forceAll?: boolean, label?: string) => void
+  applyPalettePreset: (presetId: string) => void
   setSectionColor: (key: SectionKey, hex: string) => void
   randomizeBase: () => void
   randomizeAllSections: () => void
@@ -81,6 +150,7 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
   const [colors, setColors] = useState<SectionColors>(DEFAULT_SECTION_COLORS)
   const [baseColor, setBaseColor] = useState<string>(DEFAULT_SECTION_COLORS.hero)
   const [harmonyInfo, setHarmonyInfo] = useState<string>("Default Studio")
+  const [activePresetId, setActivePresetId] = useState<string | null>(null)
   const [contrastScore, setContrastScore] = useState<number>(() =>
     Number(contrastRatio(DEFAULT_SECTION_COLORS.hero, "#111315").toFixed(1))
   )
@@ -89,6 +159,7 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
   const applyBaseColor = (hex: string, forceAll?: boolean, label?: string) => {
     const normalized = hex.toUpperCase()
     setBaseColor(normalized)
+    setActivePresetId(null)
     setHarmonyInfo(label ?? "Custom Base")
     setContrastScore(Number(contrastRatio(normalized, "#111315").toFixed(1)))
 
@@ -123,8 +194,19 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
     })
   }
 
+  const applyPalettePreset = (presetId: string) => {
+    const preset = PALETTE_PRESETS.find((p) => p.id === presetId)
+    if (!preset) return
+    setActivePresetId(preset.id)
+    setBaseColor(preset.colors.hero)
+    setHarmonyInfo(preset.name)
+    setContrastScore(Number(contrastRatio(preset.colors.hero, "#111315").toFixed(1)))
+    setColors(preset.colors)
+  }
+
   const setSectionColor = (key: SectionKey, hex: string) => {
     const normalized = hex.toUpperCase()
+    setActivePresetId(null)
     if (key === "hero") {
       setBaseColor(normalized)
       setContrastScore(Number(contrastRatio(normalized, "#111315").toFixed(1)))
@@ -140,6 +222,7 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
 
   const randomizeAllSections = () => {
     const result = generateExpertHarmonyPalette()
+    setActivePresetId(null)
     setBaseColor(result.baseColor)
     setHarmonyInfo(result.strategy)
     setContrastScore(result.contrast)
@@ -147,6 +230,7 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
   }
 
   const resetColors = () => {
+    setActivePresetId(null)
     setBaseColor(DEFAULT_SECTION_COLORS.hero)
     setHarmonyInfo("Default Studio")
     setContrastScore(Number(contrastRatio(DEFAULT_SECTION_COLORS.hero, "#111315").toFixed(1)))
@@ -160,9 +244,11 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
         baseColor,
         harmonyInfo,
         contrastScore,
+        activePresetId,
         applyToAllSections,
         setApplyToAllSections,
         applyBaseColor,
+        applyPalettePreset,
         setSectionColor,
         randomizeBase,
         randomizeAllSections,
