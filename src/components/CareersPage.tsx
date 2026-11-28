@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeft, ArrowUpRight, Briefcase, Clock, MapPin } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Minus, Plus } from "lucide-react"
 
 export type JobCategory = "All" | "Design" | "Development" | "Product" | "Marketing" | "Content"
 
@@ -9,10 +9,12 @@ interface JobOpening {
   title: string
   category: Exclude<JobCategory, "All">
   location: string
-  type: string
-  experience: string
-  summary: string
-  tags: string[]
+  jobType: string
+  level: string
+  compensation: string
+  about: string
+  responsibilities: string[]
+  qualifications: string[]
   accent: string
   accentText: string
 }
@@ -32,11 +34,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Senior UI/UX & Product Designer",
     category: "Design",
     location: "Dhaka / Hybrid",
-    type: "Full-time",
-    experience: "3+ yrs",
-    summary:
-      "Lead end-to-end product design across mobile apps, SaaS dashboards, and scalable Figma design systems.",
-    tags: ["Figma", "Design Systems", "Prototyping"],
+    jobType: "Full-time",
+    level: "Senior (3+ yrs)",
+    compensation: "Competitive · Performance Bonus",
+    about:
+      "Lead end-to-end product design across mobile apps, SaaS dashboards, and scalable Figma design systems for global clients.",
+    responsibilities: [
+      "Own user flows, wireframes, high-fidelity UI, and interactive prototypes from concept to launch.",
+      "Maintain and evolve multi-brand component libraries and design tokens in Figma.",
+      "Collaborate directly with Flutter, React, and 3D motion engineers during sprint handoffs.",
+    ],
+    qualifications: [
+      "3+ years designing shipped mobile or SaaS web products with a strong portfolio.",
+      "Deep mastery of Figma, auto-layout systems, typography, and micro-interaction specs.",
+      "Clear communication skills and comfort presenting design rationale to stakeholders.",
+    ],
     accent: "#2563EB",
     accentText: "#FFFFFF",
   },
@@ -45,11 +57,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "3D Motion & Visual Designer",
     category: "Design",
     location: "Dhaka / Remote",
-    type: "Full-time",
-    experience: "2+ yrs",
-    summary:
-      "Craft tactile 3D product renders, brand motion identities, and 60fps launch visuals for web and mobile.",
-    tags: ["Blender", "After Effects", "Three.js"],
+    jobType: "Full-time",
+    level: "Mid – Senior (2+ yrs)",
+    compensation: "Competitive · Gear Allowance",
+    about:
+      "Craft tactile 3D product renders, brand motion identities, and 60fps launch visuals that give digital products a distinct edge.",
+    responsibilities: [
+      "Design and animate 3D assets, hero scenes, and product launch films.",
+      "Partner with frontend engineers to translate motion concepts into lightweight web animations.",
+      "Establish motion guidelines and visual language across client brand identities.",
+    ],
+    qualifications: [
+      "2+ years in Blender, Cinema 4D, or After Effects with a reel of shipped work.",
+      "Understanding of real-time web 3D constraints (Three.js / WebGL / Lottie).",
+      "Strong eye for lighting, materials, pacing, and editorial composition.",
+    ],
     accent: "#2563EB",
     accentText: "#FFFFFF",
   },
@@ -58,11 +80,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Senior Flutter & Mobile Engineer",
     category: "Development",
     location: "Dhaka / Hybrid",
-    type: "Full-time",
-    experience: "3+ yrs",
-    summary:
-      "Architect native-feel iOS and Android applications with real-time tracking, smooth animations, and clean state.",
-    tags: ["Flutter", "Dart", "iOS & Android"],
+    jobType: "Full-time",
+    level: "Senior (3+ yrs)",
+    compensation: "Competitive · Annual Review",
+    about:
+      "Architect native-feel iOS and Android applications with real-time tracking, smooth 60fps animations, and resilient state management.",
+    responsibilities: [
+      "Build and ship production Flutter apps with clean architecture and modular packages.",
+      "Integrate real-time APIs, maps, push notifications, and payment gateways.",
+      "Optimize app startup, frame rendering, and handle App Store & Play Store releases.",
+    ],
+    qualifications: [
+      "3+ years building production mobile apps in Flutter & Dart.",
+      "Solid experience with state management (Riverpod/Bloc), REST/GraphQL, and native bridges.",
+      "Track record of shipping polished, high-retention consumer or on-demand apps.",
+    ],
     accent: "#00D664",
     accentText: "#111315",
   },
@@ -71,11 +103,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Full-Stack React & TypeScript Engineer",
     category: "Development",
     location: "Dhaka / Saitama",
-    type: "Full-time",
-    experience: "2+ yrs",
-    summary:
-      "Build high-speed web platforms, interactive Motion UIs, and resilient APIs for global SaaS clients.",
-    tags: ["React", "TypeScript", "Node.js"],
+    jobType: "Full-time",
+    level: "Mid – Senior (2+ yrs)",
+    compensation: "Competitive · Remote Flexibility",
+    about:
+      "Build high-speed web platforms, interactive Motion UIs, and scalable backend APIs for global SaaS and enterprise products.",
+    responsibilities: [
+      "Develop responsive, accessible React & TypeScript interfaces with Tailwind and Motion.",
+      "Design and maintain backend services, databases, and third-party API integrations.",
+      "Ensure high Core Web Vitals, clean code reviews, and automated build reliability.",
+    ],
+    qualifications: [
+      "2+ years with React, TypeScript, and modern Node.js or full-stack frameworks.",
+      "Strong grasp of CSS architecture, state management, and REST/SQL fundamentals.",
+      "Comfort working across both frontend polish and backend reliability.",
+    ],
     accent: "#00D664",
     accentText: "#111315",
   },
@@ -84,11 +126,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Technical Product Manager",
     category: "Product",
     location: "Dhaka / Remote",
-    type: "Full-time",
-    experience: "3+ yrs",
-    summary:
-      "Own product roadmaps from discovery workshops to App Store & web launches alongside design and engineering.",
-    tags: ["Roadmaps", "User Research", "Agile"],
+    jobType: "Full-time",
+    level: "Mid – Senior (3+ yrs)",
+    compensation: "Competitive · Leadership Track",
+    about:
+      "Own product roadmaps from discovery workshops to App Store and web launches alongside our engineering and design teams.",
+    responsibilities: [
+      "Define PRDs, sprint priorities, and release milestones across multi-platform builds.",
+      "Run weekly client and stakeholder syncs to align scope, timeline, and product goals.",
+      "Track post-launch metrics and iterate on user feedback to drive retention.",
+    ],
+    qualifications: [
+      "3+ years managing software or digital agency products from 0-to-1.",
+      "Ability to read technical architecture, API flows, and UX prototypes fluently.",
+      "Structured communication, sharp prioritization, and calm execution under deadlines.",
+    ],
     accent: "#6366F1",
     accentText: "#FFFFFF",
   },
@@ -97,11 +149,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Product Strategist & UX Researcher",
     category: "Product",
     location: "Hybrid",
-    type: "Full-time",
-    experience: "2+ yrs",
-    summary:
-      "Translate complex user workflows into clear product specs, usability benchmarks, and validation sprints.",
-    tags: ["Discovery", "Analytics", "Wireframing"],
+    jobType: "Full-time",
+    level: "Mid-Level (2+ yrs)",
+    compensation: "Competitive · Research Budget",
+    about:
+      "Translate complex business problems and user behaviors into clear product specs, usability benchmarks, and validation sprints.",
+    responsibilities: [
+      "Conduct user interviews, competitive audits, and usability testing sessions.",
+      "Synthesize insights into actionable product briefs, user journeys, and IA maps.",
+      "Support discovery workshops for new SaaS, fintech, and mobility ventures.",
+    ],
+    qualifications: [
+      "2+ years in product strategy, UX research, or business analysis for digital products.",
+      "Experience turning qualitative and quantitative data into clear product decisions.",
+      "Strong analytical writing and workshop facilitation skills.",
+    ],
     accent: "#6366F1",
     accentText: "#FFFFFF",
   },
@@ -110,11 +172,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Growth & Performance Marketing Lead",
     category: "Marketing",
     location: "Dhaka / Remote",
-    type: "Full-time",
-    experience: "3+ yrs",
-    summary:
-      "Drive user acquisition, funnel optimization, and launch campaigns for our flagship SaaS and consumer apps.",
-    tags: ["Growth", "Paid Media", "SEO / ASO"],
+    jobType: "Full-time",
+    level: "Senior (3+ yrs)",
+    compensation: "Competitive · Performance Incentives",
+    about:
+      "Drive user acquisition, funnel optimization, and launch campaigns for our flagship SaaS platforms and consumer mobile apps.",
+    responsibilities: [
+      "Plan and execute multi-channel acquisition campaigns across search, social, and ASO.",
+      "Analyze conversion funnels, CAC/LTV, and retention cohorts to scale winning channels.",
+      "Collaborate with product and content teams on high-converting launch pages.",
+    ],
+    qualifications: [
+      "3+ years in growth or performance marketing for SaaS or mobile applications.",
+      "Hands-on experience with analytics, A/B testing, SEO/ASO, and paid media.",
+      "Data-driven mindset paired with strong creative instincts.",
+    ],
     accent: "#F43F5E",
     accentText: "#FFFFFF",
   },
@@ -123,11 +195,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Brand Partnerships & Outreach Specialist",
     category: "Marketing",
     location: "Remote",
-    type: "Full-time",
-    experience: "2+ yrs",
-    summary:
-      "Connect with global founders and enterprise teams in Japan, Europe, and North America to grow studio partnerships.",
-    tags: ["B2B Outreach", "Positioning", "CRM"],
+    jobType: "Full-time",
+    level: "Mid-Level (2+ yrs)",
+    compensation: "Base + Commission",
+    about:
+      "Connect with global founders and enterprise teams across Japan, Europe, and North America to grow Naasmind studio partnerships.",
+    responsibilities: [
+      "Identify and qualify high-fit product and engineering partnership opportunities.",
+      "Craft tailored outreach sequences, pitch decks, and capability proposals.",
+      "Manage pipeline health and coordinate discovery calls with studio leads.",
+    ],
+    qualifications: [
+      "2+ years in B2B partnerships, agency business development, or SaaS sales.",
+      "Excellent written and spoken English communication.",
+      "Self-starter who understands web, mobile, and product design value propositions.",
+    ],
     accent: "#F43F5E",
     accentText: "#FFFFFF",
   },
@@ -136,11 +218,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Technical & Product Copywriter",
     category: "Content",
     location: "Remote",
-    type: "Full-time",
-    experience: "2+ yrs",
-    summary:
-      "Write crisp UX microcopy, case studies, launch narratives, and documentation that make complex tech human.",
-    tags: ["UX Writing", "Case Studies", "Storytelling"],
+    jobType: "Full-time",
+    level: "Mid-Level (2+ yrs)",
+    compensation: "Competitive · Flexible Hours",
+    about:
+      "Write crisp UX microcopy, deep-dive case studies, launch narratives, and documentation that make complex technology feel human.",
+    responsibilities: [
+      "Author product case studies, landing page copy, and UX interface microcopy.",
+      "Interview engineers and designers to turn technical builds into clear stories.",
+      "Maintain consistent editorial tone across web, pitch decks, and product docs.",
+    ],
+    qualifications: [
+      "2+ years writing for tech products, software studios, or SaaS brands.",
+      "Portfolio demonstrating clear, concise, jargon-free product storytelling.",
+      "Strong research habits and attention to rhythm and structure.",
+    ],
     accent: "#0891B2",
     accentText: "#FFFFFF",
   },
@@ -149,11 +241,21 @@ const JOB_OPENINGS: JobOpening[] = [
     title: "Social Media & Video Content Creator",
     category: "Content",
     location: "Dhaka",
-    type: "Full-time",
-    experience: "1+ yrs",
-    summary:
-      "Produce short-form product reels, studio culture stories, and visual launch teasers across social channels.",
-    tags: ["Short-Form Video", "Reels", "Editing"],
+    jobType: "Full-time",
+    level: "Junior – Mid (1+ yrs)",
+    compensation: "Competitive · Studio Equipment",
+    about:
+      "Produce short-form product reels, studio culture stories, and visual launch teasers that showcase our craft across social channels.",
+    responsibilities: [
+      "Script, shoot, and edit short-form product demos and behind-the-scenes studio reels.",
+      "Manage publishing calendars and community engagement across LinkedIn, Instagram, and X.",
+      "Partner with designers to keep every visual frame on-brand.",
+    ],
+    qualifications: [
+      "1+ years creating engaging tech, design, or brand video content.",
+      "Proficiency in Premiere Pro, CapCut, or DaVinci Resolve plus basic motion graphics.",
+      "Strong sense of visual storytelling, pacing, and social trends.",
+    ],
     accent: "#0891B2",
     accentText: "#FFFFFF",
   },
@@ -165,6 +267,7 @@ interface CareersPageProps {
 
 export function CareersPage({ onBackHome }: CareersPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<JobCategory>("All")
+  const [openJobId, setOpenJobId] = useState<string>(JOB_OPENINGS[0].id)
 
   const filteredJobs =
     selectedCategory === "All"
@@ -175,6 +278,17 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
     cat === "All"
       ? JOB_OPENINGS.length
       : JOB_OPENINGS.filter((job) => job.category === cat).length
+
+  const handleSelectCategory = (category: JobCategory) => {
+    setSelectedCategory(category)
+    const nextList =
+      category === "All"
+        ? JOB_OPENINGS
+        : JOB_OPENINGS.filter((job) => job.category === category)
+    if (nextList.length > 0 && !nextList.some((j) => j.id === openJobId)) {
+      setOpenJobId(nextList[0].id)
+    }
+  }
 
   return (
     <div className="min-h-screen bg-[#F7F8F6] text-[#111315]">
@@ -225,9 +339,9 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
         </div>
       </section>
 
-      {/* Filter & Job Openings Section */}
+      {/* Filter & Editorial Job Directory */}
       <section className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-        {/* Category Filter Pills */}
+        {/* Category Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-10">
           <div className="flex flex-wrap items-center gap-2.5">
             {CATEGORIES.map((category) => {
@@ -236,7 +350,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
                 <button
                   key={category}
                   type="button"
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => handleSelectCategory(category)}
                   className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                     active
                       ? "bg-[#111315] text-[#00EA6A] shadow-sm"
@@ -261,78 +375,179 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
           </span>
         </div>
 
-        {/* Openings Grid */}
-        <motion.div layout className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {filteredJobs.map((job) => (
-              <motion.article
-                key={job.id}
-                layout
-                initial={{ opacity: 0, y: 16, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className="surface-card group flex flex-col justify-between rounded-3xl bg-white p-6 md:p-7"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Clean Divided List (No Boxy Cards) */}
+        <div className="divide-y divide-black/10 border-y border-black/10">
+          {filteredJobs.map((job) => {
+            const isOpen = openJobId === job.id
+            return (
+              <div key={job.id} className="py-6 md:py-7">
+                {/* Summary Row */}
+                <button
+                  type="button"
+                  onClick={() => setOpenJobId(isOpen ? "" : job.id)}
+                  aria-expanded={isOpen}
+                  className="flex w-full cursor-pointer flex-col justify-between gap-4 text-left md:flex-row md:items-center"
+                >
+                  <div className="flex flex-wrap items-center gap-3 md:gap-5">
                     <span
                       className="rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase"
                       style={{ backgroundColor: job.accent, color: job.accentText }}
                     >
                       {job.category}
                     </span>
+                    <h2 className="text-xl font-semibold tracking-tight text-[#111315] md:text-2xl">
+                      {job.title}
+                    </h2>
+                  </div>
 
-                    <div className="flex items-center gap-3 font-mono text-[11px] text-[#525860]">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3 w-3" />
-                        {job.location}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {job.type}
-                      </span>
+                  <div className="flex items-center justify-between gap-6 md:justify-end">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-[#525860]">
+                      <span>{job.location}</span>
+                      <span className="text-black/20">·</span>
+                      <span>{job.jobType}</span>
+                      <span className="hidden text-black/20 sm:inline">·</span>
+                      <span className="hidden sm:inline">{job.level}</span>
                     </div>
-                  </div>
 
-                  <h2 className="mt-5 text-2xl font-semibold tracking-tight text-[#111315]">
-                    {job.title}
-                  </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#525860]">{job.summary}</p>
-                </div>
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.06] pt-5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F8F6] px-2.5 py-1 font-mono text-[11px] font-medium text-[#111315]">
-                      <Briefcase className="h-3 w-3 text-[#00D664]" />
-                      {job.experience}
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                        isOpen
+                          ? "border-[#111315] bg-[#111315] text-[#00EA6A]"
+                          : "border-black/15 bg-white text-[#111315] hover:border-[#111315]"
+                      }`}
+                    >
+                      {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                     </span>
-                    {job.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-[#F7F8F6] px-2.5 py-1 text-[11px] font-medium text-[#525860]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
                   </div>
+                </button>
 
-                  <a
-                    href={`mailto:info@naasmind.com?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
-                    data-cursor="Apply"
-                    data-cursor-color={job.accent}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#111315] py-2 pr-3 pl-4 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
-                  >
-                    <span>Apply Now</span>
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#00D664] text-[#111315]">
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </a>
-                </div>
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+                {/* Expandable Full Role Details (Part 1 + Part 2) */}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="mt-6 rounded-3xl bg-white p-6 md:p-8">
+                        {/* Part 1: Location, Job Type, Level, Compensation */}
+                        <div className="grid grid-cols-2 gap-5 border-b border-black/[0.08] pb-6 sm:grid-cols-4">
+                          <div>
+                            <div className="font-mono text-[10px] font-semibold tracking-wider text-[#868E96] uppercase">
+                              Location
+                            </div>
+                            <div className="mt-1.5 text-sm font-semibold text-[#111315]">
+                              {job.location}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="font-mono text-[10px] font-semibold tracking-wider text-[#868E96] uppercase">
+                              Job Type
+                            </div>
+                            <div className="mt-1.5 text-sm font-semibold text-[#111315]">
+                              {job.jobType}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="font-mono text-[10px] font-semibold tracking-wider text-[#868E96] uppercase">
+                              Level
+                            </div>
+                            <div className="mt-1.5 text-sm font-semibold text-[#111315]">
+                              {job.level}
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="font-mono text-[10px] font-semibold tracking-wider text-[#868E96] uppercase">
+                              Compensation
+                            </div>
+                            <div className="mt-1.5 text-sm font-semibold text-[#111315]">
+                              {job.compensation}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Part 2: About, Responsibilities, Qualifications */}
+                        <div className="mt-6 space-y-6">
+                          <div>
+                            <h3 className="font-mono text-xs font-semibold tracking-wider text-[#111315] uppercase">
+                              About
+                            </h3>
+                            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#525860]">
+                              {job.about}
+                            </p>
+                          </div>
+
+                          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                            <div>
+                              <h3 className="font-mono text-xs font-semibold tracking-wider text-[#111315] uppercase">
+                                Responsibilities
+                              </h3>
+                              <ul className="mt-3 space-y-2.5">
+                                {job.responsibilities.map((item) => (
+                                  <li
+                                    key={item}
+                                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[#525860]"
+                                  >
+                                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D664]" />
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            <div>
+                              <h3 className="font-mono text-xs font-semibold tracking-wider text-[#111315] uppercase">
+                                Qualifications
+                              </h3>
+                              <ul className="mt-3 space-y-2.5">
+                                {job.qualifications.map((item) => (
+                                  <li
+                                    key={item}
+                                    className="flex items-start gap-2.5 text-sm leading-relaxed text-[#525860]"
+                                  >
+                                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" />
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Apply CTA */}
+                        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-6">
+                          <span className="text-xs text-[#525860]">
+                            Send your CV &amp; portfolio to{" "}
+                            <span className="font-mono font-semibold text-[#111315]">
+                              info@naasmind.com
+                            </span>
+                          </span>
+
+                          <a
+                            href={`mailto:info@naasmind.com?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                            data-cursor="Apply"
+                            data-cursor-color={job.accent}
+                            className="inline-flex items-center gap-2 rounded-full bg-[#111315] py-2.5 pr-3.5 pl-5 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
+                          >
+                            <span>Apply for this role</span>
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#00D664] text-[#111315]">
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </span>
+                          </a>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )
+          })}
+        </div>
       </section>
     </div>
   )
