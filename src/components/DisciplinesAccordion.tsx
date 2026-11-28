@@ -42,7 +42,7 @@ const DISCIPLINES = [
 ]
 
 export function DisciplinesAccordion() {
-  const [openNum, setOpenNum] = useState<string>("03")
+  const [openNum, setOpenNum] = useState<string>("")
 
   return (
     <section
@@ -65,11 +65,7 @@ export function DisciplinesAccordion() {
             const isOpen = openNum === item.num
             return (
               <div key={item.num} className="py-6 md:py-8">
-                <button
-                  type="button"
-                  onClick={() => setOpenNum(isOpen ? "" : item.num)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
-                >
+                <div className="flex w-full items-center justify-between gap-4 text-left">
                   <div className="flex items-baseline gap-6 md:gap-10">
                     <span className="font-mono text-xs font-semibold text-white/70">
                       {item.num}
@@ -83,11 +79,17 @@ export function DisciplinesAccordion() {
                     <span className="hidden font-mono text-xs text-white/80 sm:inline-block">
                       {item.duration}
                     </span>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-[#2563EB]">
+                    <button
+                      type="button"
+                      onClick={() => setOpenNum(isOpen ? "" : item.num)}
+                      aria-expanded={isOpen}
+                      aria-label={isOpen ? `Collapse ${item.title}` : `Expand ${item.title}`}
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/30 text-white transition-colors hover:bg-white hover:text-[#2563EB]"
+                    >
                       {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                    </span>
+                    </button>
                   </div>
-                </button>
+                </div>
 
                 <AnimatePresence initial={false}>
                   {isOpen && (
