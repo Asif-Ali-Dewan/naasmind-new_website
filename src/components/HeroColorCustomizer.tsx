@@ -17,6 +17,8 @@ export function HeroColorCustomizer() {
   const {
     colors,
     baseColor,
+    harmonyInfo,
+    contrastScore,
     applyToAllSections,
     setApplyToAllSections,
     applyBaseColor,
@@ -52,6 +54,9 @@ export function HeroColorCustomizer() {
             <span className="rounded-md bg-black/[0.06] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#111315]">
               {baseColor}
             </span>
+            <span className="hidden rounded-md bg-[#00D664]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#047857] md:inline-block">
+              {harmonyInfo} · {contrastScore}:1 {contrastScore >= 7 ? "AAA" : contrastScore >= 4.5 ? "AA" : ""}
+            </span>
           </div>
 
           <span className="hidden h-4 w-px bg-black/10 sm:inline-block" />
@@ -65,7 +70,7 @@ export function HeroColorCustomizer() {
                   key={preset.hex}
                   type="button"
                   title={`${preset.name} (${preset.hex})`}
-                  onClick={() => applyBaseColor(preset.hex)}
+                  onClick={() => applyBaseColor(preset.hex, undefined, preset.name)}
                   className={`h-6 w-6 cursor-pointer rounded-full border transition-transform duration-150 hover:scale-110 ${
                     active ? "scale-110 border-[#111315] ring-2 ring-[#00D664]" : "border-black/20"
                   }`}

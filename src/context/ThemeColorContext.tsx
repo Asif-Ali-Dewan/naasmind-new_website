@@ -1,4 +1,9 @@
 import { createContext, useContext, useState, type ReactNode } from "react"
+import {
+  contrastRatio,
+  generateExpertBaseColor,
+  generateExpertHarmonyPalette,
+} from "@/lib/colorEngine"
 
 export type SectionKey =
   | "hero"
@@ -52,45 +57,18 @@ export function isLightColor(hex: string): boolean {
   const r = parseInt(clean.slice(0, 2), 16)
   const g = parseInt(clean.slice(2, 4), 16)
   const b = parseInt(clean.slice(4, 6), 16)
-  // Perceived luminance
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
   return luminance > 0.62
-}
-
-function hslToHex(h: number, s: number, l: number): string {
-  const sNorm = s / 100
-  const lNorm = l / 100
-  const a = sNorm * Math.min(lNorm, 1 - lNorm)
-  const f = (n: number) => {
-    const k = (n + h / 30) % 12
-    const color = lNorm - a * Math.max(Math.min(k - 3, 9 - k, 1), -1)
-    return Math.round(255 * color)
-      .toString(16)
-      .padStart(2, "0")
-  }
-  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase()
-}
-
-function randomSoftBaseHex(): string {
-  const h = Math.floor(Math.random() * 360)
-  const s = 18 + Math.floor(Math.random() * 28) // subtle clean tint
-  const l = 91 + Math.floor(Math.random() * 7) // light, readable base
-  return hslToHex(h, s, l)
-}
-
-function randomVividSectionHex(): string {
-  const h = Math.floor(Math.random() * 360)
-  const s = 68 + Math.floor(Math.random() * 22)
-  const l = 42 + Math.floor(Math.random() * 14)
-  return hslToHex(h, s, l)
 }
 
 interface ThemeColorContextValue {
   colors: SectionColors
   baseColor: string
+  harmonyInfo: string
+  contrastScore: number
   applyToAllSections: boolean
   setApplyToAllSections: (val: boolean) => void
-  applyBaseColor: (hex: string, forceAll?: boolean) => void
+  applyBaseColor: (hex: string, forceAll?: boolean, label?: string) => void
   setSectionColor: (key: SectionKey, hex: string) => void
   randomizeBase: () => void
   randomizeAllSections: () => void
@@ -102,11 +80,18 @@ const ThemeColorContext = createContext<ThemeColorContextValue | null>(null)
 export function ThemeColorProvider({ children }: { children: ReactNode }) {
   const [colors, setColors] = useState<SectionColors>(DEFAULT_SECTION_COLORS)
   const [baseColor, setBaseColor] = useState<string>(DEFAULT_SECTION_COLORS.hero)
+  const [harmonyInfo, setHarmonyInfo] = useState<string>("Default Studio")
+  const [contrastScore, setContrastScore] = useState<number>(() =>
+    Number(contrastRatio(DEFAULT_SECTION_COLORS.hero, "#111315").toFixed(1))
+  )
   const [applyToAllSections, setApplyToAllSections] = useState<boolean>(true)
 
-  const applyBaseColor = (hex: string, forceAll?: boolean) => {
+  const applyBaseColor = (hex: string, forceAll?: boolean, label?: string) => {
     const normalized = hex.toUpperCase()
     setBaseColor(normalized)
+    setHarmonyInfo(label ?? "Custom Base")
+    setContrastScore(Number(contrastRatio(normalized, "#111315").toFixed(1)))
+
     const useAll = forceAll ?? applyToAllSections
 
     setColors((prev) => {
@@ -140,37 +125,31 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
 
   const setSectionColor = (key: SectionKey, hex: string) => {
     const normalized = hex.toUpperCase()
-    if (key === "hero") setBaseColor(normalized)
+    if (key === "hero") {
+      setBaseColor(normalized)
+      setContrastScore(Number(contrastRatio(normalized, "#111315").toFixed(1)))
+    }
+    setHarmonyInfo("Custom Section")
     setColors((prev) => ({ ...prev, [key]: normalized }))
   }
 
   const randomizeBase = () => {
-    const next = randomSoftBaseHex()
-    applyBaseColor(next)
+    const result = generateExpertBaseColor()
+    applyBaseColor(result.hex, undefined, result.strategy)
   }
 
   const randomizeAllSections = () => {
-    const nextBase = randomSoftBaseHex()
-    const altBase = randomSoftBaseHex()
-    setBaseColor(nextBase)
-    setColors({
-      hero: nextBase,
-      marquee: randomVividSectionHex(),
-      flagship: altBase,
-      disciplines: randomVividSectionHex(),
-      projects: nextBase,
-      impact: randomVividSectionHex(),
-      motion: altBase,
-      process: randomVividSectionHex(),
-      capabilities: nextBase,
-      story: randomVividSectionHex(),
-      culture: altBase,
-      footer: randomVividSectionHex(),
-    })
+    const result = generateExpertHarmonyPalette()
+    setBaseColor(result.baseColor)
+    setHarmonyInfo(result.strategy)
+    setContrastScore(result.contrast)
+    setColors(result.colors)
   }
 
   const resetColors = () => {
     setBaseColor(DEFAULT_SECTION_COLORS.hero)
+    setHarmonyInfo("Default Studio")
+    setContrastScore(Number(contrastRatio(DEFAULT_SECTION_COLORS.hero, "#111315").toFixed(1)))
     setColors(DEFAULT_SECTION_COLORS)
   }
 
@@ -179,6 +158,8 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
       value={{
         colors,
         baseColor,
+        harmonyInfo,
+        contrastScore,
         applyToAllSections,
         setApplyToAllSections,
         applyBaseColor,
