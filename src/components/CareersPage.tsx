@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowUpRight, Minus, Plus } from "lucide-react"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 export type JobCategory = "All" | "Design" | "Development" | "Product" | "Marketing" | "Content"
 
@@ -268,6 +269,7 @@ interface CareersPageProps {
 export function CareersPage({ onBackHome }: CareersPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<JobCategory>("All")
   const [openJobId, setOpenJobId] = useState<string>(JOB_OPENINGS[0].id)
+  const { colors } = useThemeColors()
 
   const filteredJobs =
     selectedCategory === "All"
@@ -291,7 +293,10 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8F6] text-[#111315]">
+    <div
+      className="min-h-screen text-[#111315] transition-colors duration-300"
+      style={{ backgroundColor: colors.hero }}
+    >
       {/* Architectural Hero Band */}
       <section className="relative overflow-hidden border-b border-black/[0.06] pt-14 pb-16 md:pt-20 md:pb-20">
         <div

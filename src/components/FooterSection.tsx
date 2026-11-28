@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from "motion/react"
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { AtmosphericClouds } from "@/components/ui/atmospheric-clouds"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 const FOOTER_COLUMNS = [
   {
@@ -46,6 +47,7 @@ const LETTERS = "NAASMIND".split("")
 
 export function FooterSection() {
   const wordmarkRef = useRef<HTMLDivElement>(null)
+  const { colors } = useThemeColors()
   const { scrollYProgress } = useScroll({
     target: wordmarkRef,
     offset: ["start end", "end end"],
@@ -54,7 +56,11 @@ export function FooterSection() {
   const wordmarkOpacity = useTransform(scrollYProgress, [0, 0.7], [0.25, 1])
 
   return (
-    <footer id="contact" className="w-full overflow-hidden bg-[#38BDF8] text-[#0B1215]">
+    <footer
+      id="contact"
+      className="w-full overflow-hidden text-[#0B1215] transition-colors duration-300"
+      style={{ backgroundColor: colors.footer }}
+    >
       <div className="mx-auto max-w-7xl px-6 pt-28 pb-10 lg:px-10">
         {/* Top Heroic CTA Band */}
         <BlurFade>

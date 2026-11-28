@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react"
 import { motion } from "motion/react"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 interface PolicyPageProps {
   onBackHome: () => void
@@ -29,8 +30,12 @@ const POLICY_SECTIONS = [
 ]
 
 export function PolicyPage({ onBackHome }: PolicyPageProps) {
+  const { colors } = useThemeColors()
   return (
-    <div className="min-h-screen bg-[#F7F8F6] text-[#111315]">
+    <div
+      className="min-h-screen text-[#111315] transition-colors duration-300"
+      style={{ backgroundColor: colors.hero }}
+    >
       <section className="mx-auto max-w-4xl px-6 py-16 md:py-24 lg:px-10">
         <button
           type="button"

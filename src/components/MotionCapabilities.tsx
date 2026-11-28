@@ -2,6 +2,7 @@ import { motion } from "motion/react"
 import { Box, Code2, Layers, Smartphone, Sparkles, Timer } from "lucide-react"
 import { AccordionApp, type AccordionItemData } from "@/components/card-split-accordian"
 import { BlurFade } from "@/components/ui/blur-fade"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 const VALUE_ACCORDION_ITEMS: AccordionItemData[] = [
   {
@@ -41,8 +42,13 @@ const PIPELINE_STEPS = [
 ]
 
 export function MotionCapabilities() {
+  const { colors } = useThemeColors()
   return (
-    <section id="bento" className="bg-white py-24 md:py-32">
+    <section
+      id="bento"
+      className="py-24 transition-colors duration-300 md:py-32"
+      style={{ backgroundColor: colors.motion }}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* "What Value Means To Us" Split + Watermelon Split Accordion */}
         <div className="mb-20 grid grid-cols-1 items-start gap-12 lg:grid-cols-12">

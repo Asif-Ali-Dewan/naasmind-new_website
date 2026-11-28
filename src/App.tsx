@@ -18,6 +18,7 @@ import { ImpactSection } from "@/components/ImpactSection"
 import { FooterSection } from "@/components/FooterSection"
 import { CareersPage } from "@/components/CareersPage"
 import { PolicyPage } from "@/components/PolicyPage"
+import { ThemeColorProvider, useThemeColors } from "@/context/ThemeColorContext"
 
 type ActivePage = "home" | "career" | "policy"
 
@@ -28,8 +29,9 @@ function getPageFromHash(): ActivePage {
   return "home"
 }
 
-export function App() {
+function AppContent() {
   const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash())
+  const { colors } = useThemeColors()
 
   useEffect(() => {
     const onHashChange = () => {
@@ -89,8 +91,12 @@ export function App() {
           <HeroSection />
         </div>
 
-        {/* 2. Solid Emerald (#00D664) */}
-        <div data-cursor-color="#111315" className="bg-[#00D664] py-4">
+        {/* 2. Ticker Strip */}
+        <div
+          data-cursor-color="#111315"
+          className="py-4 transition-colors duration-300"
+          style={{ backgroundColor: colors.marquee }}
+        >
           <ScrollVelocityStrip baseVelocity={2.4}>
             <span className="mx-7 text-sm font-semibold tracking-wide text-[#111315] uppercase">
               Mobile Apps
@@ -150,11 +156,19 @@ export function App() {
         </main>
       )}
 
-      {/* 12. White (#FFFFFF) + Emerald CTA */}
+      {/* 12. Footer */}
       <div data-cursor-color="#111315">
         <FooterSection />
       </div>
     </div>
+  )
+}
+
+export function App() {
+  return (
+    <ThemeColorProvider>
+      <AppContent />
+    </ThemeColorProvider>
   )
 }
 

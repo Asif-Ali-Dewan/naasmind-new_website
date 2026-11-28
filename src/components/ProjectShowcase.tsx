@@ -4,13 +4,19 @@ import { ArrowUpRight, X } from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { MAGIC_MOVE_SPRING, MagicMoveProvider } from "@/components/ui/magic-move"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 export function ProjectShowcase() {
   const [hoveredProject, setHoveredProject] = useState<ProjectItem>(NAASMIND_PROJECTS[0])
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null)
+  const { colors } = useThemeColors()
 
   return (
-    <section id="projects" className="bg-white py-24 md:py-32">
+    <section
+      id="projects"
+      className="py-24 transition-colors duration-300 md:py-32"
+      style={{ backgroundColor: colors.projects }}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="mb-14 flex items-end justify-between border-b border-black/[0.08] pb-6">
           <h2 className="text-4xl font-semibold tracking-tight text-[#111315] md:text-6xl">

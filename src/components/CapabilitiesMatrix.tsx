@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { motion } from "motion/react"
 import { Asterisk, Code2, Cog, Triangle } from "lucide-react"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 const CAPABILITIES = [
   { num: "01", title: "Software Engineering", color: "#00D664" },
@@ -15,9 +16,13 @@ const CAPABILITIES = [
 
 export function CapabilitiesMatrix() {
   const [hovered, setHovered] = useState<string | null>(null)
+  const { colors } = useThemeColors()
 
   return (
-    <section className="bg-white py-24 md:py-32">
+    <section
+      className="py-24 transition-colors duration-300 md:py-32"
+      style={{ backgroundColor: colors.capabilities }}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Ollyo ref_3 Bold Solid Geometric Art Bento + Inline Superscript Capabilities */}
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">

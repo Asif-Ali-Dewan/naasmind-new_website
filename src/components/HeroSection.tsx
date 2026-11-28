@@ -2,6 +2,8 @@ import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 import { HeroLogo3D } from "@/components/HeroLogo3D"
+import { HeroColorCustomizer } from "@/components/HeroColorCustomizer"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 const ROTATING_FOCUS = ["Experiences", "Mobile Apps", "3D Motion", "SaaS Systems"]
 
@@ -35,6 +37,7 @@ function useLiveClock() {
 export function HeroSection() {
   const [wordIdx, setWordIdx] = useState(0)
   const liveTime = useLiveClock()
+  const { colors } = useThemeColors()
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -44,7 +47,10 @@ export function HeroSection() {
   }, [])
 
   return (
-    <section className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden bg-[#F7F8F6] pt-10 pb-8 md:pt-16">
+    <section
+      className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden pt-10 pb-8 transition-colors duration-300 md:pt-16"
+      style={{ backgroundColor: colors.hero }}
+    >
       {/* Subtle Architectural Grid */}
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
@@ -166,9 +172,11 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Bottom Studio Info Strip */}
-      <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl border-t border-black/[0.08] px-6 pt-5 lg:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#525860]">
+      {/* Customise Base Color Bar + Bottom Studio Info Strip */}
+      <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl space-y-5 px-6 lg:px-10">
+        <HeroColorCustomizer />
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.08] pt-5 font-mono text-xs text-[#525860]">
           <span>Dhaka, Bangladesh · Saitama, Japan</span>
           <span className="tabular-nums text-[#111315]">{liveTime}</span>
         </div>

@@ -1,10 +1,16 @@
 import { motion } from "motion/react"
 import { ArrowUpRight, Globe2, Layers, Sparkles, Users } from "lucide-react"
 import { NumberTicker } from "@/components/ui/number-ticker"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 export function StudioCulture() {
+  const { colors } = useThemeColors()
   return (
-    <section id="culture" className="bg-[#F5F5F3] py-24 md:py-32">
+    <section
+      id="culture"
+      className="py-24 transition-colors duration-300 md:py-32"
+      style={{ backgroundColor: colors.culture }}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Ollyo ref_3 Photo-Backed Checkerboard Stats Bento */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

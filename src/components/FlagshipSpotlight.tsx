@@ -2,6 +2,7 @@ import { useRef } from "react"
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
 import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 interface WheelProject {
   index: string
@@ -204,6 +205,7 @@ function WheelCard({
 
 export function FlagshipSpotlight() {
   const sectionRef = useRef<HTMLDivElement>(null)
+  const { colors } = useThemeColors()
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -222,7 +224,8 @@ export function FlagshipSpotlight() {
     <section
       id="flagship"
       ref={sectionRef}
-      className="relative h-[320vh] bg-white"
+      className="relative h-[320vh] transition-colors duration-300"
+      style={{ backgroundColor: colors.flagship }}
     >
       <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-[76px] pb-3">
         {/* Header */}

@@ -2,6 +2,7 @@ import { useRef } from "react"
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight, Asterisk, Sparkles } from "lucide-react"
 import { NumberTicker } from "@/components/ui/number-ticker"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 const STORY_WORDS =
   "For over a decade, Naasmind has focused on solving real problems with thoughtful engineering, clean design, and products that scale with your ambitions.".split(
@@ -27,6 +28,7 @@ function Word({
 
 export function ScrollRevealStory() {
   const containerRef = useRef<HTMLDivElement>(null)
+  const { colors } = useThemeColors()
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start 0.85", "end 0.45"],
@@ -36,7 +38,8 @@ export function ScrollRevealStory() {
     <section
       ref={containerRef}
       data-cursor-color="#111315"
-      className="bg-[#00D664] py-24 md:py-36"
+      className="py-24 transition-colors duration-300 md:py-36"
+      style={{ backgroundColor: colors.story }}
     >
       <div className="mx-auto max-w-5xl px-6 lg:px-10">
         <p className="text-3xl leading-[1.24] font-semibold tracking-tight md:text-5xl">
