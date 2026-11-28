@@ -5,12 +5,6 @@ import { HeroLogo3D } from "@/components/HeroLogo3D"
 
 const ROTATING_FOCUS = ["Experiences", "Mobile Apps", "3D Motion", "SaaS Systems"]
 
-const PROOF_ITEMS = [
-  { metric: "60+", label: "Shipped Products Worldwide", accent: "#00D664", text: "#111315" },
-  { metric: "4.9/5", label: "Verified Client Rating", accent: "#2563EB", text: "#FFFFFF" },
-  { metric: "60fps", label: "Tactile 3D & Native Craft", accent: "#111315", text: "#00EA6A" },
-]
-
 function useLiveClock() {
   const [time, setTime] = useState(() =>
     new Date().toLocaleTimeString("en-US", {
@@ -40,7 +34,6 @@ function useLiveClock() {
 
 export function HeroSection() {
   const [wordIdx, setWordIdx] = useState(0)
-  const [proofIdx, setProofIdx] = useState(0)
   const liveTime = useLiveClock()
 
   useEffect(() => {
@@ -49,15 +42,6 @@ export function HeroSection() {
     }, 2600)
     return () => clearInterval(id)
   }, [])
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setProofIdx((prev) => (prev + 1) % PROOF_ITEMS.length)
-    }, 3000)
-    return () => clearInterval(id)
-  }, [])
-
-  const activeProof = PROOF_ITEMS[proofIdx]
 
   return (
     <section className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden bg-[#F7F8F6] pt-10 pb-8 md:pt-16">
@@ -145,88 +129,27 @@ export function HeroSection() {
               </a>
             </motion.div>
 
-            {/* Unique Animated Kinetic Proof Strip */}
+            {/* Simple Editorial Proof Metrics */}
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: 10 },
                 visible: { opacity: 1, y: 0 },
               }}
-              className="mt-8 max-w-md"
+              className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#525860]"
             >
-              <div className="surface-card relative overflow-hidden rounded-2xl bg-white/90 px-4 py-3 backdrop-blur-xs">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 overflow-hidden">
-                    {/* Animated Orbital Beacon */}
-                    <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
-                      <motion.span
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
-                        className="absolute inset-0 rounded-full border border-dashed border-[#00D664]/70"
-                      />
-                      <motion.span
-                        animate={{ scale: [1, 1.35, 1], opacity: [0.9, 0.4, 0.9] }}
-                        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                        className="h-2.5 w-2.5 rounded-full bg-[#00D664]"
-                      />
-                    </div>
-
-                    {/* Kinetic Metric + Label Cycler */}
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.div
-                        key={activeProof.metric}
-                        initial={{ y: 12, opacity: 0, filter: "blur(3px)" }}
-                        animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                        exit={{ y: -12, opacity: 0, filter: "blur(3px)" }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                        className="flex items-center gap-2.5"
-                      >
-                        <span
-                          className="rounded-lg px-2 py-0.5 font-mono text-xs font-bold tabular-nums"
-                          style={{
-                            backgroundColor: activeProof.accent,
-                            color: activeProof.text,
-                          }}
-                        >
-                          {activeProof.metric}
-                        </span>
-                        <span className="text-xs font-medium text-[#111315]">
-                          {activeProof.label}
-                        </span>
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-
-                  {/* Interactive Segment Dots */}
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {PROOF_ITEMS.map((item, idx) => (
-                      <button
-                        key={item.metric}
-                        type="button"
-                        onClick={() => setProofIdx(idx)}
-                        aria-label={`Show ${item.label}`}
-                        className="group py-1"
-                      >
-                        <span
-                          className={`block h-1.5 rounded-full transition-all duration-300 ${
-                            idx === proofIdx
-                              ? "w-5 bg-[#111315]"
-                              : "w-1.5 bg-black/15 group-hover:bg-black/35"
-                          }`}
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Sweeping Progress Bar */}
-                <motion.div
-                  key={`bar-${proofIdx}`}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 3, ease: "linear" }}
-                  style={{ backgroundColor: activeProof.accent }}
-                  className="absolute bottom-0 left-0 h-[2px] w-full origin-left opacity-80"
-                />
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono font-bold text-[#111315]">60+</span>
+                <span>Shipped Products</span>
+              </div>
+              <span className="h-3 w-px bg-black/15" />
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono font-bold text-[#111315]">4.9/5</span>
+                <span>Client Rating</span>
+              </div>
+              <span className="h-3 w-px bg-black/15" />
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono font-bold text-[#111315]">60fps</span>
+                <span>Native &amp; 3D Craft</span>
               </div>
             </motion.div>
           </motion.div>
