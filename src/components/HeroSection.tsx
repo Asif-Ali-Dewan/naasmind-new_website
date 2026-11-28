@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowDownRight, ArrowUpRight, Play, Sparkles, Star } from "lucide-react"
+import { ArrowDownRight, ArrowUpRight, Star } from "lucide-react"
+import { HeroLogo3D } from "@/components/HeroLogo3D"
 
 const ROTATING_FOCUS = ["Experiences", "Mobile Apps", "3D Motion", "SaaS Systems"]
 
@@ -166,81 +167,14 @@ export function HeroSection() {
             </motion.div>
           </motion.div>
 
-          {/* Right: Attractive 3-Card Interactive Bento Collage */}
+          {/* Right: Interactive 3D Assembling Logo */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="grid grid-cols-12 gap-4 lg:col-span-6"
+            className="lg:col-span-6"
           >
-            {/* Card A: Main 3D Studio Visual */}
-            <motion.div
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.2 }}
-              data-cursor="Studio"
-              className="surface-card relative col-span-12 h-64 overflow-hidden rounded-3xl bg-white p-2 sm:col-span-8 sm:h-72"
-            >
-              <img
-                src="/images/hero-studio.jpg"
-                alt="Naasmind 3D Studio"
-                className="h-full w-full rounded-2xl object-cover"
-              />
-              <span className="absolute top-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#111315] shadow-xs backdrop-blur-xs">
-                <Sparkles className="h-3.5 w-3.5 text-[#00D664]" />
-                Interactive 3D &amp; UI
-              </span>
-            </motion.div>
-
-            {/* Card B: Solid Indigo Metric Tile */}
-            <motion.div
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.2 }}
-              className="col-span-12 flex flex-col justify-between rounded-3xl bg-[#6366F1] p-5 text-white sm:col-span-4 sm:h-72"
-            >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/20">
-                <Play className="ml-0.5 h-4 w-4 fill-white text-white" />
-              </span>
-              <div>
-                <div className="text-4xl font-bold tracking-tight">60+</div>
-                <div className="mt-1 text-xs font-medium text-white/85">
-                  Apps &amp; Platforms Launched
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Card C: Solid Coral Mobile Preview Tile */}
-            <motion.a
-              href="#flagship"
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.2 }}
-              data-cursor="View"
-              className="col-span-6 flex h-44 items-center justify-between overflow-hidden rounded-3xl bg-[#F43F5E] p-5 text-white"
-            >
-              <div className="flex h-full flex-col justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase text-white/80">
-                  Mobile Craft
-                </span>
-                <div>
-                  <div className="text-xl font-bold">Flutter &amp; iOS</div>
-                  <div className="text-xs text-white/85">60fps Native</div>
-                </div>
-              </div>
-            </motion.a>
-
-            {/* Card D: Dashboard Thumbnail Tile */}
-            <motion.a
-              href="#projects"
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.2 }}
-              data-cursor="Explore"
-              className="surface-card col-span-6 h-44 overflow-hidden rounded-3xl bg-white p-2"
-            >
-              <img
-                src="/images/project-dashboard.jpg"
-                alt="Dashboard showcase"
-                className="h-full w-full rounded-2xl object-cover"
-              />
-            </motion.a>
+            <HeroLogo3D />
           </motion.div>
         </div>
       </div>

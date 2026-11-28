@@ -1,6 +1,7 @@
 import { useRef } from "react"
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
+import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
 
 interface WheelProject {
   index: string
@@ -148,10 +149,10 @@ function WheelCard({
       }}
       data-cursor="View"
       data-cursor-color={item.accent}
-      className="surface-card group absolute top-6 left-1/2 w-[310px] -translate-x-1/2 overflow-hidden rounded-3xl p-5 sm:w-[390px] md:w-[440px] md:p-6"
+      className="surface-card group absolute top-2 left-1/2 w-[300px] -translate-x-1/2 overflow-hidden rounded-3xl p-4 sm:w-[380px] md:w-[430px] md:p-5"
     >
       {/* Top Meta Row */}
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <span
             className="inline-flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-bold"
@@ -170,7 +171,7 @@ function WheelCard({
       </div>
 
       {/* Rectangular Project Preview Image */}
-      <div className="h-44 w-full overflow-hidden rounded-2xl bg-white outline-1 outline-black/10 md:h-52">
+      <div className="h-36 w-full overflow-hidden rounded-2xl bg-white outline-1 outline-black/10 sm:h-40 md:h-44">
         <img
           src={item.image}
           alt={item.title}
@@ -223,14 +224,14 @@ export function FlagshipSpotlight() {
       ref={sectionRef}
       className="relative h-[320vh] bg-white"
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-20 pb-8">
+      <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-[76px] pb-3">
         {/* Header */}
         <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 lg:px-10">
           <div>
             <span className="inline-block rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
               Portfolio
             </span>
-            <h2 className="mt-3 text-4xl font-bold tracking-[-0.04em] text-[#111315] md:text-6xl">
+            <h2 className="mt-2.5 text-4xl font-bold tracking-[-0.04em] text-[#111315] md:text-6xl">
               Key Brands.
             </h2>
           </div>
@@ -249,10 +250,10 @@ export function FlagshipSpotlight() {
         </div>
 
         {/* Half-Wheel Circular Stage */}
-        <div className="relative mx-auto mt-4 h-[460px] w-full max-w-7xl flex-1">
+        <div className="relative mx-auto mt-3 w-full max-w-7xl flex-1">
           {/* Subtle Dashed Half-Wheel Arc Guide */}
           <div
-            className="pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 rounded-full border border-dashed border-black/10"
+            className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 rounded-full border border-dashed border-black/10"
             style={{
               width: `${WHEEL_RADIUS * 2}px`,
               height: `${WHEEL_RADIUS * 2}px`,
@@ -267,6 +268,11 @@ export function FlagshipSpotlight() {
               wheelAngle={wheelAngle}
             />
           ))}
+
+          {/* Vectorized Pirate Captain Steering the Wheel */}
+          <div className="pointer-events-none absolute bottom-0 left-1/2 z-[60] -translate-x-1/2">
+            <PirateCaptainWheel smoothProgress={smoothProgress} />
+          </div>
         </div>
       </div>
     </section>

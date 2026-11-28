@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naasmind — 3D Logo Model (Three.js)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #12171a 0%, #07090a 75%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f8fafc;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(17, 19, 21, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 10;
+    }
+    .hud button {
+      border: 0;
+      outline: 0;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+    .hud button:active {
+      transform: scale(0.96);
+    }
+    .btn-primary {
+      background: #00d664;
+      color: #111315;
+    }
+    .btn-primary:hover {
+      background: #00ea6a;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .btn-secondary.active {
+      background: #ffffff;
+      color: #111315;
+    }
+    .badge {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      font-weight: 500;
+      color: #cbd5e1;
+      backdrop-filter: blur(10px);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00ea6a;
+      box-shadow: 0 0 10px #00ea6a;
+    }
+  </style>
+</head>
+<body>
+  <div class="badge">
+    <span class="dot"></span>
+    <span>Naasmind 3D Mark · Drag to Orbit · Scroll to Zoom</span>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div class="hud">
+    <button id="btn-reassemble" class="btn-primary">Replay Assembly</button>
+    <button id="btn-rotate" class="btn-secondary active">Auto-Rotate</button>
+    <button id="btn-wireframe" class="btn-secondary">Wireframe</button>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const container = document.getElementById("canvas-container");
+
+    // Scene, Camera, Renderer
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0.3, 0.15, 5.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.8;
+    controls.maxDistance = 10;
+
+    // Studio Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(3.5, 4.5, 5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x00ea6a, 1.6);
+    rimLight.position.set(-4, -2, -3);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.9);
+    fillLight.position.set(-3, 2, 3);
+    scene.add(fillLight);
+
+    // Helper: Build a rounded 2D THREE.Shape from simple polygon vertices
+    function createRoundedShape(points, radius = 0.09) {
+      const shape = new THREE.Shape();
+      const len = points.length;
+
+      for (let i = 0; i < len; i++) {
+        const prev = points[(i - 1 + len) % len];
+        const curr = points[i];
+        const next = points[(i + 1) % len];
+
+        const v1 = new THREE.Vector2(prev[0] - curr[0], prev[1] - curr[1]);
+        const v2 = new THREE.Vector2(next[0] - curr[0], next[1] - curr[1]);
+
+        const d1 = Math.min(radius, v1.length() * 0.42);
+        const d2 = Math.min(radius, v2.length() * 0.42);
+
+        v1.normalize().multiplyScalar(d1);
+        v2.normalize().multiplyScalar(d2);
+
+        const pStart = new THREE.Vector2(curr[0] + v1.x, curr[1] + v1.y);
+        const pEnd = new THREE.Vector2(curr[0] + v2.x, curr[1] + v2.y);
+
+        if (i === 0) {
+          shape.moveTo(pStart.x, pStart.y);
+        } else {
+          shape.lineTo(pStart.x, pStart.y);
+        }
+        shape.quadraticCurveTo(curr[0], curr[1], pEnd.x, pEnd.y);
+      }
+
+      shape.closePath();
+      return shape;
+    }
+
+    // Extrude settings for beveled 3D logo blocks
+    const extrudeSettings = {
+      depth: 0.34,
+      bevelEnabled: true,
+      bevelSegments: 5,
+      steps: 1,
+      bevelSize: 0.045,
+      bevelThickness: 0.045,
+    };
+
+    // Materials
+    const whiteMat = new THREE.MeshStandardMaterial({
+      color: 0xf8fafc,
+      roughness: 0.22,
+      metalness: 0.08,
+    });
+
+    const greenMat = new THREE.MeshStandardMaterial({
+      color: 0x38e517,
+      emissive: 0x059624,
+      emissiveIntensity: 0.22,
+      roughness: 0.24,
+      metalness: 0.14,
+    });
+
+    // Logo Group
+    const logoGroup = new THREE.Group();
+    scene.add(logoGroup);
+
+    // 4 Simple Geometric Parts of the Logo
+    const partsConfig = [
+      {
+        name: "top-left-white",
+        points: [
+          [-1.0, 0.96],
+          [-0.78, 0.96],
+          [0.04, 0.14],
+          [-0.42, -0.32],
+          [-1.0, 0.26],
+        ],
+        material: whiteMat,
+        scatterPos: new THREE.Vector3(-2.4, 2.0, 1.4),
+        scatterRot: new THREE.Euler(-0.9, -1.2, 0.7),
+        delay: 0.0,
+      },
+      {
+        name: "bottom-left-green",
+        points: [
+          [-1.0, -0.14],
+          [-1.0, -1.0],
+          [-0.14, -1.0],
+        ],
+        material: greenMat,
+        scatterPos: new THREE.Vector3(-2.2, -2.1, -1.2),
+        scatterRot: new THREE.Euler(1.1, -0.8, -0.9),
+        delay: 0.14,
+      },
+      {
+        name: "diagonal-bar-green",
+        points: [
+          [0.9, 1.0],
+          [1.0, 1.0],
+          [1.0, 0.28],
+          [-0.02, -0.74],
+          [-0.38, -0.38],
+          [0.9, 0.9],
+        ],
+        material: greenMat,
+        scatterPos: new THREE.Vector3(2.4, 2.1, 1.6),
+        scatterRot: new THREE.Euler(0.8, 1.3, -0.6),
+        delay: 0.26,
+      },
+      {
+        name: "bottom-right-white",
+        points: [
+          [0.0, -1.0],
+          [1.0, -1.0],
+          [1.0, 0.0],
+        ],
+        material: whiteMat,
+        scatterPos: new THREE.Vector3(2.3, -2.0, -1.4),
+        scatterRot: new THREE.Euler(-1.0, 1.1, 0.8),
+        delay: 0.38,
+      },
+    ];
+
+    const meshes = partsConfig.map((cfg) => {
+      const shape = createRoundedShape(cfg.points, 0.09);
+      const geometry = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+      // Center depth around z = 0
+      geometry.translate(0, 0, -extrudeSettings.depth / 2);
+
+      const mesh = new THREE.Mesh(geometry, cfg.material);
+      mesh.userData = {
+        targetPos: new THREE.Vector3(0, 0, 0),
+        targetRot: new THREE.Euler(0, 0, 0),
+        scatterPos: cfg.scatterPos,
+        scatterRot: cfg.scatterRot,
+        delay: cfg.delay,
+      };
+      mesh.position.copy(cfg.scatterPos);
+      mesh.rotation.copy(cfg.scatterRot);
+      logoGroup.add(mesh);
+      return mesh;
+    });
+
+    // Smooth Quintic Ease-Out
+    function easeOutQuint(t) {
+      return 1 - Math.pow(1 - t, 5);
+    }
+
+    let assemblyStart = performance.now();
+    const ASSEMBLY_DURATION = 1450; // ms per piece
+    let autoRotate = true;
+    let wireframe = false;
+
+    function triggerAssembly() {
+      assemblyStart = performance.now();
+      meshes.forEach((m) => {
+        m.position.copy(m.userData.scatterPos);
+        m.rotation.copy(m.userData.scatterRot);
+      });
+    }
+
+    document.getElementById("btn-reassemble").addEventListener("click", triggerAssembly);
+
+    const btnRotate = document.getElementById("btn-rotate");
+    btnRotate.addEventListener("click", () => {
+      autoRotate = !autoRotate;
+      btnRotate.classList.toggle("active", autoRotate);
+    });
+
+    const btnWireframe = document.getElementById("btn-wireframe");
+    btnWireframe.addEventListener("click", () => {
+      wireframe = !wireframe;
+      whiteMat.wireframe = wireframe;
+      greenMat.wireframe = wireframe;
+      btnWireframe.classList.toggle("active", wireframe);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const elapsed = (now - assemblyStart) / 1000;
+
+      meshes.forEach((mesh) => {
+        const { scatterPos, scatterRot, delay } = mesh.userData;
+        const rawT = Math.max(0, Math.min(1, (elapsed - delay) / (ASSEMBLY_DURATION / 1000)));
+        const t = easeOutQuint(rawT);
+
+        mesh.position.lerpVectors(scatterPos, new THREE.Vector3(0, 0, 0), t);
+        mesh.rotation.x = THREE.MathUtils.lerp(scatterRot.x, 0, t);
+        mesh.rotation.y = THREE.MathUtils.lerp(scatterRot.y, 0, t);
+        mesh.rotation.z = THREE.MathUtils.lerp(scatterRot.z, 0, t);
+      });
+
+      if (autoRotate) {
+        logoGroup.rotation.y = Math.sin(now * 0.0007) * 0.35;
+        logoGroup.rotation.x = Math.cos(now * 0.0005) * 0.12;
+      }
+      logoGroup.position.y = Math.sin(now * 0.0014) * 0.06;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
