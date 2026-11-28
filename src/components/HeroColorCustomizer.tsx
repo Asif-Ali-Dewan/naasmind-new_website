@@ -172,7 +172,10 @@ export function HeroColorCustomizer() {
               key={preset.id}
               type="button"
               onClick={() => applyPalettePreset(preset.id)}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+              aria-label={preset.name ?? `Apply color formation ${preset.preview.join(" ")}`}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-full border py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+                preset.name ? "px-3" : "px-2.5"
+              } ${
                 isActive
                   ? "border-[#111315] bg-[#111315] text-white"
                   : "border-black/10 bg-[#F7F8F6] text-[#111315] hover:border-black/30"
@@ -187,7 +190,7 @@ export function HeroColorCustomizer() {
                   />
                 ))}
               </span>
-              <span>{preset.name}</span>
+              {preset.name && <span>{preset.name}</span>}
             </button>
           )
         })}

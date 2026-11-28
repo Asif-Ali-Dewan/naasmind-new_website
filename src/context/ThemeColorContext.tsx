@@ -38,8 +38,8 @@ export const DEFAULT_SECTION_COLORS: SectionColors = {
 
 export interface PalettePreset {
   id: string
-  name: string
-  preview: [string, string, string]
+  name?: string
+  preview: string[]
   colors: SectionColors
 }
 
@@ -99,6 +99,60 @@ export const PALETTE_PRESETS: PalettePreset[] = [
       story: "#DCFCE7",
       culture: "#F3EFE8",
       footer: "#DBEAFE",
+    },
+  },
+  {
+    id: "formation-4",
+    preview: ["#F4EFE6", "#7C2D12", "#14532D", "#EAB308"],
+    colors: {
+      hero: "#F4EFE6",
+      marquee: "#EAB308",
+      flagship: "#FAF7F2",
+      disciplines: "#7C2D12",
+      projects: "#F4EFE6",
+      impact: "#14532D",
+      motion: "#FAF7F2",
+      process: "#451A03",
+      capabilities: "#F4EFE6",
+      story: "#EAB308",
+      culture: "#EAE2D3",
+      footer: "#FDE68A",
+    },
+  },
+  {
+    id: "formation-5",
+    preview: ["#FFFFFF", "#00EA6A", "#1D4ED8", "#DB2777"],
+    colors: {
+      hero: "#FFFFFF",
+      marquee: "#00EA6A",
+      flagship: "#F0FDF4",
+      disciplines: "#1D4ED8",
+      projects: "#FFFFFF",
+      impact: "#DB2777",
+      motion: "#EFF6FF",
+      process: "#6D28D9",
+      capabilities: "#FFFFFF",
+      story: "#A3E635",
+      culture: "#FDF2F8",
+      footer: "#22D3EE",
+    },
+  },
+  {
+    id: "formation-6",
+    preview: ["#F6F5FA", "#18181B", "#312E81", "#A7F3D0"],
+    colors: {
+      hero: "#F6F5FA",
+      marquee: "#A7F3D0",
+      flagship: "#FFFFFF",
+      disciplines: "#18181B",
+      projects: "#F6F5FA",
+      impact: "#312E81",
+      motion: "#FFFFFF",
+      process: "#0F172A",
+      capabilities: "#F6F5FA",
+      story: "#E0E7FF",
+      culture: "#F1F0F7",
+      footer: "#DDD6FE",
     },
   },
 ]
@@ -199,7 +253,7 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
     if (!preset) return
     setActivePresetId(preset.id)
     setBaseColor(preset.colors.hero)
-    setHarmonyInfo(preset.name)
+    setHarmonyInfo(preset.name ?? "Color Formation")
     setContrastScore(Number(contrastRatio(preset.colors.hero, "#111315").toFixed(1)))
     setColors(preset.colors)
   }
