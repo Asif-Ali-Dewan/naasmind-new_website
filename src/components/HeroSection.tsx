@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 import { HeroLogo3D } from "@/components/HeroLogo3D"
@@ -33,7 +33,11 @@ function useLiveClock() {
   return time
 }
 
-function easeSinusoidal(t: number): number {
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3)
+}
+
+function easeInOutSine(t: number): number {
   return 0.5 * (1 - Math.cos(Math.PI * t))
 }
 
@@ -79,10 +83,10 @@ function HeroCopyColumn({
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={`${variant}-${ROTATING_FOCUS[wordIdx]}`}
-              initial={{ y: 18, opacity: 0, filter: "blur(4px)" }}
-              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-              exit={{ y: -16, opacity: 0, filter: "blur(4px)" }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ y: 14, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -14, opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="inline-block"
             >
               {ROTATING_FOCUS[wordIdx]}
@@ -151,7 +155,7 @@ function HeroCopyColumn({
 }
 
 /**
- * Vectorized 4-piece Naasmind mark rendered inside the pendulum bob.
+ * Vectorized 4-piece Naasmind mark rendered inside the black square box.
  */
 function PendulumLogoMark() {
   return (
@@ -194,8 +198,11 @@ function PendulumLogoMark() {
   )
 }
 
+type PendulumMode = "initial-swing" | "hooked" | "dispatch-and-reswing"
+
 export function HeroSection() {
   const [wordIdx, setWordIdx] = useState(0)
+  const [isHooked, setIsHooked] = useState(false)
   const liveTime = useLiveClock()
   const { colors, accentColor } = useThemeColors()
   const isAccentLight = isLightColor(accentColor)
@@ -203,8 +210,21 @@ export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const accentLayerRef = useRef<HTMLDivElement>(null)
   const pendulumArmRef = useRef<HTMLDivElement>(null)
-  const sizeRef = useRef({ w: 1440, h: 760 })
-  const phaseStartRef = useRef<number | null>(null)
+  const geomRef = useRef({
+    w: 1440,
+    h: 760,
+    pivotY: -1254,
+    ropeLen: 1779,
+    hookAngle: 0.385,
+    startAngle: -0.62,
+  })
+  const animStateRef = useRef<{
+    mode: PendulumMode
+    startTime: number
+  }>({
+    mode: "initial-swing",
+    startTime: 0,
+  })
   const prevAccentRef = useRef(accentColor)
 
   useEffect(() => {
@@ -214,71 +234,72 @@ export function HeroSection() {
     return () => clearInterval(id)
   }, [])
 
-  // Trigger a fresh slow color-wipe swing whenever user switches theme dot
+  const triggerDispatchAndReswing = useCallback(() => {
+    setIsHooked(false)
+    animStateRef.current = {
+      mode: "dispatch-and-reswing",
+      startTime: performance.now(),
+    }
+  }, [])
+
+  // Re-run swing smoothly whenever user switches theme color dot
   useEffect(() => {
     if (prevAccentRef.current !== accentColor) {
       prevAccentRef.current = accentColor
-      // Jump to start of forward swing (1.8s into cycle) so user immediately sees the new color wipe
-      phaseStartRef.current = performance.now() - 1800
+      triggerDispatchAndReswing()
     }
-  }, [accentColor])
+  }, [accentColor, triggerDispatchAndReswing])
 
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
 
-    const updateSize = () => {
+    const updateGeometry = () => {
       const rect = section.getBoundingClientRect()
-      if (rect.width > 0 && rect.height > 0) {
-        sizeRef.current = { w: rect.width, h: rect.height }
-        if (pendulumArmRef.current) {
-          pendulumArmRef.current.style.height = `${rect.height * 1.44}px`
-        }
+      if (rect.width <= 0 || rect.height <= 0) return
+
+      const w = rect.width
+      const h = rect.height
+      const pivotX = 0.5 * w
+      const pivotY = -1.65 * h // Long architectural rope anchored high above
+      const hookX = w - (w < 640 ? 34 : 52)
+      const hookY = 0.52 * h
+
+      const dx = hookX - pivotX
+      const dy = hookY - pivotY
+      const ropeLen = Math.hypot(dx, dy)
+      const hookAngle = Math.atan2(dx, dy)
+      const startAngle = -Math.atan2(0.58 * w, -pivotY)
+
+      geomRef.current = { w, h, pivotY, ropeLen, hookAngle, startAngle }
+
+      if (pendulumArmRef.current) {
+        pendulumArmRef.current.style.height = `${ropeLen.toFixed(1)}px`
       }
     }
 
-    updateSize()
-    const ro = new ResizeObserver(updateSize)
+    updateGeometry()
+    const ro = new ResizeObserver(updateGeometry)
     ro.observe(section)
 
+    animStateRef.current = {
+      mode: "initial-swing",
+      startTime: performance.now(),
+    }
+
     let rafId = 0
-    // Slow, graceful pendulum cycle (13.6s total)
-    const PAUSE_LIGHT_MS = 1800
-    const SWING_FWD_END = 6600 // 4.8s slow forward sweep
-    const PAUSE_ACCENT_END = 8600 // 2.0s calm pause
-    const SWING_BACK_END = 13400 // 4.8s slow return sweep
-    const CYCLE_MS = 13600
 
-    const tick = (now: number) => {
-      if (phaseStartRef.current === null) {
-        phaseStartRef.current = now
-      }
+    // Timing constants (ms)
+    const INITIAL_HOLD = 650
+    const SWING_IN_DURATION = 3400 // Slow, smooth single swing across the hero
+    const DISPATCH_BACK_DURATION = 2200 // Smooth release back to left
+    const DISPATCH_PAUSE = 350
 
-      const elapsed = (now - phaseStartRef.current) % CYCLE_MS
-      const { w, h } = sizeRef.current
-
-      // Pivot sits at (0.5 * w, -0.75 * h)
-      const minTan = (0.62 * w) / (0.75 * h)
-      const maxAngleRad = Math.atan(Math.max(1.08, minTan))
-
-      let theta = -maxAngleRad
-      if (elapsed < PAUSE_LIGHT_MS) {
-        theta = -maxAngleRad
-      } else if (elapsed < SWING_FWD_END) {
-        const p = (elapsed - PAUSE_LIGHT_MS) / (SWING_FWD_END - PAUSE_LIGHT_MS)
-        theta = -maxAngleRad + easeSinusoidal(p) * (2 * maxAngleRad)
-      } else if (elapsed < PAUSE_ACCENT_END) {
-        theta = maxAngleRad
-      } else if (elapsed < SWING_BACK_END) {
-        const p = (elapsed - PAUSE_ACCENT_END) / (SWING_BACK_END - PAUSE_ACCENT_END)
-        theta = maxAngleRad - easeSinusoidal(p) * (2 * maxAngleRad)
-      } else {
-        theta = -maxAngleRad
-      }
-
+    const applyTheta = (theta: number) => {
+      const { w, h, pivotY } = geomRef.current
       const tanTheta = Math.tan(theta)
-      const xTopPct = 50 + ((0.75 * h * tanTheta) / w) * 100
-      const xBottomPct = 50 + ((1.75 * h * tanTheta) / w) * 100
+      const xTopPct = 50 + ((-pivotY * tanTheta) / w) * 100
+      const xBottomPct = 50 + (((h - pivotY) * tanTheta) / w) * 100
 
       if (accentLayerRef.current) {
         accentLayerRef.current.style.clipPath = `polygon(0% 0%, ${xTopPct.toFixed(3)}% 0%, ${xBottomPct.toFixed(3)}% 100%, 0% 100%)`
@@ -287,6 +308,49 @@ export function HeroSection() {
       if (pendulumArmRef.current) {
         const deg = (-theta * 180) / Math.PI
         pendulumArmRef.current.style.transform = `translateX(-50%) rotate(${deg.toFixed(3)}deg)`
+      }
+    }
+
+    const tick = (now: number) => {
+      const state = animStateRef.current
+      const { startAngle, hookAngle } = geomRef.current
+      const elapsed = now - state.startTime
+
+      if (state.mode === "initial-swing") {
+        if (elapsed < INITIAL_HOLD) {
+          applyTheta(startAngle)
+        } else if (elapsed < INITIAL_HOLD + SWING_IN_DURATION) {
+          const p = (elapsed - INITIAL_HOLD) / SWING_IN_DURATION
+          const theta = startAngle + easeOutCubic(p) * (hookAngle - startAngle)
+          applyTheta(theta)
+        } else {
+          applyTheta(hookAngle)
+          state.mode = "hooked"
+          setIsHooked(true)
+        }
+      } else if (state.mode === "dispatch-and-reswing") {
+        if (elapsed < DISPATCH_BACK_DURATION) {
+          const p = elapsed / DISPATCH_BACK_DURATION
+          const theta = hookAngle - easeInOutSine(p) * (hookAngle - startAngle)
+          applyTheta(theta)
+        } else if (elapsed < DISPATCH_BACK_DURATION + DISPATCH_PAUSE) {
+          applyTheta(startAngle)
+        } else if (
+          elapsed <
+          DISPATCH_BACK_DURATION + DISPATCH_PAUSE + SWING_IN_DURATION
+        ) {
+          const p =
+            (elapsed - DISPATCH_BACK_DURATION - DISPATCH_PAUSE) / SWING_IN_DURATION
+          const theta = startAngle + easeOutCubic(p) * (hookAngle - startAngle)
+          applyTheta(theta)
+        } else {
+          applyTheta(hookAngle)
+          state.mode = "hooked"
+          setIsHooked(true)
+        }
+      } else {
+        // Hooked & resting calmly
+        applyTheta(hookAngle)
       }
 
       rafId = requestAnimationFrame(tick)
@@ -344,7 +408,6 @@ export function HeroSection() {
           clipPath: "polygon(0% 0%, -50% 0%, -50% 100%, 0% 100%)",
         }}
       >
-        {/* Subtle Matching Architectural Grid */}
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
@@ -395,21 +458,61 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* ==================== VECTORIZED ROPE & BLACK SQUARE NAASMIND BOB ==================== */}
+      {/* ==================== RIGHT-SIDE VECTORIZED ANCHOR HOOK ==================== */}
+      <button
+        type="button"
+        onClick={triggerDispatchAndReswing}
+        aria-label="Release rope from hook and replay pendulum swing"
+        title={isHooked ? "Click hook to release & replay" : "Swinging to hook..."}
+        className="group absolute top-[52%] right-[34px] z-40 flex h-11 w-11 translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95 sm:right-[52px]"
+      >
+        {/* Subtle pulse ring when hooked */}
+        {isHooked && (
+          <span className="absolute inset-1 animate-ping rounded-full bg-[#111315]/15" />
+        )}
+
+        {/* Vectorized Steel Anchor Hook (catch centered at 18,18) */}
+        <svg
+          viewBox="0 0 36 36"
+          className="relative z-10 h-9 w-9"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          {/* Wall Mount Plate */}
+          <circle cx="27" cy="18" r="6.5" fill="#111315" stroke="#FFFFFF" strokeWidth="1.6" />
+          <circle cx="27" cy="18" r="2" fill="#00EA6A" />
+          {/* Curved J-Hook Catch centered at (17, 18) */}
+          <path
+            d="M24 18 L15 18 C11.5 18 10 20.5 10 23.2 C10 26 12.2 28 15 28 C17.5 28 19.2 26.5 19.5 24"
+            stroke="#111315"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path
+            d="M24 18 L15 18 C11.5 18 10 20.5 10 23.2 C10 26 12.2 28 15 28 C17.5 28 19.2 26.5 19.5 24"
+            stroke="#E2E8F0"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
+
+      {/* ==================== LONG VECTORIZED ROPE & BLACK SQUARE LOGO BOX ==================== */}
       <div
         ref={pendulumArmRef}
-        className="pointer-events-none absolute -top-[75%] left-1/2 z-30 origin-top"
+        className="pointer-events-none absolute -top-[165%] left-1/2 z-30 origin-top"
         style={{
           width: "6px",
-          height: "144%",
-          transform: "translateX(-50%) rotate(52deg)",
+          height: "235%",
+          transform: "translateX(-50%) rotate(34deg)",
         }}
       >
-        {/* Vectorized Braided Rope SVG */}
+        {/* Clean Vectorized Braided Rope (No Blurry Shadows) */}
         <svg
           width="6"
           height="100%"
-          className="mx-auto block h-full w-[5px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.22)]"
+          className="mx-auto block h-full w-[4.5px]"
           aria-hidden="true"
         >
           <defs>
@@ -419,38 +522,32 @@ export function HeroSection() {
               height="10"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="6" height="10" fill="#27272A" />
+              <rect width="6" height="10" fill="#1F2937" />
               <path
                 d="M0 0 L6 5 M0 5 L6 10"
-                stroke="#71717A"
-                strokeWidth="1.6"
+                stroke="#64748B"
+                strokeWidth="1.4"
                 strokeLinecap="round"
               />
               <path
                 d="M0 2 L6 7"
-                stroke="#D4D4D8"
-                strokeWidth="0.7"
-                strokeOpacity="0.65"
+                stroke="#E2E8F0"
+                strokeWidth="0.6"
+                strokeOpacity="0.6"
               />
             </pattern>
           </defs>
-          <rect x="0.5" y="0" width="4" height="100%" rx="2" fill="url(#hero-rope-weave)" />
+          <rect x="0.75" y="0" width="3" height="100%" rx="1.5" fill="url(#hero-rope-weave)" />
         </svg>
 
-        {/* Rope Knot + Metallic Clasp + Black Square Logo Box */}
-        <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 flex-col items-center">
+        {/* Eyelet Ring + Crisp Black Square Naasmind Logo Box hanging from the hook point */}
+        <div className="absolute top-full left-1/2 -mt-2 flex -translate-x-1/2 flex-col items-center">
           {/* Rope Knot Collar */}
-          <div className="h-2.5 w-3.5 rounded-sm border border-black/40 bg-[#3F3F46] shadow-xs" />
-          {/* Metallic Eyelet Ring */}
-          <div className="-my-1 h-3.5 w-3.5 rounded-full border-[2.5px] border-[#CBD5E1] bg-[#111315] shadow-sm" />
-          {/* Weighted Black Square Logo Box */}
-          <div
-            className="flex h-20 w-20 items-center justify-center rounded-[22px] border border-white/20 bg-[#0B0D0F] p-4 sm:h-24 sm:w-24"
-            style={{
-              boxShadow:
-                "0 24px 48px -8px rgba(11,13,15,0.55), inset 0 1px 0 rgba(255,255,255,0.2)",
-            }}
-          >
+          <div className="h-2.5 w-3 rounded-sm bg-[#334155]" />
+          {/* Metal Ring Centered Right at the Hook Point */}
+          <div className="-my-1.5 h-3.5 w-3.5 rounded-full border-2 border-[#CBD5E1] bg-[#111315]" />
+          {/* Crisp Black Square Box with Vectorized Logo */}
+          <div className="mt-1 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 sm:h-20 sm:w-20 sm:p-4">
             <PendulumLogoMark />
           </div>
         </div>
