@@ -85,51 +85,31 @@ function HeroTextBlock({ variant, isAccentLight }: HeroTextBlockProps) {
   const isAccent = variant === "accent"
   const useDarkInk = !isAccent || isAccentLight
 
-  const kickerClass = useDarkInk ? "text-[#525860]" : "text-white/65"
   const headingClass = useDarkInk ? "text-[#14161A]" : "text-[#F3F1EC]"
-  const subClass = useDarkInk ? "text-[#525860]" : "text-white/75"
-  const listClass = useDarkInk ? "text-[#14161A]/80" : "text-white/85"
+  const subClass = useDarkInk ? "text-[#525860]" : "text-white/70"
 
   return (
-    <div className="mx-auto max-w-5xl text-center">
+    <div className="mx-auto max-w-4xl text-center">
       {!isAccent ? (
         <>
-          <p className={`font-mono text-xs font-semibold tracking-[0.18em] uppercase ${kickerClass}`}>
-            What We Do &amp; Who We Serve
-          </p>
           <h1
-            className={`mt-5 text-4xl leading-[1.02] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[76px] ${headingClass}`}
+            className={`text-4xl leading-[1.04] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[76px] ${headingClass}`}
           >
-            Digital products, mobile apps
-            <br />
-            and 3D systems built to scale.
+            Mobile Apps, SaaS &amp; 3D.
           </h1>
-          <p className={`mx-auto mt-6 max-w-2xl text-base leading-relaxed sm:text-lg ${subClass}`}>
-            We partner with ambitious startups, fintech pioneers, and global enterprises across
-            Dhaka, Tokyo, and beyond—turning complex workflows into fast, human-centered software.
-          </p>
-          <p className={`mt-7 font-mono text-xs tracking-wide ${listClass}`}>
-            Mobile Apps · SaaS Platforms · UI/UX Systems · Motion &amp; 3D
+          <p className={`mt-5 font-mono text-xs tracking-wide sm:text-sm ${subClass}`}>
+            Built for startups and global teams.
           </p>
         </>
       ) : (
         <>
-          <p className={`font-mono text-xs font-semibold tracking-[0.18em] uppercase ${kickerClass}`}>
-            Products &amp; Craft We Provide
-          </p>
           <h1
-            className={`mt-5 text-4xl leading-[1.02] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[76px] ${headingClass}`}
+            className={`text-4xl leading-[1.04] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[76px] ${headingClass}`}
           >
-            From on-demand platforms
-            <br />
-            to real-time enterprise tools.
+            Designed Simple. Built To Scale.
           </h1>
-          <p className={`mx-auto mt-6 max-w-2xl text-base leading-relaxed sm:text-lg ${subClass}`}>
-            End-to-end delivery spanning iOS &amp; Android apps, multi-vendor dashboards, smart
-            mobility maps, interactive 3D brand assets, and scalable web architecture.
-          </p>
-          <p className={`mt-7 font-mono text-xs tracking-wide ${listClass}`}>
-            On-Demand Apps · Fintech SaaS · Smart Mobility · Custom Engineering
+          <p className={`mt-5 font-mono text-xs tracking-wide sm:text-sm ${subClass}`}>
+            iOS, Android, Web &amp; Motion Systems.
           </p>
         </>
       )}
