@@ -309,7 +309,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
     mapRow: mapJobOpeningRow,
   })
   const [selectedCategory, setSelectedCategory] = useState<JobCategory>("All")
-  const [openJobId, setOpenJobId] = useState<string>(JOB_OPENINGS[0].id)
+  const [openJobId, setOpenJobId] = useState<string>("")
   const { colors } = useThemeColors()
 
   const filteredJobs =
@@ -318,8 +318,8 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
       : jobs.filter((job) => job.category === selectedCategory)
 
   useEffect(() => {
-    if (filteredJobs.length > 0 && !filteredJobs.some((j) => j.id === openJobId)) {
-      setOpenJobId(filteredJobs[0].id)
+    if (openJobId && !filteredJobs.some((j) => j.id === openJobId)) {
+      setOpenJobId("")
     }
   }, [filteredJobs, openJobId])
 
@@ -334,8 +334,8 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
       category === "All"
         ? jobs
         : jobs.filter((job) => job.category === category)
-    if (nextList.length > 0 && !nextList.some((j) => j.id === openJobId)) {
-      setOpenJobId(nextList[0].id)
+    if (openJobId && !nextList.some((j) => j.id === openJobId)) {
+      setOpenJobId("")
     }
   }
 
@@ -434,12 +434,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
             return (
               <div key={job.id} className="py-6 md:py-7">
                 {/* Summary Row */}
-                <button
-                  type="button"
-                  onClick={() => setOpenJobId(isOpen ? "" : job.id)}
-                  aria-expanded={isOpen}
-                  className="flex w-full cursor-pointer flex-col justify-between gap-4 text-left md:flex-row md:items-center"
-                >
+                <div className="flex w-full flex-col justify-between gap-4 text-left md:flex-row md:items-center">
                   <div className="flex flex-wrap items-center gap-3 md:gap-5">
                     <span
                       className="rounded-full px-3 py-1 font-mono text-[11px] font-semibold uppercase"
@@ -461,17 +456,21 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
                       <span className="hidden sm:inline">{job.level}</span>
                     </div>
 
-                    <span
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    <button
+                      type="button"
+                      onClick={() => setOpenJobId(isOpen ? "" : job.id)}
+                      aria-expanded={isOpen}
+                      aria-label={isOpen ? `Hide details for ${job.title}` : `Show details for ${job.title}`}
+                      className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors ${
                         isOpen
                           ? "border-[#111315] bg-[#111315] text-[#00EA6A]"
                           : "border-black/15 bg-white text-[#111315] hover:border-[#111315]"
                       }`}
                     >
                       {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                    </span>
+                    </button>
                   </div>
-                </button>
+                </div>
 
                 {/* Expandable Full Role Details (Part 1 + Part 2) */}
                 <AnimatePresence initial={false}>
