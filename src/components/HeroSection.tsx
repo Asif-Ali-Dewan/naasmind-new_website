@@ -86,30 +86,43 @@ function HeroTextBlock({ variant, isAccentLight }: HeroTextBlockProps) {
   const useDarkInk = !isAccent || isAccentLight
 
   const headingClass = useDarkInk ? "text-[#14161A]" : "text-[#F3F1EC]"
-  const subClass = useDarkInk ? "text-[#525860]" : "text-white/70"
+  const subClass = useDarkInk ? "text-[#525860]" : "text-white/75"
+  const tagClass = useDarkInk ? "text-[#14161A]/75" : "text-white/65"
 
   return (
     <div className="mx-auto max-w-4xl text-center">
       {!isAccent ? (
         <>
           <h1
-            className={`text-4xl leading-[1.04] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[76px] ${headingClass}`}
+            className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
           >
             Mobile Apps, SaaS &amp; 3D.
+            <br />
+            Built to Scale.
           </h1>
-          <p className={`mt-5 font-mono text-xs tracking-wide sm:text-sm ${subClass}`}>
-            Built for startups and global teams.
+          <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
+            We partner with startups and enterprises to craft fast iOS &amp; Android apps,
+            human-centered UI, and tactile motion.
+          </p>
+          <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
+            Mobile Apps · SaaS Platforms · UI/UX Systems · 3D Motion
           </p>
         </>
       ) : (
         <>
           <h1
-            className={`text-4xl leading-[1.04] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[76px] ${headingClass}`}
+            className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
           >
-            Designed Simple. Built To Scale.
+            Designed Simple.
+            <br />
+            Engineered Fast.
           </h1>
-          <p className={`mt-5 font-mono text-xs tracking-wide sm:text-sm ${subClass}`}>
-            iOS, Android, Web &amp; Motion Systems.
+          <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
+            From fintech dashboards and smart mobility maps to custom web platforms—shipped end
+            to end.
+          </p>
+          <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
+            On-Demand Apps · Fintech · Smart Mobility · Web Engineering
           </p>
         </>
       )}
@@ -139,7 +152,7 @@ export function HeroSection() {
   useEffect(() => {
     if (prevAccentRef.current !== accentColor) {
       prevAccentRef.current = accentColor
-      phaseStartRef.current = performance.now() - 1200
+      phaseStartRef.current = performance.now() - 850
     }
   }, [accentColor])
 
@@ -170,11 +183,11 @@ export function HeroSection() {
     ro.observe(section)
 
     let rafId = 0
-    const PAUSE_LIGHT_MS = 1200
-    const SWING_FWD_END = 4200 // 3.0s smooth forward sweep
-    const PAUSE_ACCENT_END = 5400 // 1.2s calm pause
-    const SWING_BACK_END = 8400 // 3.0s smooth return sweep
-    const CYCLE_MS = 8400
+    const PAUSE_LIGHT_MS = 850
+    const SWING_FWD_END = 2700 // 1.85s brisk smooth forward sweep
+    const PAUSE_ACCENT_END = 3550 // 0.85s pause
+    const SWING_BACK_END = 5400 // 1.85s brisk smooth return sweep
+    const CYCLE_MS = 5400
 
     const tick = (now: number) => {
       if (phaseStartRef.current === null) {
