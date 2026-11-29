@@ -159,7 +159,7 @@ export function HeroSection() {
   useEffect(() => {
     if (prevAccentRef.current !== accentColor) {
       prevAccentRef.current = accentColor
-      phaseStartRef.current = performance.now() - 1800
+      phaseStartRef.current = performance.now() - 1200
     }
   }, [accentColor])
 
@@ -190,11 +190,11 @@ export function HeroSection() {
     ro.observe(section)
 
     let rafId = 0
-    const PAUSE_LIGHT_MS = 1800
-    const SWING_FWD_END = 6600 // 4.8s slow smooth forward sweep
-    const PAUSE_ACCENT_END = 8600 // 2.0s calm pause
-    const SWING_BACK_END = 13400 // 4.8s slow smooth return sweep
-    const CYCLE_MS = 13600
+    const PAUSE_LIGHT_MS = 1200
+    const SWING_FWD_END = 4200 // 3.0s smooth forward sweep
+    const PAUSE_ACCENT_END = 5400 // 1.2s calm pause
+    const SWING_BACK_END = 8400 // 3.0s smooth return sweep
+    const CYCLE_MS = 8400
 
     const tick = (now: number) => {
       if (phaseStartRef.current === null) {
