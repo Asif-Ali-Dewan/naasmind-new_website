@@ -45,6 +45,25 @@ export interface PalettePreset {
 
 export const PALETTE_PRESETS: PalettePreset[] = [
   {
+    id: "charcoal-ash-cream",
+    name: "Charcoal & Ash Cream",
+    preview: ["#F3F1EC", "#14161A", "#0F1115", "#EBE8E1"],
+    colors: {
+      hero: "#F3F1EC",
+      marquee: "#EBE8E1",
+      flagship: "#FAF9F6",
+      disciplines: "#14161A",
+      projects: "#F3F1EC",
+      impact: "#0F1115",
+      motion: "#FAF9F6",
+      process: "#1A1D24",
+      capabilities: "#F3F1EC",
+      story: "#EBE8E1",
+      culture: "#FAF9F6",
+      footer: "#EBE8E1",
+    },
+  },
+  {
     id: "editorial-obsidian",
     name: "Editorial Obsidian",
     preview: ["#F7F8F6", "#111315", "#00D664"],
@@ -201,12 +220,13 @@ interface ThemeColorContextValue {
 const ThemeColorContext = createContext<ThemeColorContextValue | null>(null)
 
 export function ThemeColorProvider({ children }: { children: ReactNode }) {
-  const [colors, setColors] = useState<SectionColors>(DEFAULT_SECTION_COLORS)
-  const [baseColor, setBaseColor] = useState<string>(DEFAULT_SECTION_COLORS.hero)
-  const [harmonyInfo, setHarmonyInfo] = useState<string>("Default Studio")
-  const [activePresetId, setActivePresetId] = useState<string | null>(null)
+  const initialPreset = PALETTE_PRESETS[0]
+  const [colors, setColors] = useState<SectionColors>(initialPreset.colors)
+  const [baseColor, setBaseColor] = useState<string>(initialPreset.colors.hero)
+  const [harmonyInfo, setHarmonyInfo] = useState<string>(initialPreset.name ?? "Charcoal & Ash Cream")
+  const [activePresetId, setActivePresetId] = useState<string | null>(initialPreset.id)
   const [contrastScore, setContrastScore] = useState<number>(() =>
-    Number(contrastRatio(DEFAULT_SECTION_COLORS.hero, "#111315").toFixed(1))
+    Number(contrastRatio(initialPreset.colors.hero, "#111315").toFixed(1))
   )
   const [applyToAllSections, setApplyToAllSections] = useState<boolean>(true)
 
