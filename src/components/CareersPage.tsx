@@ -381,7 +381,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
             <h1 className="text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[68px]">
               Build bold products
               <br />
-              with <span className="text-[#2563EB]">Naasmind.</span>
+              with <span className="text-[#16A34A]">Naasmind.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#525860]">
               We&apos;re a multidisciplinary team across Dhaka, Saitama, and remote hubs—hiring
