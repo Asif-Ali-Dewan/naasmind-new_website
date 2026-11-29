@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowDownRight, ArrowUpRight } from "lucide-react"
 import { HeroLogo3D } from "@/components/HeroLogo3D"
-import { useThemeColors } from "@/context/ThemeColorContext"
+import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
 const ROTATING_FOCUS = ["Experiences", "Mobile Apps", "3D Motion", "SaaS Systems"]
 
@@ -33,10 +33,179 @@ function useLiveClock() {
   return time
 }
 
+function easeInOutQuart(t: number): number {
+  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
+}
+
+interface HeroCopyColumnProps {
+  variant: "light" | "accent"
+  accentColor: string
+  wordIdx: number
+  isAccentLight: boolean
+}
+
+function HeroCopyColumn({
+  variant,
+  accentColor,
+  wordIdx,
+  isAccentLight,
+}: HeroCopyColumnProps) {
+  const isAccentLayer = variant === "accent"
+  const useDarkInk = !isAccentLayer || isAccentLight
+
+  const headingColor = useDarkInk ? "text-[#111315]" : "text-white"
+  const bodyColor = useDarkInk ? "text-[#525860]" : "text-white/80"
+  const mutedColor = useDarkInk ? "text-[#525860]" : "text-white/75"
+  const dividerColor = useDarkInk ? "bg-black/15" : "bg-white/25"
+
+  const focusWordColor = !isAccentLayer
+    ? accentColor === "#14161A"
+      ? "#111315"
+      : accentColor === "#00D664"
+        ? "#059669"
+        : accentColor
+    : isAccentLight
+      ? "#111315"
+      : "#00EA6A"
+
+  return (
+    <div className="lg:col-span-6">
+      <h1
+        className={`text-5xl leading-[0.98] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingColor}`}
+      >
+        {isAccentLayer ? "Built Bold" : "Crafting Bold"}
+        <br />
+        <span className="relative inline-block min-w-[8ch]" style={{ color: focusWordColor }}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={`${variant}-${ROTATING_FOCUS[wordIdx]}`}
+              initial={{ y: 18, opacity: 0, filter: "blur(4px)" }}
+              animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+              exit={{ y: -16, opacity: 0, filter: "blur(4px)" }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-block"
+            >
+              {ROTATING_FOCUS[wordIdx]}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+        <br />
+        That Scale
+      </h1>
+
+      <p className={`mt-6 max-w-md text-base leading-relaxed ${bodyColor}`}>
+        A multidisciplinary product studio turning complex ideas into fast mobile apps,
+        human-centered UI, and tactile 3D motion.
+      </p>
+
+      {/* Dual CTAs */}
+      <div className="mt-8 flex flex-wrap items-center gap-3.5">
+        <a
+          href="#contact"
+          data-cursor="Start"
+          className={`group inline-flex h-13 items-center gap-2 rounded-full pl-6 pr-5 text-sm font-semibold transition-transform duration-150 active:scale-[0.96] ${
+            isAccentLayer && !isAccentLight
+              ? "bg-white text-[#111315] hover:bg-[#00EA6A]"
+              : isAccentLayer && isAccentLight
+                ? "bg-[#111315] text-white hover:bg-[#111315]/90"
+                : "bg-[#00D664] text-[#111315] hover:bg-[#00EA6A]"
+          }`}
+        >
+          <span>Start a Project</span>
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </a>
+
+        <a
+          href="#flagship"
+          data-cursor="Scroll"
+          className={`group inline-flex h-13 items-center gap-2 rounded-full pl-6 pr-5 text-sm font-semibold transition-transform duration-150 active:scale-[0.96] ${
+            useDarkInk
+              ? "surface-card bg-white text-[#111315] hover:bg-[#111315] hover:text-white"
+              : "border border-white/25 bg-white/10 text-white backdrop-blur-xs hover:bg-white hover:text-[#111315]"
+          }`}
+        >
+          <span>Explore Key Brands</span>
+          <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+        </a>
+      </div>
+
+      {/* Editorial Proof Metrics */}
+      <div className={`mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs ${mutedColor}`}>
+        <div className="flex items-center gap-1.5">
+          <span className={`font-mono font-bold ${headingColor}`}>60+</span>
+          <span>Shipped Products</span>
+        </div>
+        <span className={`h-3 w-px ${dividerColor}`} />
+        <div className="flex items-center gap-1.5">
+          <span className={`font-mono font-bold ${headingColor}`}>4.9/5</span>
+          <span>Client Rating</span>
+        </div>
+        <span className={`h-3 w-px ${dividerColor}`} />
+        <div className="flex items-center gap-1.5">
+          <span className={`font-mono font-bold ${headingColor}`}>60fps</span>
+          <span>Native &amp; 3D Craft</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Vectorized 4-piece Naasmind mark rendered inside the pendulum bob.
+ */
+function PendulumLogoMark() {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className="h-full w-full"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <polygon
+        points="6,6.4 8.2,6.4 16.4,14.6 11.8,19.2 6,13.4"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="6,17.4 6,26 14.6,26"
+        fill="#22C55E"
+        stroke="#22C55E"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
+        fill="#00EA6A"
+        stroke="#00EA6A"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="16,26 26,26 26,16"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function HeroSection() {
   const [wordIdx, setWordIdx] = useState(0)
   const liveTime = useLiveClock()
-  const { colors } = useThemeColors()
+  const { colors, accentColor } = useThemeColors()
+  const isAccentLight = isLightColor(accentColor)
+
+  const sectionRef = useRef<HTMLElement>(null)
+  const accentLayerRef = useRef<HTMLDivElement>(null)
+  const pendulumArmRef = useRef<HTMLDivElement>(null)
+  const sizeRef = useRef({ w: 1440, h: 760 })
+  const phaseStartRef = useRef<number | null>(null)
+  const prevAccentRef = useRef(accentColor)
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -45,12 +214,98 @@ export function HeroSection() {
     return () => clearInterval(id)
   }, [])
 
+  // Trigger a fresh color-wipe swing whenever user switches theme dot
+  useEffect(() => {
+    if (prevAccentRef.current !== accentColor) {
+      prevAccentRef.current = accentColor
+      // Jump to start of forward swing (1.6s into cycle) so user immediately sees the new color wipe
+      phaseStartRef.current = performance.now() - 1600
+    }
+  }, [accentColor])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const updateSize = () => {
+      const rect = section.getBoundingClientRect()
+      if (rect.width > 0 && rect.height > 0) {
+        sizeRef.current = { w: rect.width, h: rect.height }
+        if (pendulumArmRef.current) {
+          pendulumArmRef.current.style.height = `${rect.height * 1.48}px`
+        }
+      }
+    }
+
+    updateSize()
+    const ro = new ResizeObserver(updateSize)
+    ro.observe(section)
+
+    let rafId = 0
+    const CYCLE_MS = 8200
+    const PAUSE_LIGHT_MS = 1600
+    const SWING_FWD_END = 3600
+    const PAUSE_ACCENT_END = 5600
+    const SWING_BACK_END = 7600
+
+    const tick = (now: number) => {
+      if (phaseStartRef.current === null) {
+        phaseStartRef.current = now
+      }
+
+      const elapsed = (now - phaseStartRef.current) % CYCLE_MS
+      const { w, h } = sizeRef.current
+
+      // Pivot sits at (0.5 * w, -0.85 * h)
+      const minTan = (0.6 * w) / (0.85 * h)
+      const maxAngleRad = Math.atan(Math.max(1.05, minTan))
+
+      let theta = -maxAngleRad
+      if (elapsed < PAUSE_LIGHT_MS) {
+        theta = -maxAngleRad
+      } else if (elapsed < SWING_FWD_END) {
+        const p = (elapsed - PAUSE_LIGHT_MS) / (SWING_FWD_END - PAUSE_LIGHT_MS)
+        theta = -maxAngleRad + easeInOutQuart(p) * (2 * maxAngleRad)
+      } else if (elapsed < PAUSE_ACCENT_END) {
+        theta = maxAngleRad
+      } else if (elapsed < SWING_BACK_END) {
+        const p = (elapsed - PAUSE_ACCENT_END) / (SWING_BACK_END - PAUSE_ACCENT_END)
+        theta = maxAngleRad - easeInOutQuart(p) * (2 * maxAngleRad)
+      } else {
+        theta = -maxAngleRad
+      }
+
+      const tanTheta = Math.tan(theta)
+      const xTopPct = 50 + ((0.85 * h * tanTheta) / w) * 100
+      const xBottomPct = 50 + ((1.85 * h * tanTheta) / w) * 100
+
+      if (accentLayerRef.current) {
+        accentLayerRef.current.style.clipPath = `polygon(0% 0%, ${xTopPct.toFixed(3)}% 0%, ${xBottomPct.toFixed(3)}% 100%, 0% 100%)`
+      }
+
+      if (pendulumArmRef.current) {
+        const deg = (-theta * 180) / Math.PI
+        pendulumArmRef.current.style.transform = `translateX(-50%) rotate(${deg.toFixed(3)}deg)`
+      }
+
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      ro.disconnect()
+    }
+  }, [])
+
   return (
     <section
+      ref={sectionRef}
       className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden pt-10 pb-8 transition-colors duration-300 md:pt-16"
       style={{ backgroundColor: colors.hero }}
     >
-      {/* Subtle Architectural Grid */}
+      {/* ==================== BASE LIGHT LAYER ==================== */}
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
         style={{
@@ -62,120 +317,115 @@ export function HeroSection() {
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left: Dynamic Kinetic Headline + Multi-Tone Content */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
-            className="lg:col-span-6"
-          >
-            <motion.h1
-              variants={{
-                hidden: { opacity: 0, y: 18, filter: "blur(4px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              className="text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[74px]"
-            >
-              Crafting Bold
-              <br />
-              <span className="relative inline-block min-w-[8ch] text-[#2563EB]">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={ROTATING_FOCUS[wordIdx]}
-                    initial={{ y: 18, opacity: 0, filter: "blur(4px)" }}
-                    animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                    exit={{ y: -16, opacity: 0, filter: "blur(4px)" }}
-                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                    className="inline-block"
-                  >
-                    {ROTATING_FOCUS[wordIdx]}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <br />
-              That Scale
-            </motion.h1>
-
-            <motion.p
-              variants={{
-                hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              className="mt-6 max-w-md text-base leading-relaxed text-[#525860]"
-            >
-              A multidisciplinary product studio turning complex ideas into fast mobile apps,
-              human-centered UI, and tactile 3D motion.
-            </motion.p>
-
-            {/* Trust Stack + Dual CTAs */}
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
-            >
-              <a
-                href="#contact"
-                data-cursor="Start"
-                className="group inline-flex h-13 items-center gap-2 rounded-full bg-[#00D664] pl-6 pr-5 text-sm font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#00EA6A] active:scale-[0.96]"
-              >
-                <span>Start a Project</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-
-              <a
-                href="#flagship"
-                data-cursor="Scroll"
-                className="surface-card group inline-flex h-13 items-center gap-2 rounded-full bg-white pl-6 pr-5 text-sm font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#111315] hover:text-white active:scale-[0.96]"
-              >
-                <span>Explore Key Brands</span>
-                <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-              </a>
-            </motion.div>
-
-            {/* Simple Editorial Proof Metrics */}
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 10 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#525860]"
-            >
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono font-bold text-[#111315]">60+</span>
-                <span>Shipped Products</span>
-              </div>
-              <span className="h-3 w-px bg-black/15" />
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono font-bold text-[#111315]">4.9/5</span>
-                <span>Client Rating</span>
-              </div>
-              <span className="h-3 w-px bg-black/15" />
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono font-bold text-[#111315]">60fps</span>
-                <span>Native &amp; 3D Craft</span>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Right: Interactive 3D Assembling Logo */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
-          >
-            <HeroLogo3D />
-          </motion.div>
+          <HeroCopyColumn
+            variant="light"
+            accentColor={accentColor}
+            wordIdx={wordIdx}
+            isAccentLight={isAccentLight}
+          />
+          <div className="hidden lg:col-span-6 lg:block" />
         </div>
       </div>
 
-      {/* Bottom Studio Info Strip */}
       <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl border-t border-black/[0.08] px-6 pt-5 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#525860]">
           <span>Dhaka, Bangladesh · Saitama, Japan</span>
           <span className="tabular-nums text-[#111315]">{liveTime}</span>
+        </div>
+      </div>
+
+      {/* ==================== SYNCED ACCENT PENDULUM WIPE LAYER ==================== */}
+      <div
+        ref={accentLayerRef}
+        className="absolute inset-0 z-10 flex flex-col justify-between pt-10 pb-8 transition-colors duration-300 md:pt-16"
+        style={{
+          backgroundColor: accentColor,
+          clipPath: "polygon(0% 0%, -50% 0%, -50% 100%, 0% 100%)",
+        }}
+      >
+        {/* Subtle Matching Architectural Grid */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            backgroundImage: isAccentLight
+              ? "linear-gradient(to right, rgba(17,19,21,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.05) 1px, transparent 1px)"
+              : "linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <HeroCopyColumn
+              variant="accent"
+              accentColor={accentColor}
+              wordIdx={wordIdx}
+              isAccentLight={isAccentLight}
+            />
+            <div className="hidden lg:col-span-6 lg:block" />
+          </div>
+        </div>
+
+        <div
+          className={`relative z-10 mx-auto mt-10 w-full max-w-7xl border-t px-6 pt-5 lg:px-10 ${
+            isAccentLight ? "border-black/[0.08]" : "border-white/20"
+          }`}
+        >
+          <div
+            className={`flex flex-wrap items-center justify-between gap-4 font-mono text-xs ${
+              isAccentLight ? "text-[#111315]/80" : "text-white/80"
+            }`}
+          >
+            <span>Dhaka, Bangladesh · Saitama, Japan</span>
+            <span className={`tabular-nums ${isAccentLight ? "text-[#111315]" : "text-white"}`}>
+              {liveTime}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* ==================== RIGHT-SIDE 3D LOGO (SINGLE PERSISTENT CANVAS) ==================== */}
+      <div className="pointer-events-none relative z-20 mx-auto mt-6 w-full max-w-7xl px-6 lg:absolute lg:inset-x-0 lg:top-16 lg:bottom-20 lg:mt-0 lg:flex lg:items-center lg:px-10">
+        <div className="grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <div className="hidden lg:col-span-6 lg:block" />
+          <div className="pointer-events-auto lg:col-span-6">
+            <HeroLogo3D />
+          </div>
+        </div>
+      </div>
+
+      {/* ==================== VECTORIZED PENDULUM CORD & NAASMIND BOB ==================== */}
+      <div
+        ref={pendulumArmRef}
+        className="pointer-events-none absolute -top-[85%] left-1/2 z-30 origin-top"
+        style={{
+          width: "2px",
+          height: "148%",
+          transform: "translateX(-50%) rotate(52deg)",
+        }}
+      >
+        {/* Taut Vector String */}
+        <div
+          className="mx-auto h-full w-[1.5px] bg-[#111315]/85"
+          style={{
+            boxShadow: "0 0 0 0.5px rgba(255,255,255,0.45)",
+          }}
+        />
+
+        {/* Swinging Rounded-Square Weighted Badge with Vectorized Naasmind Logo */}
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
+          {/* Metallic Eyelet Ring */}
+          <div className="mx-auto -mb-1.5 h-3 w-3 rounded-full border-2 border-[#94A3B8] bg-[#111315] shadow-xs" />
+          {/* Weighted Badge */}
+          <div
+            className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-[#111315] p-2.5 sm:h-16 sm:w-16"
+            style={{
+              boxShadow:
+                "0 20px 38px -8px rgba(17,19,21,0.45), inset 0 1px 0 rgba(255,255,255,0.22)",
+            }}
+          >
+            <PendulumLogoMark />
+          </div>
         </div>
       </div>
     </section>

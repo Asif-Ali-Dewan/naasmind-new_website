@@ -261,6 +261,7 @@ export function isLightColor(hex: string): boolean {
 interface ThemeColorContextValue {
   colors: SectionColors
   baseColor: string
+  accentColor: string
   harmonyInfo: string
   contrastScore: number
   activePresetId: string | null
@@ -367,11 +368,20 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
     setColors(DEFAULT_SECTION_COLORS)
   }
 
+  const activePreset = PALETTE_PRESETS.find((p) => p.id === activePresetId)
+  const accentColor =
+    activePresetId === null
+      ? "#00D664"
+      : activePresetId === "charcoal-ash-cream"
+        ? "#14161A"
+        : activePreset?.colors.disciplines ?? "#00D664"
+
   return (
     <ThemeColorContext.Provider
       value={{
         colors,
         baseColor,
+        accentColor,
         harmonyInfo,
         contrastScore,
         activePresetId,
