@@ -79,11 +79,11 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-[#111315]">
-      {/* Top-Left Sleek Theme Switcher Pill */}
+      {/* Top-Left Compact Swatch Dock */}
       <div
         role="group"
         aria-label="Theme color switcher"
-        className="surface-card fixed top-[88px] left-4 z-50 inline-flex items-center gap-1 rounded-full bg-white/90 p-1 backdrop-blur-md xl:top-6 xl:left-5"
+        className="surface-card fixed top-[88px] left-4 z-50 inline-flex items-center gap-1 rounded-full bg-white/95 p-1.5 backdrop-blur-md xl:top-6 xl:left-5"
       >
         {THEME_SWITCH_OPTIONS.map((opt) => {
           const isActive = activePresetId === opt.id
@@ -93,23 +93,21 @@ function AppContent() {
               type="button"
               onClick={() => (opt.id ? applyPalettePreset(opt.id) : resetColors())}
               aria-pressed={isActive}
+              aria-label={`Switch to ${opt.label} theme`}
               title={opt.label}
-              className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1.5 font-mono text-[11px] font-semibold transition-colors duration-150 sm:px-2.5 ${
-                isActive ? "text-white" : "text-[#525860] hover:text-[#111315]"
-              }`}
+              className="relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
             >
               {isActive && (
                 <motion.span
                   layoutId="top-left-theme-pill"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  className="absolute inset-0 rounded-full bg-[#111315]"
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  className="absolute inset-0 rounded-full ring-2 ring-[#111315] ring-offset-2 ring-offset-white"
                 />
               )}
               <span
-                className="relative z-10 h-2.5 w-2.5 rounded-full ring-1 ring-black/15"
+                className="relative z-10 h-5 w-5 rounded-full border border-black/10 shadow-xs"
                 style={{ backgroundColor: opt.dot }}
               />
-              <span className="relative z-10 hidden sm:inline">{opt.label}</span>
             </button>
           )
         })}
