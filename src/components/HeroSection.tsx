@@ -210,6 +210,7 @@ export function HeroSection() {
   const isAccentLight = isLightColor(accentColor)
 
   const sectionRef = useRef<HTMLElement>(null)
+  const hookRef = useRef<HTMLButtonElement>(null)
   const accentLayerRef = useRef<HTMLDivElement>(null)
   const pendulumArmRef = useRef<HTMLDivElement>(null)
   const geomRef = useRef({
@@ -252,33 +253,50 @@ export function HeroSection() {
     }
   }, [accentColor, triggerDispatchAndReswing])
 
+  const updateGeometry = useCallback(() => {
+    const section = sectionRef.current
+    const hookBtn = hookRef.current
+    if (!section) return
+
+    const sRect = section.getBoundingClientRect()
+    if (sRect.width <= 0 || sRect.height <= 0) return
+
+    const w = sRect.width
+    const h = sRect.height
+    const pivotX = 0.5 * w
+    const pivotY = -1.65 * h
+
+    // Measure actual hook catch bowl in DOM (x=38%, y=62% inside the 56x56 hook SVG)
+    let hookX = w - (w < 640 ? 28 : 42)
+    let hookY = 0.78 * h
+    if (hookBtn) {
+      const hRect = hookBtn.getBoundingClientRect()
+      hookX = hRect.left - sRect.left + hRect.width * 0.39
+      hookY = hRect.top - sRect.top + hRect.height * 0.6
+    }
+
+    const dx = hookX - pivotX
+    const dy = hookY - pivotY
+    const ropeLen = Math.hypot(dx, dy)
+    const hookAngle = Math.atan2(dx, dy)
+    const startAngle = -Math.atan2(0.58 * w, -pivotY)
+
+    geomRef.current = { w, h, pivotY, ropeLen, hookAngle, startAngle }
+
+    if (pendulumArmRef.current) {
+      pendulumArmRef.current.style.top = `${pivotY.toFixed(1)}px`
+      pendulumArmRef.current.style.height = `${ropeLen.toFixed(1)}px`
+    }
+  }, [])
+
+  // Keep geometry synced even on HMR or layout shifts
+  useEffect(() => {
+    updateGeometry()
+  })
+
   useEffect(() => {
     const section = sectionRef.current
     if (!section) return
-
-    const updateGeometry = () => {
-      const rect = section.getBoundingClientRect()
-      if (rect.width <= 0 || rect.height <= 0) return
-
-      const w = rect.width
-      const h = rect.height
-      const pivotX = 0.5 * w
-      const pivotY = -1.65 * h // Long architectural rope anchored high above
-      const hookX = w - (w < 640 ? 28 : 42)
-      const hookY = 0.78 * h // Bottom-right hook position
-
-      const dx = hookX - pivotX
-      const dy = hookY - pivotY
-      const ropeLen = Math.hypot(dx, dy)
-      const hookAngle = Math.atan2(dx, dy)
-      const startAngle = -Math.atan2(0.58 * w, -pivotY)
-
-      geomRef.current = { w, h, pivotY, ropeLen, hookAngle, startAngle }
-
-      if (pendulumArmRef.current) {
-        pendulumArmRef.current.style.height = `${ropeLen.toFixed(1)}px`
-      }
-    }
 
     updateGeometry()
     const ro = new ResizeObserver(updateGeometry)
@@ -364,7 +382,7 @@ export function HeroSection() {
       cancelAnimationFrame(rafId)
       ro.disconnect()
     }
-  }, [])
+  }, [updateGeometry])
 
   return (
     <section
@@ -462,6 +480,7 @@ export function HeroSection() {
 
       {/* ==================== RIGHT-BOTTOM DETAILED ANCHOR HOOK ==================== */}
       <button
+        ref={hookRef}
         type="button"
         onClick={triggerDispatchAndReswing}
         aria-label="Release rope from hook and replay pendulum swing"
