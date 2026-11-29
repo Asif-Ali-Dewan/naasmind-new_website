@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import Lenis from "lenis"
+import { motion } from "motion/react"
 import { SmoothCursor } from "@/components/ui/smooth-cursor"
 import { ScrollProgress } from "@/components/ui/scroll-progress"
 import { ScrollPercentageRing } from "@/components/ui/scroll-percentage-ring"
@@ -29,12 +30,16 @@ function getPageFromHash(): ActivePage {
   return "home"
 }
 
+const THEME_SWITCH_OPTIONS = [
+  { id: null, label: "Default", dot: "#00D664" },
+  { id: "charcoal-ash-cream", label: "Charcoal", dot: "#14161A" },
+  { id: "charcoal-cobalt-blue", label: "Blue", dot: "#2563EB" },
+  { id: "indigo-lavender", label: "Indigo", dot: "#6366F1" },
+] as const
+
 function AppContent() {
   const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash())
   const { colors, activePresetId, applyPalettePreset, resetColors } = useThemeColors()
-  const isCharcoalActive = activePresetId === "charcoal-ash-cream"
-  const isBlueActive = activePresetId === "charcoal-cobalt-blue"
-  const isIndigoActive = activePresetId === "indigo-lavender"
 
   useEffect(() => {
     const onHashChange = () => {
@@ -74,70 +79,40 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-[#111315]">
-      {/* Top-Left Theme Switcher Circles */}
-      <div className="fixed top-5 left-5 z-50 flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() =>
-            isCharcoalActive ? resetColors() : applyPalettePreset("charcoal-ash-cream")
-          }
-          title={
-            isCharcoalActive
-              ? "Switch back to original colors"
-              : "Apply Charcoal Midnight & Soft Ash-Cream"
-          }
-          aria-label="Toggle Charcoal Midnight and Soft Ash-Cream theme"
-          aria-pressed={isCharcoalActive}
-          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#14161A] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
-            isCharcoalActive
-              ? "ring-2 ring-[#F3F1EC] ring-offset-2 ring-offset-[#14161A]"
-              : "ring-1 ring-black/15"
-          }`}
-        >
-          {isCharcoalActive && <span className="h-2 w-2 rounded-full bg-[#F3F1EC]" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            isBlueActive ? resetColors() : applyPalettePreset("charcoal-cobalt-blue")
-          }
-          title={
-            isBlueActive
-              ? "Switch back to original colors"
-              : "Apply Cobalt Blue & White"
-          }
-          aria-label="Toggle Cobalt Blue and White theme"
-          aria-pressed={isBlueActive}
-          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#2563EB] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
-            isBlueActive
-              ? "ring-2 ring-white ring-offset-2 ring-offset-[#2563EB]"
-              : "ring-1 ring-black/15"
-          }`}
-        >
-          {isBlueActive && <span className="h-2 w-2 rounded-full bg-white" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            isIndigoActive ? resetColors() : applyPalettePreset("indigo-lavender")
-          }
-          title={
-            isIndigoActive
-              ? "Switch back to original colors"
-              : "Apply Indigo & White"
-          }
-          aria-label="Toggle Indigo and White theme"
-          aria-pressed={isIndigoActive}
-          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#6366F1] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
-            isIndigoActive
-              ? "ring-2 ring-white ring-offset-2 ring-offset-[#6366F1]"
-              : "ring-1 ring-black/15"
-          }`}
-        >
-          {isIndigoActive && <span className="h-2 w-2 rounded-full bg-white" />}
-        </button>
+      {/* Top-Left Sleek Theme Switcher Pill */}
+      <div
+        role="group"
+        aria-label="Theme color switcher"
+        className="surface-card fixed top-[88px] left-4 z-50 inline-flex items-center gap-1 rounded-full bg-white/90 p-1 backdrop-blur-md xl:top-6 xl:left-5"
+      >
+        {THEME_SWITCH_OPTIONS.map((opt) => {
+          const isActive = activePresetId === opt.id
+          return (
+            <button
+              key={opt.label}
+              type="button"
+              onClick={() => (opt.id ? applyPalettePreset(opt.id) : resetColors())}
+              aria-pressed={isActive}
+              title={opt.label}
+              className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1.5 font-mono text-[11px] font-semibold transition-colors duration-150 sm:px-2.5 ${
+                isActive ? "text-white" : "text-[#525860] hover:text-[#111315]"
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="top-left-theme-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-full bg-[#111315]"
+                />
+              )}
+              <span
+                className="relative z-10 h-2.5 w-2.5 rounded-full ring-1 ring-black/15"
+                style={{ backgroundColor: opt.dot }}
+              />
+              <span className="relative z-10 hidden sm:inline">{opt.label}</span>
+            </button>
+          )
+        })}
       </div>
 
       <SmoothCursor />
