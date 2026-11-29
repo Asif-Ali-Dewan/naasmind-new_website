@@ -86,40 +86,35 @@ export function ImpactSection() {
     <section
       id="impact"
       data-cursor-color={isLight ? "#111315" : "#FDE047"}
-      className={`py-24 transition-colors duration-300 md:py-32 ${
-        isLight ? "text-[#111315]" : "text-white"
-      }`}
+      className={`py-24 transition-colors duration-300 md:py-32 ${isLight ? "text-[#111315]" : "text-white"
+        }`}
       style={{ backgroundColor: colors.impact }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* 3-Column Areas of Expertise */}
         <BlurFade className="mb-24">
           <span
-            className={`font-mono text-xs font-semibold tracking-wider uppercase ${
-              isLight ? "text-[#525860]" : "text-white/80"
-            }`}
+            className={`font-mono text-xs font-semibold tracking-wider uppercase ${isLight ? "text-[#525860]" : "text-white/80"
+              }`}
           >
             Areas of Expertise
           </span>
           <h2
-            className={`mt-2 text-4xl font-semibold tracking-tight md:text-5xl ${
-              isLight ? "text-[#111315]" : "text-white"
-            }`}
+            className={`mt-2 text-4xl font-semibold tracking-tight md:text-5xl ${isLight ? "text-[#111315]" : "text-white"
+              }`}
           >
             Full-spectrum craft.
           </h2>
 
           <div
-            className={`mt-12 grid grid-cols-1 gap-10 border-t pt-10 md:grid-cols-3 ${
-              isLight ? "border-black/10" : "border-white/25"
-            }`}
+            className={`mt-12 grid grid-cols-1 gap-10 border-t pt-10 md:grid-cols-3 ${isLight ? "border-black/10" : "border-white/25"
+              }`}
           >
             {EXPERTISE_COLUMNS.map((col) => (
               <div key={col.label}>
                 <div
-                  className={`mb-5 font-mono text-xs font-semibold tracking-wider ${
-                    isLight ? "text-[#2563EB]" : "text-[#FDE047]"
-                  }`}
+                  className={`mb-5 font-mono text-xs font-semibold tracking-wider ${isLight ? "text-[#2563EB]" : "text-[#FDE047]"
+                    }`}
                 >
                   {col.label}
                 </div>
@@ -127,9 +122,8 @@ export function ImpactSection() {
                   {col.items.map((item) => (
                     <li
                       key={item}
-                      className={`text-base font-medium transition-transform duration-150 hover:translate-x-1 ${
-                        isLight ? "text-[#111315]" : "text-white"
-                      }`}
+                      className={`text-base font-medium transition-transform duration-150 hover:translate-x-1 ${isLight ? "text-[#111315]" : "text-white"
+                        }`}
                     >
                       {item}
                     </li>
@@ -145,16 +139,14 @@ export function ImpactSection() {
           <div className="mb-8 flex items-end justify-between">
             <div>
               <span
-                className={`font-mono text-xs font-semibold tracking-wider uppercase ${
-                  isLight ? "text-[#525860]" : "text-white/80"
-                }`}
+                className={`font-mono text-xs font-semibold tracking-wider uppercase ${isLight ? "text-[#525860]" : "text-white/80"
+                  }`}
               >
                 Client Voices
               </span>
               <h3
-                className={`mt-1 text-3xl font-semibold tracking-tight ${
-                  isLight ? "text-[#111315]" : "text-white"
-                }`}
+                className={`mt-1 text-3xl font-semibold tracking-tight ${isLight ? "text-[#111315]" : "text-white"
+                  }`}
               >
                 Trusted across borders.
               </h3>
@@ -187,11 +179,10 @@ export function ImpactSection() {
           {TECH_TAGS.map((tag) => (
             <span
               key={tag}
-              className={`rounded-full px-5 py-2 text-xs font-semibold backdrop-blur-xs transition-colors ${
-                isLight
-                  ? "bg-black/[0.06] text-[#111315] hover:bg-[#111315] hover:text-white"
-                  : "bg-white/15 text-white hover:bg-white hover:text-[#111315]"
-              }`}
+              className={`rounded-full px-5 py-2 text-xs font-semibold backdrop-blur-xs transition-colors ${isLight
+                ? "bg-black/[0.06] text-[#111315] hover:bg-[#111315] hover:text-white"
+                : "bg-white/15 text-white hover:bg-white hover:text-[#111315]"
+                }`}
             >
               {tag}
             </span>
