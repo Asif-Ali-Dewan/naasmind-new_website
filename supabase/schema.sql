@@ -1,0 +1,135 @@
+-- ============================================================================
+-- Naasmind Website — Supabase Schema, RLS, Storage Bucket & Initial Seed Data
+-- Run this entire script once in Supabase Dashboard -> SQL Editor -> New Query
+-- ============================================================================
+
+-- 1. KEY BRANDS TABLE
+create table if not exists public.key_brands (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  index_label text not null,
+  title text not null,
+  category text not null,
+  year text not null default '2026',
+  description text not null,
+  stat text not null,
+  bg text not null default '#DCFCE7',
+  accent text not null default '#00D664',
+  accent_text text not null default '#111315',
+  image_url text not null,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 2. SELECTED WORKS TABLE
+create table if not exists public.selected_works (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  slug text unique not null,
+  index_label text not null,
+  title text not null,
+  category text not null,
+  tagline text not null,
+  year text not null default '2026',
+  metric text not null,
+  metric_label text not null,
+  accent text not null default '#00D664',
+  surface_tint text not null default '#ECFDF5',
+  stack text[] not null default '{}',
+  deliverables text[] not null default '{}',
+  preview_type text not null default 'laundry',
+  image_url text,
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 3. JOB OPENINGS (CAREERS) TABLE
+create table if not exists public.job_openings (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  slug text unique not null,
+  title text not null,
+  category text not null check (category in ('Design', 'Development', 'Product', 'Marketing', 'Content')),
+  location text not null,
+  job_type text not null default 'Full-time',
+  level text not null,
+  compensation text not null,
+  about text not null,
+  responsibilities text[] not null default '{}',
+  qualifications text[] not null default '{}',
+  accent text not null default '#00D664',
+  accent_text text not null default '#111315',
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 4. ENABLE ROW LEVEL SECURITY (Public Read Access)
+alter table public.key_brands enable row level security;
+alter table public.selected_works enable row level security;
+alter table public.job_openings enable row level security;
+
+drop policy if exists "Public read key_brands" on public.key_brands;
+create policy "Public read key_brands"
+  on public.key_brands for select
+  using (is_published = true);
+
+drop policy if exists "Public read selected_works" on public.selected_works;
+create policy "Public read selected_works"
+  on public.selected_works for select
+  using (is_published = true);
+
+drop policy if exists "Public read job_openings" on public.job_openings;
+create policy "Public read job_openings"
+  on public.job_openings for select
+  using (is_active = true);
+
+-- 5. ENABLE REALTIME UPDATES (Auto-sync when you edit in Supabase)
+alter publication supabase_realtime add table public.key_brands;
+alter publication supabase_realtime add table public.selected_works;
+alter publication supabase_realtime add table public.job_openings;
+
+-- 6. PUBLIC STORAGE BUCKET FOR IMAGES
+insert into storage.buckets (id, name, public)
+values ('website-media', 'website-media', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Public read website-media" on storage.objects;
+create policy "Public read website-media"
+  on storage.objects for select
+  using (bucket_id = 'website-media');
+
+-- 7. SEED INITIAL DATA (Safe to re-run)
+insert into public.key_brands (sort_order, index_label, title, category, year, description, stat, bg, accent, accent_text, image_url)
+select * from (values
+  (1, '01', 'UltraWash', 'On-Demand App', '2026', 'Multi-store laundry pickup, live rider tracking & vendor suite.', '140+ Stores', '#DCFCE7', '#00D664', '#111315', '/images/project-mobile.jpg'),
+  (2, '02', 'FinTrust', 'Fintech SaaS', '2026', 'Real-time treasury telemetry, multi-currency cards & instant payouts.', '1.8s Transfers', '#DBEAFE', '#2563EB', '#FFFFFF', '/images/project-dashboard.jpg'),
+  (3, '03', 'FitHome', 'Health & 3D Motion', '2025', 'Adaptive home workouts powered by 3D form guides & wearable sync.', '92% Retention', '#FFEDD5', '#F97316', '#FFFFFF', '/images/hero-studio.jpg'),
+  (4, '04', 'EV Charge', 'Smart Mobility', '2025', 'Live charging station map, smart routing & instant slot booking.', '140+ Cities', '#ECFEFF', '#0891B2', '#FFFFFF', '/images/studio-culture.jpg'),
+  (5, '05', 'BahonX', 'Logistics SaaS', '2025', 'Automated dispatch, fleet routing & instant proof of delivery.', '38% Faster', '#F3E8FF', '#6366F1', '#FFFFFF', '/images/project-dashboard.jpg'),
+  (6, '06', 'TravelMate', 'Travel Experience', '2024', 'Visual itinerary builder with one-tap stays and flight sync.', '60fps Fluid', '#FFE4E6', '#F43F5E', '#FFFFFF', '/images/project-mobile.jpg')
+) as v(sort_order, index_label, title, category, year, description, stat, bg, accent, accent_text, image_url)
+where not exists (select 1 from public.key_brands);
+
+insert into public.selected_works (sort_order, slug, index_label, title, category, tagline, year, metric, metric_label, accent, surface_tint, stack, deliverables, preview_type, image_url)
+values
+  (1, 'ultrawash', '01', 'UltraWash', 'On-Demand App', 'Multi-store laundry pickup, live order tracking & vendor suite.', '2026', '4.9★', 'Store Rating', '#00D664', '#ECFDF5', array['Flutter','Laravel','Stripe','Maps API'], array['iOS & Android Apps','Vendor Dashboard','Admin Panel'], 'laundry', null),
+  (2, 'fintrust', '02', 'FinTrust', 'Fintech Platform', 'Real-time treasury, multi-currency cards & instant payouts.', '2026', '1.8s', 'Transfer Speed', '#2563EB', '#EFF6FF', array['React','TypeScript','Motion','Tailwind'], array['Design System','Web Dashboard','Mobile UI'], 'fintech', null),
+  (3, 'ev-charge', '03', 'EV Charge', 'Smart Mobility', 'Live station availability, route planning & slot reservation.', '2025', '140+', 'Cities Mapped', '#0891B2', '#ECFEFF', array['Flutter','Node.js','GeoJSON','WebSockets'], array['Driver App','Live Map Engine','Operator Portal'], 'ev', null),
+  (4, 'fithome', '04', 'FitHome', 'Health & Motion', 'Adaptive home workouts with 3D form guides & daily streaks.', '2025', '92%', '30-Day Retention', '#EA580C', '#FFF7ED', array['React Native','3D Lottie','HealthKit','Firebase'], array['3D Motion Assets','Mobile App','Wearable Sync'], 'fitness', null),
+  (5, 'bahonx', '05', 'BahonX', 'Logistics SaaS', 'Automated dispatch, rider routing & instant proof of delivery.', '2025', '38%', 'Faster Dispatch', '#059669', '#F0FDF4', array['Next.js','Go','PostgreSQL','Mapbox'], array['Fleet Console','Rider App','API Gateway'], 'logistics', null),
+  (6, 'travelmate', '06', 'TravelMate', 'Travel Experience', 'Visual itinerary builder with one-tap stays and flight sync.', '2024', '60fps', 'Fluid Transitions', '#0284C7', '#F0F9FF', array['Flutter','GraphQL','Motion','Figma'], array['Product Design','Mobile App','Brand Identity'], 'travel', null)
+on conflict (slug) do nothing;
+
+insert into public.job_openings (sort_order, slug, title, category, location, job_type, level, compensation, about, responsibilities, qualifications, accent, accent_text)
+values
+  (1, 'ui-ux-designer', 'Senior UI/UX & Product Designer', 'Design', 'Dhaka / Hybrid', 'Full-time', 'Senior (3+ yrs)', 'Competitive · Performance Bonus', 'Lead end-to-end product design across mobile apps, SaaS dashboards, and scalable Figma design systems for global clients.', array['Own user flows, wireframes, high-fidelity UI, and interactive prototypes from concept to launch.','Maintain and evolve multi-brand component libraries and design tokens in Figma.','Collaborate directly with Flutter, React, and 3D motion engineers during sprint handoffs.'], array['3+ years designing shipped mobile or SaaS web products with a strong portfolio.','Deep mastery of Figma, auto-layout systems, typography, and micro-interaction specs.','Clear communication skills and comfort presenting design rationale to stakeholders.'], '#2563EB', '#FFFFFF'),
+  (2, '3d-motion-designer', '3D Motion & Visual Designer', 'Design', 'Dhaka / Remote', 'Full-time', 'Mid – Senior (2+ yrs)', 'Competitive · Gear Allowance', 'Craft tactile 3D product renders, brand motion identities, and 60fps launch visuals that give digital products a distinct edge.', array['Design and animate 3D assets, hero scenes, and product launch films.','Partner with frontend engineers to translate motion concepts into lightweight web animations.','Establish motion guidelines and visual language across client brand identities.'], array['2+ years in Blender, Cinema 4D, or After Effects with a reel of shipped work.','Understanding of real-time web 3D constraints (Three.js / WebGL / Lottie).','Strong eye for lighting, materials, pacing, and editorial composition.'], '#2563EB', '#FFFFFF'),
+  (3, 'flutter-engineer', 'Senior Flutter & Mobile Engineer', 'Development', 'Dhaka / Hybrid', 'Full-time', 'Senior (3+ yrs)', 'Competitive · Annual Review', 'Architect native-feel iOS and Android applications with real-time tracking, smooth 60fps animations, and resilient state management.', array['Build and ship production Flutter apps with clean architecture and modular packages.','Integrate real-time APIs, maps, push notifications, and payment gateways.','Optimize app startup, frame rendering, and handle App Store & Play Store releases.'], array['3+ years building production mobile apps in Flutter & Dart.','Solid experience with state management (Riverpod/Bloc), REST/GraphQL, and native bridges.','Track record of shipping polished, high-retention consumer or on-demand apps.'], '#00D664', '#111315'),
+  (4, 'fullstack-engineer', 'Full-Stack React & TypeScript Engineer', 'Development', 'Dhaka / Saitama', 'Full-time', 'Mid – Senior (2+ yrs)', 'Competitive · Remote Flexibility', 'Build high-speed web platforms, interactive Motion UIs, and scalable backend APIs for global SaaS and enterprise products.', array['Develop responsive, accessible React & TypeScript interfaces with Tailwind and Motion.','Design and maintain backend services, databases, and third-party API integrations.','Ensure high Core Web Vitals, clean code reviews, and automated build reliability.'], array['2+ years with React, TypeScript, and modern Node.js or full-stack frameworks.','Strong grasp of CSS architecture, state management, and REST/SQL fundamentals.','Comfort working across both frontend polish and backend reliability.'], '#00D664', '#111315'),
+  (5, 'product-manager', 'Technical Product Manager', 'Product', 'Dhaka / Remote', 'Full-time', 'Mid – Senior (3+ yrs)', 'Competitive · Leadership Track', 'Own product roadmaps from discovery workshops to App Store and web launches alongside our engineering and design teams.', array['Define PRDs, sprint priorities, and release milestones across multi-platform builds.','Run weekly client and stakeholder syncs to align scope, timeline, and product goals.','Track post-launch metrics and iterate on user feedback to drive retention.'], array['3+ years managing software or digital agency products from 0-to-1.','Ability to read technical architecture, API flows, and UX prototypes fluently.','Structured communication, sharp prioritization, and calm execution under deadlines.'], '#6366F1', '#FFFFFF'),
+  (6, 'product-strategist', 'Product Strategist & UX Researcher', 'Product', 'Hybrid', 'Full-time', 'Mid-Level (2+ yrs)', 'Competitive · Research Budget', 'Translate complex business problems and user behaviors into clear product specs, usability benchmarks, and validation sprints.', array['Conduct user interviews, competitive audits, and usability testing sessions.','Synthesize insights into actionable product briefs, user journeys, and IA maps.','Support discovery workshops for new SaaS, fintech, and mobility ventures.'], array['2+ years in product strategy, UX research, or business analysis for digital products.','Experience turning qualitative and quantitative data into clear product decisions.','Strong analytical writing and workshop facilitation skills.'], '#6366F1', '#FFFFFF'),
+  (7, 'growth-marketing-lead', 'Growth & Performance Marketing Lead', 'Marketing', 'Dhaka / Remote', 'Full-time', 'Senior (3+ yrs)', 'Competitive · Performance Incentives', 'Drive user acquisition, funnel optimization, and launch campaigns for our flagship SaaS platforms and consumer mobile apps.', array['Plan and execute multi-channel acquisition campaigns across search, social, and ASO.','Analyze conversion funnels, CAC/LTV, and retention cohorts to scale winning channels.','Collaborate with product and content teams on high-converting launch pages.'], array['3+ years in growth or performance marketing for SaaS or mobile applications.','Hands-on experience with analytics, A/B testing, SEO/ASO, and paid media.','Data-driven mindset paired with strong creative instincts.'], '#F43F5E', '#FFFFFF'),
+  (8, 'brand-partnerships', 'Brand Partnerships & Outreach Specialist', 'Marketing', 'Remote', 'Full-time', 'Mid-Level (2+ yrs)', 'Base + Commission', 'Connect with global founders and enterprise teams across Japan, Europe, and North America to grow Naasmind studio partnerships.', array['Identify and qualify high-fit product and engineering partnership opportunities.','Craft tailored outreach sequences, pitch decks, and capability proposals.','Manage pipeline health and coordinate discovery calls with studio leads.'], array['2+ years in B2B partnerships, agency business development, or SaaS sales.','Excellent written and spoken English communication.','Self-starter who understands web, mobile, and product design value propositions.'], '#F43F5E', '#FFFFFF'),
+  (9, 'product-copywriter', 'Technical & Product Copywriter', 'Content', 'Remote', 'Full-time', 'Mid-Level (2+ yrs)', 'Competitive · Flexible Hours', 'Write crisp UX microcopy, deep-dive case studies, launch narratives, and documentation that make complex technology feel human.', array['Author product case studies, landing page copy, and UX interface microcopy.','Interview engineers and designers to turn technical builds into clear stories.','Maintain consistent editorial tone across web, pitch decks, and product docs.'], array['2+ years writing for tech products, software studios, or SaaS brands.','Portfolio demonstrating clear, concise, jargon-free product storytelling.','Strong research habits and attention to rhythm and structure.'], '#0891B2', '#FFFFFF'),
+  (10, 'video-content-creator', 'Social Media & Video Content Creator', 'Content', 'Dhaka', 'Full-time', 'Junior – Mid (1+ yrs)', 'Competitive · Studio Equipment', 'Produce short-form product reels, studio culture stories, and visual launch teasers that showcase our craft across social channels.', array['Script, shoot, and edit short-form product demos and behind-the-scenes studio reels.','Manage publishing calendars and community engagement across LinkedIn, Instagram, and X.','Partner with designers to keep every visual frame on-brand.'], array['1+ years creating engaging tech, design, or brand video content.','Proficiency in Premiere Pro, CapCut, or DaVinci Resolve plus basic motion graphics.','Strong sense of visual storytelling, pacing, and social trends.'], '#0891B2', '#FFFFFF')
+on conflict (slug) do nothing;

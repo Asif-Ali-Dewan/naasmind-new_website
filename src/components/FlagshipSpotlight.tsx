@@ -3,6 +3,36 @@ import { motion, useScroll, useSpring, useTransform, type MotionValue } from "mo
 import { ArrowUpRight } from "lucide-react"
 import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
 import { useThemeColors } from "@/context/ThemeColorContext"
+import { useSupabaseTable } from "@/hooks/useSupabaseTable"
+
+interface KeyBrandRow {
+  id: string
+  index_label: string
+  title: string
+  category: string
+  year: string
+  description: string
+  stat: string
+  bg: string
+  accent: string
+  accent_text: string
+  image_url: string
+}
+
+function mapKeyBrandRow(row: KeyBrandRow): WheelProject {
+  return {
+    index: row.index_label,
+    title: row.title,
+    category: row.category,
+    year: row.year,
+    description: row.description,
+    stat: row.stat,
+    bg: row.bg,
+    accent: row.accent,
+    accentText: row.accent_text,
+    image: row.image_url,
+  }
+}
 
 interface WheelProject {
   index: string
@@ -206,6 +236,13 @@ function WheelCard({
 export function FlagshipSpotlight() {
   const sectionRef = useRef<HTMLDivElement>(null)
   const { colors } = useThemeColors()
+  const { items: brands } = useSupabaseTable<KeyBrandRow, WheelProject>({
+    table: "key_brands",
+    orderBy: "sort_order",
+    filterColumn: "is_published",
+    fallbackData: WHEEL_PROJECTS,
+    mapRow: mapKeyBrandRow,
+  })
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -217,7 +254,7 @@ export function FlagshipSpotlight() {
     mass: 0.45,
   })
 
-  const maxAngle = -((WHEEL_PROJECTS.length - 1) * ANGLE_STEP)
+  const maxAngle = -(Math.max(brands.length - 1, 0) * ANGLE_STEP)
   const wheelAngle = useTransform(smoothProgress, [0, 1], [0, maxAngle])
 
   return (
@@ -263,9 +300,9 @@ export function FlagshipSpotlight() {
             }}
           />
 
-          {WHEEL_PROJECTS.map((item, idx) => (
+          {brands.map((item, idx) => (
             <WheelCard
-              key={item.index}
+              key={`${item.index}-${item.title}`}
               item={item}
               idx={idx}
               wheelAngle={wheelAngle}

@@ -1,15 +1,70 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowUpRight, X } from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { MAGIC_MOVE_SPRING, MagicMoveProvider } from "@/components/ui/magic-move"
 import { useThemeColors } from "@/context/ThemeColorContext"
+import { useSupabaseTable } from "@/hooks/useSupabaseTable"
+
+interface SelectedWorkRow {
+  id: string
+  slug: string
+  index_label: string
+  title: string
+  category: string
+  tagline: string
+  year: string
+  metric: string
+  metric_label: string
+  accent: string
+  surface_tint: string
+  stack: string[] | null
+  deliverables: string[] | null
+  preview_type: ProjectItem["previewType"]
+  image_url: string | null
+}
+
+function mapSelectedWorkRow(row: SelectedWorkRow): ProjectItem {
+  return {
+    id: row.slug || row.id,
+    index: row.index_label,
+    title: row.title,
+    category: row.category,
+    tagline: row.tagline,
+    year: row.year,
+    metric: row.metric,
+    metricLabel: row.metric_label,
+    accent: row.accent,
+    surfaceTint: row.surface_tint,
+    stack: row.stack ?? [],
+    deliverables: row.deliverables ?? [],
+    previewType: row.preview_type || "laundry",
+    imageUrl: row.image_url,
+  }
+}
 
 export function ProjectShowcase() {
+  const { items: projects } = useSupabaseTable<SelectedWorkRow, ProjectItem>({
+    table: "selected_works",
+    orderBy: "sort_order",
+    filterColumn: "is_published",
+    fallbackData: NAASMIND_PROJECTS,
+    mapRow: mapSelectedWorkRow,
+  })
   const [hoveredProject, setHoveredProject] = useState<ProjectItem>(NAASMIND_PROJECTS[0])
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null)
   const { colors } = useThemeColors()
+
+  useEffect(() => {
+    if (projects.length === 0) return
+    const updatedHover = projects.find((p) => p.id === hoveredProject.id) ?? projects[0]
+    setHoveredProject(updatedHover)
+    if (activeProject) {
+      const updatedActive = projects.find((p) => p.id === activeProject.id) ?? null
+      setActiveProject(updatedActive)
+    }
+  }, [projects])
 
   return (
     <section
@@ -23,7 +78,7 @@ export function ProjectShowcase() {
             Selected work
           </h2>
           <span className="font-mono text-xs font-medium text-[#525860]">
-            — 0{NAASMIND_PROJECTS.length} Projects
+            — {String(projects.length).padStart(2, "0")} Projects
           </span>
         </div>
 
@@ -32,7 +87,7 @@ export function ProjectShowcase() {
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
             {/* Left: Interactive Numbered Project Rows */}
             <div className="divide-y divide-black/[0.08] lg:col-span-7">
-              {NAASMIND_PROJECTS.map((project) => {
+              {projects.map((project) => {
                 const isHovered = hoveredProject.id === project.id
                 return (
                   <motion.div
@@ -100,7 +155,15 @@ export function ProjectShowcase() {
                       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                       className="h-full w-full"
                     >
-                      <ProjectPreviewArt project={hoveredProject} expanded />
+                      {hoveredProject.imageUrl ? (
+                        <img
+                          src={hoveredProject.imageUrl}
+                          alt={hoveredProject.title}
+                          className="h-full w-full rounded-xl object-cover"
+                        />
+                      ) : (
+                        <ProjectPreviewArt project={hoveredProject} expanded />
+                      )}
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -151,7 +214,15 @@ export function ProjectShowcase() {
                   </div>
 
                   <div className="mb-6 h-60 w-full overflow-hidden rounded-2xl">
-                    <ProjectPreviewArt project={activeProject} expanded />
+                    {activeProject.imageUrl ? (
+                      <img
+                        src={activeProject.imageUrl}
+                        alt={activeProject.title}
+                        className="h-full w-full rounded-2xl object-cover"
+                      />
+                    ) : (
+                      <ProjectPreviewArt project={activeProject} expanded />
+                    )}
                   </div>
 
                   <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">

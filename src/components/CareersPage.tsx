@@ -1,7 +1,8 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowUpRight, Minus, Plus } from "lucide-react"
 import { useThemeColors } from "@/context/ThemeColorContext"
+import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 
 export type JobCategory = "All" | "Design" | "Development" | "Product" | "Marketing" | "Content"
 
@@ -266,27 +267,73 @@ interface CareersPageProps {
   onBackHome: () => void
 }
 
+interface JobOpeningRow {
+  id: string
+  slug: string
+  title: string
+  category: Exclude<JobCategory, "All">
+  location: string
+  job_type: string
+  level: string
+  compensation: string
+  about: string
+  responsibilities: string[] | null
+  qualifications: string[] | null
+  accent: string
+  accent_text: string
+}
+
+function mapJobOpeningRow(row: JobOpeningRow): JobOpening {
+  return {
+    id: row.slug || row.id,
+    title: row.title,
+    category: row.category,
+    location: row.location,
+    jobType: row.job_type,
+    level: row.level,
+    compensation: row.compensation,
+    about: row.about,
+    responsibilities: row.responsibilities ?? [],
+    qualifications: row.qualifications ?? [],
+    accent: row.accent,
+    accentText: row.accent_text,
+  }
+}
+
 export function CareersPage({ onBackHome }: CareersPageProps) {
+  const { items: jobs } = useSupabaseTable<JobOpeningRow, JobOpening>({
+    table: "job_openings",
+    orderBy: "sort_order",
+    filterColumn: "is_active",
+    fallbackData: JOB_OPENINGS,
+    mapRow: mapJobOpeningRow,
+  })
   const [selectedCategory, setSelectedCategory] = useState<JobCategory>("All")
   const [openJobId, setOpenJobId] = useState<string>(JOB_OPENINGS[0].id)
   const { colors } = useThemeColors()
 
   const filteredJobs =
     selectedCategory === "All"
-      ? JOB_OPENINGS
-      : JOB_OPENINGS.filter((job) => job.category === selectedCategory)
+      ? jobs
+      : jobs.filter((job) => job.category === selectedCategory)
+
+  useEffect(() => {
+    if (filteredJobs.length > 0 && !filteredJobs.some((j) => j.id === openJobId)) {
+      setOpenJobId(filteredJobs[0].id)
+    }
+  }, [filteredJobs, openJobId])
 
   const getCount = (cat: JobCategory) =>
     cat === "All"
-      ? JOB_OPENINGS.length
-      : JOB_OPENINGS.filter((job) => job.category === cat).length
+      ? jobs.length
+      : jobs.filter((job) => job.category === cat).length
 
   const handleSelectCategory = (category: JobCategory) => {
     setSelectedCategory(category)
     const nextList =
       category === "All"
-        ? JOB_OPENINGS
-        : JOB_OPENINGS.filter((job) => job.category === category)
+        ? jobs
+        : jobs.filter((job) => job.category === category)
     if (nextList.length > 0 && !nextList.some((j) => j.id === openJobId)) {
       setOpenJobId(nextList[0].id)
     }
@@ -321,7 +368,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
 
             <span className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
               <span className="h-2 w-2 rounded-full bg-[#00EA6A]" />
-              {JOB_OPENINGS.length} Open Positions
+              {jobs.length} Open Positions
             </span>
           </div>
 
