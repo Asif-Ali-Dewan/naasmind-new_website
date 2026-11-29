@@ -41,6 +41,144 @@ const PIPELINE_STEPS = [
   { label: "Mobile & Web", icon: Smartphone, color: "#F97316", bg: "#FFEDD5" },
 ]
 
+interface DoodlePipelineCrewProps {
+  strokeColor?: string
+  duration?: number
+}
+
+/**
+ * Pure vectorized, transparent-background black-and-white doodle SVG:
+ * Product Manager pulling a wheeled cart carrying UI/UX, Developer, and SQA.
+ */
+function DoodlePipelineCrew({
+  strokeColor = "#111315",
+  duration = 6.5,
+}: DoodlePipelineCrewProps) {
+  return (
+    <motion.div
+      animate={{
+        left: ["2%", "78%"],
+        opacity: [0, 1, 1, 1, 0],
+      }}
+      transition={{
+        left: { duration, repeat: Infinity, ease: "linear" },
+        opacity: {
+          duration,
+          repeat: Infinity,
+          times: [0, 0.08, 0.5, 0.9, 1],
+        },
+      }}
+      className="absolute top-0 w-[112px] sm:w-[124px]"
+    >
+      <svg
+        viewBox="0 0 190 78"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-auto w-full"
+        aria-label="Minimal black outline doodle Product Manager pulling a cart with UI/UX Designer, Developer, and SQA"
+      >
+        {/* Role Labels */}
+        <text x="27" y="9" textAnchor="middle" fill={strokeColor} fontSize="7" fontWeight="700" fontFamily="monospace">
+          UI/UX
+        </text>
+        <text x="56" y="9" textAnchor="middle" fill={strokeColor} fontSize="7" fontWeight="700" fontFamily="monospace">
+          DEV
+        </text>
+        <text x="85" y="9" textAnchor="middle" fill={strokeColor} fontSize="7" fontWeight="700" fontFamily="monospace">
+          SQA
+        </text>
+        <text x="155" y="9" textAnchor="middle" fill={strokeColor} fontSize="7.5" fontWeight="700" fontFamily="monospace">
+          PM
+        </text>
+
+        {/* 1. UI/UX Designer */}
+        <g stroke={strokeColor} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="27" cy="21" r="5.8" fill="none" />
+          <line x1="27" y1="27" x2="27" y2="39" />
+          <line x1="27" y1="32" x2="20" y2="27" />
+          <line x1="27" y1="32" x2="33" y2="36" />
+        </g>
+
+        {/* 2. Developer */}
+        <g stroke={strokeColor} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="56" cy="20" r="5.8" fill="none" />
+          <path d="M50 20 C50 13 62 13 62 20" strokeWidth="1.5" />
+          <line x1="56" y1="26" x2="56" y2="39" />
+          <line x1="56" y1="32" x2="50" y2="37" />
+          <line x1="56" y1="32" x2="62" y2="37" />
+        </g>
+
+        {/* 3. SQA */}
+        <g stroke={strokeColor} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="85" cy="21" r="5.8" fill="none" />
+          <line x1="85" y1="27" x2="85" y2="39" />
+          <line x1="85" y1="32" x2="79" y2="36" />
+          <line x1="85" y1="32" x2="93" y2="28" />
+          <circle cx="95" cy="26" r="2.4" fill="none" strokeWidth="1.5" />
+        </g>
+
+        {/* Cart Frame (Transparent, Open Outline) */}
+        <rect
+          x="13"
+          y="39"
+          width="86"
+          height="20"
+          rx="3"
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth="2.4"
+        />
+        <line x1="13" y1="47" x2="99" y2="47" stroke={strokeColor} strokeWidth="1.4" />
+
+        {/* Rotating Cart Wheels (Transparent) */}
+        {[27, 83].map((wx) => (
+          <g key={wx} transform={`translate(${wx}, 66)`}>
+            <motion.g
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
+            >
+              <circle cx="0" cy="0" r="6.5" fill="none" stroke={strokeColor} strokeWidth="2.3" />
+              <line x1="-5.5" y1="0" x2="5.5" y2="0" stroke={strokeColor} strokeWidth="1.4" />
+              <line x1="0" y1="-5.5" x2="0" y2="5.5" stroke={strokeColor} strokeWidth="1.4" />
+            </motion.g>
+          </g>
+        ))}
+
+        {/* Rope */}
+        <path
+          d="M99 49 Q116 53 136 42"
+          stroke={strokeColor}
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        {/* 4. Product Manager Pulling the Rope */}
+        <g stroke={strokeColor} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="155" cy="21" r="6.2" fill="none" />
+          <line x1="154" y1="27.5" x2="149" y2="48" />
+          <line x1="152" y1="33" x2="136" y2="42" />
+          <line x1="152" y1="35" x2="139" y2="45" />
+          <motion.line
+            x1="149"
+            y1="48"
+            y2="71"
+            animate={{ x2: [141, 159, 141] }}
+            transition={{ duration: 0.75, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.line
+            x1="149"
+            y1="48"
+            y2="71"
+            animate={{ x2: [159, 141, 159] }}
+            transition={{ duration: 0.75, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </g>
+      </svg>
+    </motion.div>
+  )
+}
+
 export function MotionCapabilities() {
   const { colors } = useThemeColors()
   return (
@@ -70,7 +208,7 @@ export function MotionCapabilities() {
         </div>
 
         {/* Clean Light Bento Grid */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-6 md:auto-rows-[275px]">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-6 md:auto-rows-[240px]">
           {/* Bento 1 (4x1): Complete Full-Width Animated Design-to-Code Pipeline */}
           <BlurFade delay={0.04} className="md:col-span-4">
             <div className="surface-card flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-[#F6F8F7] p-6">
@@ -81,143 +219,11 @@ export function MotionCapabilities() {
                 <span className="font-mono text-xs text-[#525860]">60fps Native</span>
               </div>
 
-              {/* Doodle Cart & PM Pulling Stage + Step Track */}
-              <div className="relative my-1 flex flex-col justify-end pt-16 sm:pt-18">
-                {/* Animated Black & White Doodle Crew Riding/Pulling Along the Track */}
-                <div className="pointer-events-none absolute inset-x-4 top-0 h-[76px] sm:inset-x-8">
-                  <motion.div
-                    animate={{
-                      left: ["0%", "70%"],
-                      opacity: [0, 1, 1, 1, 0],
-                    }}
-                    transition={{
-                      left: { duration: 6.5, repeat: Infinity, ease: "linear" },
-                      opacity: {
-                        duration: 6.5,
-                        repeat: Infinity,
-                        times: [0, 0.08, 0.5, 0.9, 1],
-                      },
-                    }}
-                    className="absolute top-0 w-[168px] sm:w-[186px]"
-                  >
-                    <svg
-                      viewBox="0 0 190 78"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-auto w-full"
-                      aria-label="Black and white doodle Product Manager pulling a cart with UI/UX Designer, Developer, and SQA"
-                    >
-                      {/* Role Labels */}
-                      <text x="27" y="9" textAnchor="middle" fill="#111315" fontSize="6.5" fontWeight="700" fontFamily="monospace">
-                        UI/UX
-                      </text>
-                      <text x="56" y="9" textAnchor="middle" fill="#111315" fontSize="6.5" fontWeight="700" fontFamily="monospace">
-                        DEV
-                      </text>
-                      <text x="85" y="9" textAnchor="middle" fill="#111315" fontSize="6.5" fontWeight="700" fontFamily="monospace">
-                        SQA
-                      </text>
-                      <text x="155" y="9" textAnchor="middle" fill="#111315" fontSize="7" fontWeight="700" fontFamily="monospace">
-                        PM
-                      </text>
-
-                      {/* 1. UI/UX Designer (Doodle Stick Figure in Cart) */}
-                      <g stroke="#111315" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="27" cy="21" r="6" fill="#FFFFFF" />
-                        {/* Tiny doodle glasses */}
-                        <circle cx="25" cy="21" r="1.4" fill="#FFFFFF" strokeWidth="1.1" />
-                        <circle cx="29" cy="21" r="1.4" fill="#FFFFFF" strokeWidth="1.1" />
-                        <line x1="27" y1="27" x2="27" y2="41" />
-                        {/* Pencil doodle */}
-                        <line x1="27" y1="32" x2="20" y2="27" />
-                        <line x1="27" y1="32" x2="33" y2="36" />
-                      </g>
-
-                      {/* 2. Developer (Doodle Stick Figure in Cart) */}
-                      <g stroke="#111315" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="56" cy="20" r="6" fill="#FFFFFF" />
-                        {/* Tiny headphones arc */}
-                        <path d="M50 20 C50 13 62 13 62 20" strokeWidth="1.4" />
-                        <line x1="56" y1="26" x2="56" y2="41" />
-                        <line x1="56" y1="32" x2="50" y2="37" />
-                        <line x1="56" y1="32" x2="63" y2="37" />
-                      </g>
-
-                      {/* 3. SQA (Doodle Stick Figure in Cart) */}
-                      <g stroke="#111315" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="85" cy="21" r="6" fill="#FFFFFF" />
-                        <line x1="85" y1="27" x2="85" y2="41" />
-                        <line x1="85" y1="32" x2="79" y2="36" />
-                        {/* Magnifying glass / check arm */}
-                        <line x1="85" y1="32" x2="93" y2="28" />
-                        <circle cx="95" cy="26" r="2.5" fill="#FFFFFF" strokeWidth="1.3" />
-                      </g>
-
-                      {/* Cart Body (Black & White Doodle Wagon) */}
-                      <rect
-                        x="13"
-                        y="39"
-                        width="86"
-                        height="21"
-                        rx="3"
-                        fill="#FFFFFF"
-                        stroke="#111315"
-                        strokeWidth="2.2"
-                      />
-                      <line x1="13" y1="47" x2="99" y2="47" stroke="#111315" strokeWidth="1.4" />
-                      <line x1="42" y1="39" x2="42" y2="60" stroke="#111315" strokeWidth="1.3" />
-                      <line x1="70" y1="39" x2="70" y2="60" stroke="#111315" strokeWidth="1.3" />
-
-                      {/* Rotating Cart Wheels */}
-                      {[27, 83].map((wx) => (
-                        <g key={wx} transform={`translate(${wx}, 66)`}>
-                          <motion.g
-                            animate={{ rotate: 360 }}
-                            transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-                          >
-                            <circle cx="0" cy="0" r="6.5" fill="#FFFFFF" stroke="#111315" strokeWidth="2.1" />
-                            <line x1="-5.5" y1="0" x2="5.5" y2="0" stroke="#111315" strokeWidth="1.3" />
-                            <line x1="0" y1="-5.5" x2="0" y2="5.5" stroke="#111315" strokeWidth="1.3" />
-                          </motion.g>
-                        </g>
-                      ))}
-
-                      {/* Rope Tied from Cart Front to Product Manager's Hands */}
-                      <path
-                        d="M99 49 Q116 53 136 42"
-                        stroke="#111315"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-
-                      {/* 4. Product Manager Pulling the Rope (Leaning Forward + Walking Legs) */}
-                      <g stroke="#111315" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                        {/* Head */}
-                        <circle cx="155" cy="21" r="6.5" fill="#FFFFFF" />
-                        {/* Torso leaning forward right */}
-                        <line x1="154" y1="28" x2="149" y2="48" />
-                        {/* Arms reaching back to grip & pull the rope */}
-                        <line x1="152" y1="33" x2="136" y2="42" />
-                        <line x1="152" y1="35" x2="139" y2="45" />
-                        {/* Animated Walking Stick Legs */}
-                        <motion.line
-                          x1="149"
-                          y1="48"
-                          y2="71"
-                          animate={{ x2: [141, 159, 141] }}
-                          transition={{ duration: 0.75, repeat: Infinity, ease: "easeInOut" }}
-                        />
-                        <motion.line
-                          x1="149"
-                          y1="48"
-                          y2="71"
-                          animate={{ x2: [159, 141, 159] }}
-                          transition={{ duration: 0.75, repeat: Infinity, ease: "easeInOut" }}
-                        />
-                      </g>
-                    </svg>
-                  </motion.div>
+              {/* Compact Doodle Cart & PM Pulling Stage + Step Track */}
+              <div className="relative my-1 flex flex-col justify-end pt-11 sm:pt-12">
+                {/* Small Transparent Vectorized Doodle Crew */}
+                <div className="pointer-events-none absolute inset-x-4 top-0 h-[50px] sm:inset-x-8">
+                  <DoodlePipelineCrew />
                 </div>
 
                 {/* Pipeline Nodes & Track Line */}
