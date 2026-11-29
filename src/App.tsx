@@ -79,11 +79,11 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-[#111315]">
-      {/* Top-Left Compact Swatch Dock */}
+      {/* Top-Left Precision Obsidian Glass Theme Switcher */}
       <div
         role="group"
         aria-label="Theme color switcher"
-        className="surface-card fixed top-[88px] left-4 z-50 inline-flex items-center gap-1 rounded-full bg-white/95 p-1.5 backdrop-blur-md xl:top-6 xl:left-5"
+        className="fixed top-[88px] left-4 z-50 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#111315]/90 p-1.5 shadow-[0_16px_36px_-8px_rgba(17,19,21,0.45),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl xl:top-6 xl:left-5"
       >
         {THEME_SWITCH_OPTIONS.map((opt) => {
           const isActive = activePresetId === opt.id
@@ -95,19 +95,27 @@ function AppContent() {
               aria-pressed={isActive}
               aria-label={`Switch to ${opt.label} theme`}
               title={opt.label}
-              className="relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-110 active:scale-95"
+              className="group relative flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95"
             >
               {isActive && (
                 <motion.span
                   layoutId="top-left-theme-pill"
                   transition={{ type: "spring", stiffness: 420, damping: 28 }}
-                  className="absolute inset-0 rounded-full ring-2 ring-[#111315] ring-offset-2 ring-offset-white"
+                  className="absolute inset-0 rounded-full border border-white/85 bg-white/10 shadow-[0_0_14px_rgba(255,255,255,0.28)]"
                 />
               )}
               <span
-                className="relative z-10 h-5 w-5 rounded-full border border-black/10 shadow-xs"
-                style={{ backgroundColor: opt.dot }}
-              />
+                className="relative z-10 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-white/25 transition-transform duration-200 group-hover:scale-105"
+                style={{
+                  backgroundColor: opt.dot,
+                  boxShadow:
+                    "inset 0 1.5px 2px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.35)",
+                }}
+              >
+                {isActive && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)]" />
+                )}
+              </span>
             </button>
           )
         })}
