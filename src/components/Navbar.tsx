@@ -13,35 +13,35 @@ export function Navbar() {
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >
-              {/* Top-left white wing */}
+              {/* Top-left wing */}
               <polygon
                 points="6,6.4 8.2,6.4 16.4,14.6 11.8,19.2 6,13.4"
-                fill="#FFFFFF"
-                stroke="#FFFFFF"
+                fill="#E2E8F0"
+                stroke="#E2E8F0"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
-              {/* Bottom-left green wedge */}
+              {/* Bottom-left wedge */}
               <polygon
                 points="6,17.4 6,26 14.6,26"
-                fill="#22C55E"
-                stroke="#22C55E"
+                fill="#15803D"
+                stroke="#15803D"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
-              {/* Diagonal green bar */}
+              {/* Diagonal bar */}
               <polygon
                 points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
-                fill="#00EA6A"
-                stroke="#00EA6A"
+                fill="#16A34A"
+                stroke="#16A34A"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
-              {/* Bottom-right white wedge */}
+              {/* Bottom-right wedge */}
               <polygon
                 points="16,26 26,26 26,16"
-                fill="#FFFFFF"
-                stroke="#FFFFFF"
+                fill="#E2E8F0"
+                stroke="#E2E8F0"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
