@@ -104,9 +104,9 @@ function AppContent() {
           title={
             isBlueActive
               ? "Switch back to original colors"
-              : "Apply Charcoal Midnight & Cobalt Blue"
+              : "Apply Cobalt Blue & White"
           }
-          aria-label="Toggle Charcoal Midnight and Cobalt Blue theme"
+          aria-label="Toggle Cobalt Blue and White theme"
           aria-pressed={isBlueActive}
           className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#2563EB] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
             isBlueActive
