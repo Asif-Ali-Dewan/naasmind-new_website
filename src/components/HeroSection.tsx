@@ -68,9 +68,11 @@ function HeroCopyColumn({
       : accentColor === "#00D664"
         ? "#059669"
         : accentColor
-    : isAccentLight
-      ? "#111315"
-      : "#00EA6A"
+    : accentColor === "#F43F5E"
+      ? "#FDE047"
+      : isAccentLight
+        ? "#111315"
+        : "#00EA6A"
 
   return (
     <div className="lg:col-span-6">
@@ -262,8 +264,8 @@ export function HeroSection() {
       const h = rect.height
       const pivotX = 0.5 * w
       const pivotY = -1.65 * h // Long architectural rope anchored high above
-      const hookX = w - (w < 640 ? 34 : 52)
-      const hookY = 0.52 * h
+      const hookX = w - (w < 640 ? 28 : 42)
+      const hookY = 0.78 * h // Bottom-right hook position
 
       const dx = hookX - pivotX
       const dy = hookY - pivotY
@@ -458,43 +460,99 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* ==================== RIGHT-SIDE VECTORIZED ANCHOR HOOK ==================== */}
+      {/* ==================== RIGHT-BOTTOM DETAILED ANCHOR HOOK ==================== */}
       <button
         type="button"
         onClick={triggerDispatchAndReswing}
         aria-label="Release rope from hook and replay pendulum swing"
         title={isHooked ? "Click hook to release & replay" : "Swinging to hook..."}
-        className="group absolute top-[52%] right-[34px] z-40 flex h-11 w-11 translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95 sm:right-[52px]"
+        className="group absolute top-[78%] right-[28px] z-40 flex h-13 w-13 translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95 sm:right-[42px]"
       >
         {/* Subtle pulse ring when hooked */}
         {isHooked && (
-          <span className="absolute inset-1 animate-ping rounded-full bg-[#111315]/15" />
+          <span className="absolute inset-1.5 animate-ping rounded-full bg-[#00D664]/25" />
         )}
 
-        {/* Vectorized Steel Anchor Hook (catch centered at 18,18) */}
+        {/* Detailed Vectorized Rigging Anchor Hook (catch centered at 28,28) */}
         <svg
-          viewBox="0 0 36 36"
-          className="relative z-10 h-9 w-9"
+          viewBox="0 0 56 56"
+          className="relative z-10 h-12 w-12"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          {/* Wall Mount Plate */}
-          <circle cx="27" cy="18" r="6.5" fill="#111315" stroke="#FFFFFF" strokeWidth="1.6" />
-          <circle cx="27" cy="18" r="2" fill="#00EA6A" />
-          {/* Curved J-Hook Catch centered at (17, 18) */}
+          <defs>
+            <linearGradient id="hookMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#F1F5F9" />
+              <stop offset="50%" stopColor="#94A3B8" />
+              <stop offset="100%" stopColor="#475569" />
+            </linearGradient>
+            <linearGradient id="plateDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#27272A" />
+              <stop offset="100%" stopColor="#09090B" />
+            </linearGradient>
+          </defs>
+
+          {/* Machined Wall Mounting Plate */}
+          <rect
+            x="29"
+            y="10"
+            width="20"
+            height="36"
+            rx="6"
+            fill="url(#plateDark)"
+            stroke="#FFFFFF"
+            strokeOpacity="0.35"
+            strokeWidth="1.4"
+          />
+          <rect
+            x="31.5"
+            y="12.5"
+            width="15"
+            height="31"
+            rx="4"
+            stroke="#52525B"
+            strokeWidth="0.9"
+          />
+          {/* Top & Bottom Mounting Hex Bolts */}
+          <circle cx="39" cy="17" r="2.3" fill="#CBD5E1" stroke="#09090B" strokeWidth="0.9" />
+          <path d="M37.8 17 L40.2 17" stroke="#334155" strokeWidth="1" />
+          <circle cx="39" cy="39" r="2.3" fill="#CBD5E1" stroke="#09090B" strokeWidth="0.9" />
+          <path d="M37.8 39 L40.2 39" stroke="#334155" strokeWidth="1" />
+
+          {/* Central Swivel Collar & Status Pin */}
+          <circle cx="39" cy="28" r="5.5" fill="#18181B" stroke="#94A3B8" strokeWidth="1.4" />
+          <circle cx="39" cy="28" r="2.2" fill={isHooked ? "#00EA6A" : "#F59E0B"} />
+
+          {/* Forged Steel Hook Shank & J-Catch centered around (24, 28) */}
           <path
-            d="M24 18 L15 18 C11.5 18 10 20.5 10 23.2 C10 26 12.2 28 15 28 C17.5 28 19.2 26.5 19.5 24"
-            stroke="#111315"
-            strokeWidth="4"
+            d="M34 28 L22 28 C16.5 28 14 31.2 14 35.5 C14 40 17.5 43 22 43 C26.2 43 29 40.5 29.6 36.8"
+            stroke="#09090B"
+            strokeWidth="6.5"
             strokeLinecap="round"
           />
           <path
-            d="M24 18 L15 18 C11.5 18 10 20.5 10 23.2 C10 26 12.2 28 15 28 C17.5 28 19.2 26.5 19.5 24"
-            stroke="#E2E8F0"
+            d="M34 28 L22 28 C16.5 28 14 31.2 14 35.5 C14 40 17.5 43 22 43 C26.2 43 29 40.5 29.6 36.8"
+            stroke="url(#hookMetal)"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+          />
+          {/* Specular Ridge along Hook */}
+          <path
+            d="M33 27 L22 27 C17.5 27 15.2 29.8 15 33.5"
+            stroke="#FFFFFF"
+            strokeOpacity="0.65"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+          {/* Carabiner Spring Latch Gate */}
+          <path
+            d="M29.4 36.5 L26 29.5"
+            stroke="#CBD5E1"
             strokeWidth="1.8"
             strokeLinecap="round"
           />
+          <circle cx="29.6" cy="36.6" r="1.8" fill="#E2E8F0" stroke="#09090B" strokeWidth="0.9" />
         </svg>
       </button>
 
@@ -504,7 +562,7 @@ export function HeroSection() {
         className="pointer-events-none absolute -top-[165%] left-1/2 z-30 origin-top"
         style={{
           width: "6px",
-          height: "235%",
+          height: "245%",
           transform: "translateX(-50%) rotate(34deg)",
         }}
       >
@@ -547,7 +605,7 @@ export function HeroSection() {
           {/* Metal Ring Centered Right at the Hook Point */}
           <div className="-my-1.5 h-3.5 w-3.5 rounded-full border-2 border-[#CBD5E1] bg-[#111315]" />
           {/* Crisp Black Square Box with Vectorized Logo */}
-          <div className="mt-1 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 sm:h-20 sm:w-20 sm:p-4">
+          <div className="mt-1 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3 sm:h-16 sm:w-16 sm:p-3.5">
             <PendulumLogoMark />
           </div>
         </div>
