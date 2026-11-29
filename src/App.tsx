@@ -33,6 +33,7 @@ function AppContent() {
   const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash())
   const { colors, activePresetId, applyPalettePreset, resetColors } = useThemeColors()
   const isCharcoalActive = activePresetId === "charcoal-ash-cream"
+  const isBlueActive = activePresetId === "charcoal-cobalt-blue"
 
   useEffect(() => {
     const onHashChange = () => {
@@ -72,25 +73,50 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-[#111315]">
-      {/* Top-Left Charcoal Circle Theme Switcher */}
-      <button
-        type="button"
-        onClick={() =>
-          isCharcoalActive ? resetColors() : applyPalettePreset("charcoal-ash-cream")
-        }
-        title={
-          isCharcoalActive
-            ? "Switch back to original colors"
-            : "Apply Charcoal Midnight & Soft Ash-Cream"
-        }
-        aria-label="Toggle Charcoal Midnight and Soft Ash-Cream theme"
-        aria-pressed={isCharcoalActive}
-        className={`fixed top-5 left-5 z-50 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#14161A] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
-          isCharcoalActive ? "ring-2 ring-[#F3F1EC] ring-offset-2 ring-offset-[#14161A]" : "ring-1 ring-black/15"
-        }`}
-      >
-        {isCharcoalActive && <span className="h-2 w-2 rounded-full bg-[#F3F1EC]" />}
-      </button>
+      {/* Top-Left Theme Switcher Circles */}
+      <div className="fixed top-5 left-5 z-50 flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() =>
+            isCharcoalActive ? resetColors() : applyPalettePreset("charcoal-ash-cream")
+          }
+          title={
+            isCharcoalActive
+              ? "Switch back to original colors"
+              : "Apply Charcoal Midnight & Soft Ash-Cream"
+          }
+          aria-label="Toggle Charcoal Midnight and Soft Ash-Cream theme"
+          aria-pressed={isCharcoalActive}
+          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#14161A] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
+            isCharcoalActive
+              ? "ring-2 ring-[#F3F1EC] ring-offset-2 ring-offset-[#14161A]"
+              : "ring-1 ring-black/15"
+          }`}
+        >
+          {isCharcoalActive && <span className="h-2 w-2 rounded-full bg-[#F3F1EC]" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            isBlueActive ? resetColors() : applyPalettePreset("charcoal-cobalt-blue")
+          }
+          title={
+            isBlueActive
+              ? "Switch back to original colors"
+              : "Apply Charcoal Midnight & Cobalt Blue"
+          }
+          aria-label="Toggle Charcoal Midnight and Cobalt Blue theme"
+          aria-pressed={isBlueActive}
+          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#2563EB] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
+            isBlueActive
+              ? "ring-2 ring-white ring-offset-2 ring-offset-[#2563EB]"
+              : "ring-1 ring-black/15"
+          }`}
+        >
+          {isBlueActive && <span className="h-2 w-2 rounded-full bg-white" />}
+        </button>
+      </div>
 
       <SmoothCursor />
       <ScrollProgress />
