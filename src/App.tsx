@@ -34,6 +34,7 @@ function AppContent() {
   const { colors, activePresetId, applyPalettePreset, resetColors } = useThemeColors()
   const isCharcoalActive = activePresetId === "charcoal-ash-cream"
   const isBlueActive = activePresetId === "charcoal-cobalt-blue"
+  const isIndigoActive = activePresetId === "indigo-lavender"
 
   useEffect(() => {
     const onHashChange = () => {
@@ -115,6 +116,27 @@ function AppContent() {
           }`}
         >
           {isBlueActive && <span className="h-2 w-2 rounded-full bg-white" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={() =>
+            isIndigoActive ? resetColors() : applyPalettePreset("indigo-lavender")
+          }
+          title={
+            isIndigoActive
+              ? "Switch back to original colors"
+              : "Apply Indigo & White"
+          }
+          aria-label="Toggle Indigo and White theme"
+          aria-pressed={isIndigoActive}
+          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#6366F1] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
+            isIndigoActive
+              ? "ring-2 ring-white ring-offset-2 ring-offset-[#6366F1]"
+              : "ring-1 ring-black/15"
+          }`}
+        >
+          {isIndigoActive && <span className="h-2 w-2 rounded-full bg-white" />}
         </button>
       </div>
 
