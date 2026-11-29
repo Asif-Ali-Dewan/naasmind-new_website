@@ -220,13 +220,12 @@ interface ThemeColorContextValue {
 const ThemeColorContext = createContext<ThemeColorContextValue | null>(null)
 
 export function ThemeColorProvider({ children }: { children: ReactNode }) {
-  const initialPreset = PALETTE_PRESETS[0]
-  const [colors, setColors] = useState<SectionColors>(initialPreset.colors)
-  const [baseColor, setBaseColor] = useState<string>(initialPreset.colors.hero)
-  const [harmonyInfo, setHarmonyInfo] = useState<string>(initialPreset.name ?? "Charcoal & Ash Cream")
-  const [activePresetId, setActivePresetId] = useState<string | null>(initialPreset.id)
+  const [colors, setColors] = useState<SectionColors>(DEFAULT_SECTION_COLORS)
+  const [baseColor, setBaseColor] = useState<string>(DEFAULT_SECTION_COLORS.hero)
+  const [harmonyInfo, setHarmonyInfo] = useState<string>("Default Studio")
+  const [activePresetId, setActivePresetId] = useState<string | null>(null)
   const [contrastScore, setContrastScore] = useState<number>(() =>
-    Number(contrastRatio(initialPreset.colors.hero, "#111315").toFixed(1))
+    Number(contrastRatio(DEFAULT_SECTION_COLORS.hero, "#111315").toFixed(1))
   )
   const [applyToAllSections, setApplyToAllSections] = useState<boolean>(true)
 

@@ -31,7 +31,8 @@ function getPageFromHash(): ActivePage {
 
 function AppContent() {
   const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash())
-  const { colors } = useThemeColors()
+  const { colors, activePresetId, applyPalettePreset, resetColors } = useThemeColors()
+  const isCharcoalActive = activePresetId === "charcoal-ash-cream"
 
   useEffect(() => {
     const onHashChange = () => {
@@ -71,6 +72,26 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-[#111315]">
+      {/* Top-Left Charcoal Circle Theme Switcher */}
+      <button
+        type="button"
+        onClick={() =>
+          isCharcoalActive ? resetColors() : applyPalettePreset("charcoal-ash-cream")
+        }
+        title={
+          isCharcoalActive
+            ? "Switch back to original colors"
+            : "Apply Charcoal Midnight & Soft Ash-Cream"
+        }
+        aria-label="Toggle Charcoal Midnight and Soft Ash-Cream theme"
+        aria-pressed={isCharcoalActive}
+        className={`fixed top-5 left-5 z-50 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#14161A] shadow-md transition-transform duration-200 hover:scale-110 active:scale-95 ${
+          isCharcoalActive ? "ring-2 ring-[#F3F1EC] ring-offset-2 ring-offset-[#14161A]" : "ring-1 ring-black/15"
+        }`}
+      >
+        {isCharcoalActive && <span className="h-2 w-2 rounded-full bg-[#F3F1EC]" />}
+      </button>
+
       <SmoothCursor />
       <ScrollProgress />
       <ScrollPercentageRing />
