@@ -152,7 +152,7 @@ export function HeroSection() {
   useEffect(() => {
     if (prevAccentRef.current !== accentColor) {
       prevAccentRef.current = accentColor
-      phaseStartRef.current = performance.now() - 1050
+      phaseStartRef.current = performance.now() - 600
     }
   }, [accentColor])
 
@@ -167,8 +167,8 @@ export function HeroSection() {
       const w = rect.width
       const h = rect.height
       const pivotY = -1.65 * h
-      const ropeLen = 2.38 * h // Long rope so black square glides through the lower-center Hero
-      const maxAngle = Math.atan2(0.62 * w, -pivotY)
+      const ropeLen = 2.26 * h // Long rope keeping black square logo clearly visible across the arc
+      const maxAngle = Math.atan2(0.53 * w, -pivotY)
 
       geomRef.current = { w, h, pivotY, ropeLen, maxAngle }
 
@@ -183,11 +183,11 @@ export function HeroSection() {
     ro.observe(section)
 
     let rafId = 0
-    const PAUSE_LIGHT_MS = 1050
-    const SWING_FWD_END = 3400 // 2.35s smooth forward sweep
-    const PAUSE_ACCENT_END = 4450 // 1.05s calm pause
-    const SWING_BACK_END = 6800 // 2.35s smooth return sweep
-    const CYCLE_MS = 6800
+    const PAUSE_LIGHT_MS = 600
+    const SWING_FWD_END = 4200 // 3.6s smooth visible sweep
+    const PAUSE_ACCENT_END = 4900 // 0.7s calm pause
+    const SWING_BACK_END = 8500 // 3.6s smooth visible return sweep
+    const CYCLE_MS = 8500
 
     const tick = (now: number) => {
       if (phaseStartRef.current === null) {
