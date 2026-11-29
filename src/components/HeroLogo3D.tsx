@@ -96,29 +96,29 @@ export function HeroLogo3D() {
         bevelThickness: 0.045,
       }
 
-      // Two-tone darker materials
+      // Two-tone materials (face + deeper 3D bevel/side)
       const whiteFaceMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        roughness: 0.25,
-        metalness: 0.08,
+        color: 0xffffff,
+        roughness: 0.2,
+        metalness: 0.05,
       })
       const whiteSideMat = new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        roughness: 0.38,
-        metalness: 0.14,
+        color: 0xcbd5e1,
+        roughness: 0.35,
+        metalness: 0.12,
       })
 
       const greenFaceMat = new THREE.MeshStandardMaterial({
-        color: 0x16a34a,
-        emissive: 0x052e16,
-        emissiveIntensity: 0.14,
-        roughness: 0.28,
-        metalness: 0.14,
+        color: 0x38e517,
+        emissive: 0x059624,
+        emissiveIntensity: 0.16,
+        roughness: 0.24,
+        metalness: 0.12,
       })
       const greenSideMat = new THREE.MeshStandardMaterial({
-        color: 0x14532d,
-        roughness: 0.38,
-        metalness: 0.18,
+        color: 0x15803d,
+        roughness: 0.34,
+        metalness: 0.16,
       })
 
       const logoGroup = new THREE.Group()

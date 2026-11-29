@@ -16,32 +16,32 @@ export function Navbar() {
               {/* Top-left wing */}
               <polygon
                 points="6,6.4 8.2,6.4 16.4,14.6 11.8,19.2 6,13.4"
-                fill="#E2E8F0"
-                stroke="#E2E8F0"
+                fill="#FFFFFF"
+                stroke="#FFFFFF"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
               {/* Bottom-left wedge */}
               <polygon
                 points="6,17.4 6,26 14.6,26"
-                fill="#15803D"
-                stroke="#15803D"
+                fill="#22C55E"
+                stroke="#22C55E"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
               {/* Diagonal bar */}
               <polygon
                 points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
-                fill="#16A34A"
-                stroke="#16A34A"
+                fill="#00EA6A"
+                stroke="#00EA6A"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
               {/* Bottom-right wedge */}
               <polygon
                 points="16,26 26,26 26,16"
-                fill="#E2E8F0"
-                stroke="#E2E8F0"
+                fill="#FFFFFF"
+                stroke="#FFFFFF"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
