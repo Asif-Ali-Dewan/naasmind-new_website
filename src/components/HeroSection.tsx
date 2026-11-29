@@ -33,8 +33,8 @@ function useLiveClock() {
   return time
 }
 
-function easeInOutQuart(t: number): number {
-  return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
+function easeSinusoidal(t: number): number {
+  return 0.5 * (1 - Math.cos(Math.PI * t))
 }
 
 interface HeroCopyColumnProps {
@@ -214,12 +214,12 @@ export function HeroSection() {
     return () => clearInterval(id)
   }, [])
 
-  // Trigger a fresh color-wipe swing whenever user switches theme dot
+  // Trigger a fresh slow color-wipe swing whenever user switches theme dot
   useEffect(() => {
     if (prevAccentRef.current !== accentColor) {
       prevAccentRef.current = accentColor
-      // Jump to start of forward swing (1.6s into cycle) so user immediately sees the new color wipe
-      phaseStartRef.current = performance.now() - 1600
+      // Jump to start of forward swing (1.8s into cycle) so user immediately sees the new color wipe
+      phaseStartRef.current = performance.now() - 1800
     }
   }, [accentColor])
 
@@ -232,7 +232,7 @@ export function HeroSection() {
       if (rect.width > 0 && rect.height > 0) {
         sizeRef.current = { w: rect.width, h: rect.height }
         if (pendulumArmRef.current) {
-          pendulumArmRef.current.style.height = `${rect.height * 1.48}px`
+          pendulumArmRef.current.style.height = `${rect.height * 1.44}px`
         }
       }
     }
@@ -242,11 +242,12 @@ export function HeroSection() {
     ro.observe(section)
 
     let rafId = 0
-    const CYCLE_MS = 8200
-    const PAUSE_LIGHT_MS = 1600
-    const SWING_FWD_END = 3600
-    const PAUSE_ACCENT_END = 5600
-    const SWING_BACK_END = 7600
+    // Slow, graceful pendulum cycle (13.6s total)
+    const PAUSE_LIGHT_MS = 1800
+    const SWING_FWD_END = 6600 // 4.8s slow forward sweep
+    const PAUSE_ACCENT_END = 8600 // 2.0s calm pause
+    const SWING_BACK_END = 13400 // 4.8s slow return sweep
+    const CYCLE_MS = 13600
 
     const tick = (now: number) => {
       if (phaseStartRef.current === null) {
@@ -256,28 +257,28 @@ export function HeroSection() {
       const elapsed = (now - phaseStartRef.current) % CYCLE_MS
       const { w, h } = sizeRef.current
 
-      // Pivot sits at (0.5 * w, -0.85 * h)
-      const minTan = (0.6 * w) / (0.85 * h)
-      const maxAngleRad = Math.atan(Math.max(1.05, minTan))
+      // Pivot sits at (0.5 * w, -0.75 * h)
+      const minTan = (0.62 * w) / (0.75 * h)
+      const maxAngleRad = Math.atan(Math.max(1.08, minTan))
 
       let theta = -maxAngleRad
       if (elapsed < PAUSE_LIGHT_MS) {
         theta = -maxAngleRad
       } else if (elapsed < SWING_FWD_END) {
         const p = (elapsed - PAUSE_LIGHT_MS) / (SWING_FWD_END - PAUSE_LIGHT_MS)
-        theta = -maxAngleRad + easeInOutQuart(p) * (2 * maxAngleRad)
+        theta = -maxAngleRad + easeSinusoidal(p) * (2 * maxAngleRad)
       } else if (elapsed < PAUSE_ACCENT_END) {
         theta = maxAngleRad
       } else if (elapsed < SWING_BACK_END) {
         const p = (elapsed - PAUSE_ACCENT_END) / (SWING_BACK_END - PAUSE_ACCENT_END)
-        theta = maxAngleRad - easeInOutQuart(p) * (2 * maxAngleRad)
+        theta = maxAngleRad - easeSinusoidal(p) * (2 * maxAngleRad)
       } else {
         theta = -maxAngleRad
       }
 
       const tanTheta = Math.tan(theta)
-      const xTopPct = 50 + ((0.85 * h * tanTheta) / w) * 100
-      const xBottomPct = 50 + ((1.85 * h * tanTheta) / w) * 100
+      const xTopPct = 50 + ((0.75 * h * tanTheta) / w) * 100
+      const xBottomPct = 50 + ((1.75 * h * tanTheta) / w) * 100
 
       if (accentLayerRef.current) {
         accentLayerRef.current.style.clipPath = `polygon(0% 0%, ${xTopPct.toFixed(3)}% 0%, ${xBottomPct.toFixed(3)}% 100%, 0% 100%)`
@@ -394,34 +395,60 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* ==================== VECTORIZED PENDULUM CORD & NAASMIND BOB ==================== */}
+      {/* ==================== VECTORIZED ROPE & BLACK SQUARE NAASMIND BOB ==================== */}
       <div
         ref={pendulumArmRef}
-        className="pointer-events-none absolute -top-[85%] left-1/2 z-30 origin-top"
+        className="pointer-events-none absolute -top-[75%] left-1/2 z-30 origin-top"
         style={{
-          width: "2px",
-          height: "148%",
+          width: "6px",
+          height: "144%",
           transform: "translateX(-50%) rotate(52deg)",
         }}
       >
-        {/* Taut Vector String */}
-        <div
-          className="mx-auto h-full w-[1.5px] bg-[#111315]/85"
-          style={{
-            boxShadow: "0 0 0 0.5px rgba(255,255,255,0.45)",
-          }}
-        />
+        {/* Vectorized Braided Rope SVG */}
+        <svg
+          width="6"
+          height="100%"
+          className="mx-auto block h-full w-[5px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.22)]"
+          aria-hidden="true"
+        >
+          <defs>
+            <pattern
+              id="hero-rope-weave"
+              width="6"
+              height="10"
+              patternUnits="userSpaceOnUse"
+            >
+              <rect width="6" height="10" fill="#27272A" />
+              <path
+                d="M0 0 L6 5 M0 5 L6 10"
+                stroke="#71717A"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M0 2 L6 7"
+                stroke="#D4D4D8"
+                strokeWidth="0.7"
+                strokeOpacity="0.65"
+              />
+            </pattern>
+          </defs>
+          <rect x="0.5" y="0" width="4" height="100%" rx="2" fill="url(#hero-rope-weave)" />
+        </svg>
 
-        {/* Swinging Rounded-Square Weighted Badge with Vectorized Naasmind Logo */}
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
+        {/* Rope Knot + Metallic Clasp + Black Square Logo Box */}
+        <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-1/2 flex-col items-center">
+          {/* Rope Knot Collar */}
+          <div className="h-2.5 w-3.5 rounded-sm border border-black/40 bg-[#3F3F46] shadow-xs" />
           {/* Metallic Eyelet Ring */}
-          <div className="mx-auto -mb-1.5 h-3 w-3 rounded-full border-2 border-[#94A3B8] bg-[#111315] shadow-xs" />
-          {/* Weighted Badge */}
+          <div className="-my-1 h-3.5 w-3.5 rounded-full border-[2.5px] border-[#CBD5E1] bg-[#111315] shadow-sm" />
+          {/* Weighted Black Square Logo Box */}
           <div
-            className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/25 bg-[#111315] p-2.5 sm:h-16 sm:w-16"
+            className="flex h-20 w-20 items-center justify-center rounded-[22px] border border-white/20 bg-[#0B0D0F] p-4 sm:h-24 sm:w-24"
             style={{
               boxShadow:
-                "0 20px 38px -8px rgba(17,19,21,0.45), inset 0 1px 0 rgba(255,255,255,0.22)",
+                "0 24px 48px -8px rgba(11,13,15,0.55), inset 0 1px 0 rgba(255,255,255,0.2)",
             }}
           >
             <PendulumLogoMark />
