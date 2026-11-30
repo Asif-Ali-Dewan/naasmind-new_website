@@ -28,10 +28,6 @@ function useLiveClock() {
   return time
 }
 
-function easeInOutSine(t: number): number {
-  return 0.5 * (1 - Math.cos(Math.PI * t))
-}
-
 /**
  * Darker-toned vectorized 4-piece Naasmind mark inside the hanging black square.
  */
@@ -125,15 +121,6 @@ export function HeroSection() {
     maxAngle: 0.6,
   })
   const phaseStartRef = useRef<number | null>(null)
-  const prevAccentRef = useRef(accentColor)
-
-  // Sync smoothly to newly picked color
-  useEffect(() => {
-    if (prevAccentRef.current !== accentColor) {
-      prevAccentRef.current = accentColor
-      phaseStartRef.current = performance.now() - 500
-    }
-  }, [accentColor])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -167,34 +154,18 @@ export function HeroSection() {
     ro.observe(section)
 
     let rafId = 0
-    const PAUSE_LIGHT_MS = 400
-    const SWING_FWD_END = 2500 // 2.1s smooth in-frame sweep
-    const PAUSE_ACCENT_END = 2900 // 0.4s pause
-    const SWING_BACK_END = 5000 // 2.1s smooth return sweep
-    const CYCLE_MS = 5000
+    const CYCLE_MS = 4400
 
     const tick = (now: number) => {
       if (phaseStartRef.current === null) {
         phaseStartRef.current = now
       }
 
-      const elapsed = (now - phaseStartRef.current) % CYCLE_MS
+      const elapsed = now - phaseStartRef.current
+      const phase = ((elapsed % CYCLE_MS) / CYCLE_MS) * Math.PI * 2
       const { w, h, pivotY, maxAngle } = geomRef.current
-
-      let theta = -maxAngle
-      if (elapsed < PAUSE_LIGHT_MS) {
-        theta = -maxAngle
-      } else if (elapsed < SWING_FWD_END) {
-        const p = (elapsed - PAUSE_LIGHT_MS) / (SWING_FWD_END - PAUSE_LIGHT_MS)
-        theta = -maxAngle + easeInOutSine(p) * (2 * maxAngle)
-      } else if (elapsed < PAUSE_ACCENT_END) {
-        theta = maxAngle
-      } else if (elapsed < SWING_BACK_END) {
-        const p = (elapsed - PAUSE_ACCENT_END) / (SWING_BACK_END - PAUSE_ACCENT_END)
-        theta = maxAngle - easeInOutSine(p) * (2 * maxAngle)
-      } else {
-        theta = -maxAngle
-      }
+      // Continuous smooth harmonic pendulum motion with zero pause at turnarounds
+      const theta = -maxAngle * Math.cos(phase)
 
       const tanTheta = Math.tan(theta)
       const xTopPct = 50 + ((-pivotY * tanTheta) / w) * 100
