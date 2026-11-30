@@ -118,24 +118,37 @@ const HERO_SERVICE_SLIDES: HeroServiceSlide[] = [
 ]
 
 interface HeroTextBlockProps {
-  variant: "light" | "accent"
-  isAccentLight: boolean
+  variant: "base" | "accent"
+  isHeroLight: boolean
+  swingTextColor: string
   slideIndex: number
 }
 
-function HeroTextBlock({ variant, isAccentLight, slideIndex }: HeroTextBlockProps) {
+function HeroTextBlock({
+  variant,
+  isHeroLight,
+  swingTextColor,
+  slideIndex,
+}: HeroTextBlockProps) {
   const isAccent = variant === "accent"
-  const useDarkInk = !isAccent || isAccentLight
-
-  const headingClass = useDarkInk ? "text-[#14161A]" : "text-[#F3F1EC]"
-  const subClass = useDarkInk ? "text-[#525860]" : "text-white/75"
-  const tagClass = useDarkInk ? "text-[#14161A]/75" : "text-white/65"
+  const headingColor = isAccent
+    ? swingTextColor
+    : isHeroLight
+      ? "#14161A"
+      : "#F3F1EC"
+  const subClass = isHeroLight ? "text-[#525860]" : "text-white/75"
+  const tagColor = isAccent
+    ? isHeroLight
+      ? "#14161A"
+      : "#F3F1EC"
+    : swingTextColor
   const slide = HERO_SERVICE_SLIDES[slideIndex] ?? HERO_SERVICE_SLIDES[0]
 
   return (
     <div className="mx-auto max-w-xl text-center">
       <h1
-        className={`text-4xl leading-[1.03] font-semibold tracking-[-0.04em] sm:text-5xl lg:text-[64px] ${headingClass}`}
+        className="text-4xl leading-[1.03] font-semibold tracking-[-0.04em] sm:text-5xl lg:text-[64px]"
+        style={{ color: headingColor }}
       >
         {slide.line1}
         <br />
@@ -144,7 +157,10 @@ function HeroTextBlock({ variant, isAccentLight, slideIndex }: HeroTextBlockProp
       <p className={`mx-auto mt-5 max-w-md text-sm leading-relaxed sm:text-base ${subClass}`}>
         {slide.description}
       </p>
-      <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
+      <p
+        className="mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs"
+        style={{ color: tagColor }}
+      >
         {slide.tags}
       </p>
     </div>
@@ -154,8 +170,14 @@ function HeroTextBlock({ variant, isAccentLight, slideIndex }: HeroTextBlockProp
 export function HeroSection() {
   const liveTime = useLiveClock()
   const { colors, accentColor } = useThemeColors()
-  const isAccentLight = isLightColor(accentColor)
-  // Left->Right reveals Accent (initially slide 1) over Light (initially slide 0);
+  const isHeroLight = isLightColor(colors.hero)
+  // Keep Hero background unified; swap only text color between swings using high-contrast ink.
+  const swingTextColor = isHeroLight
+    ? accentColor === "#14161A" || accentColor === "#00D664" || isLightColor(accentColor)
+      ? "#047857"
+      : accentColor
+    : "#00EA6A"
+  // Left->Right reveals Accent (initially slide 1) over Base (initially slide 0);
   // Each turnaround updates the covered layer so the next swing wipes in the next service.
   const [lightSlideIndex, setLightSlideIndex] = useState(0)
   const [accentSlideIndex, setAccentSlideIndex] = useState(1)
@@ -263,115 +285,145 @@ export function HeroSection() {
       className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden pt-16 pb-8 transition-colors duration-300 md:pt-20"
       style={{ backgroundColor: colors.hero }}
     >
-      {/* ==================== BASE LIGHT LAYER ==================== */}
+      {/* ==================== BASE TEXT LAYER ==================== */}
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
         style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(17,19,21,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.04) 1px, transparent 1px)",
+          backgroundImage: isHeroLight
+            ? "linear-gradient(to right, rgba(17,19,21,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.04) 1px, transparent 1px)"
+            : "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)",
           backgroundSize: "64px 64px",
         }}
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-        <HeroTextBlock variant="light" isAccentLight={isAccentLight} slideIndex={lightSlideIndex} />
+        <HeroTextBlock
+          variant="base"
+          isHeroLight={isHeroLight}
+          swingTextColor={swingTextColor}
+          slideIndex={lightSlideIndex}
+        />
       </div>
 
-      <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl border-t border-black/[0.08] px-6 pt-5 lg:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#525860]">
+      <div
+        className={`relative z-10 mx-auto mt-10 w-full max-w-7xl border-t px-6 pt-5 lg:px-10 ${
+          isHeroLight ? "border-black/[0.08]" : "border-white/15"
+        }`}
+      >
+        <div
+          className={`flex flex-wrap items-center justify-between gap-4 font-mono text-xs ${
+            isHeroLight ? "text-[#525860]" : "text-white/75"
+          }`}
+        >
           <span>Dhaka, Bangladesh · Saitama, Japan</span>
-          <span className="tabular-nums text-[#111315]">{liveTime}</span>
+          <span className={`tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}>
+            {liveTime}
+          </span>
         </div>
       </div>
 
-      {/* ==================== SYNCED ACCENT CONTINUOUS PENDULUM WIPE LAYER ==================== */}
+      {/* ==================== SYNCED ACCENT TEXT-COLOR WIPE LAYER (SAME BG) ==================== */}
       <div
         ref={accentLayerRef}
         className="absolute inset-0 z-10 flex flex-col justify-between pt-16 pb-8 transition-colors duration-300 md:pt-20"
         style={{
-          backgroundColor: accentColor,
+          backgroundColor: colors.hero,
           clipPath: "polygon(0% 0%, 23% 0%, 6% 100%, 0% 100%)",
         }}
       >
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
-            backgroundImage: isAccentLight
-              ? "linear-gradient(to right, rgba(17,19,21,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.05) 1px, transparent 1px)"
+            backgroundImage: isHeroLight
+              ? "linear-gradient(to right, rgba(17,19,21,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.04) 1px, transparent 1px)"
               : "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)",
             backgroundSize: "64px 64px",
           }}
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-          <HeroTextBlock variant="accent" isAccentLight={isAccentLight} slideIndex={accentSlideIndex} />
+          <HeroTextBlock
+            variant="accent"
+            isHeroLight={isHeroLight}
+            swingTextColor={swingTextColor}
+            slideIndex={accentSlideIndex}
+          />
         </div>
 
         <div
           className={`relative z-10 mx-auto mt-10 w-full max-w-7xl border-t px-6 pt-5 lg:px-10 ${
-            isAccentLight ? "border-black/[0.08]" : "border-white/15"
+            isHeroLight ? "border-black/[0.08]" : "border-white/15"
           }`}
         >
           <div
             className={`flex flex-wrap items-center justify-between gap-4 font-mono text-xs ${
-              isAccentLight ? "text-[#111315]/80" : "text-white/75"
+              isHeroLight ? "text-[#525860]" : "text-white/75"
             }`}
           >
             <span>Dhaka, Bangladesh · Saitama, Japan</span>
-            <span className={`tabular-nums ${isAccentLight ? "text-[#111315]" : "text-white"}`}>
+            <span className={`tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}>
               {liveTime}
             </span>
           </div>
         </div>
       </div>
 
-      {/* ==================== CONTINUOUS LONG VECTORIZED ROPE & BLACK LOGO BOX ==================== */}
+      {/* ==================== CONTINUOUS VISIBLE BRAIDED ROPE & BLACK LOGO BOX ==================== */}
       <div
         ref={pendulumArmRef}
         className="pointer-events-none absolute -top-[165%] left-1/2 z-30 origin-top"
         style={{
-          width: "6px",
+          width: "10px",
           height: "220%",
           transform: "translateX(-50%) rotate(13.5deg)",
         }}
       >
-        {/* Vectorized Braided Rope */}
+        {/* High-Contrast Vectorized Braided Rope */}
         <svg
-          width="6"
+          width="10"
           height="100%"
-          className="mx-auto block h-full w-[4.5px]"
+          className="mx-auto block h-full w-[10px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.22)]"
           aria-hidden="true"
         >
           <defs>
             <pattern
               id="hero-rope-weave"
-              width="6"
-              height="10"
+              width="8"
+              height="12"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="6" height="10" fill="#1F2937" />
+              <rect width="8" height="12" fill="#1E293B" />
               <path
-                d="M0 0 L6 5 M0 5 L6 10"
-                stroke="#64748B"
-                strokeWidth="1.4"
+                d="M0 0 L8 6 M0 6 L8 12"
+                stroke="#94A3B8"
+                strokeWidth="1.8"
                 strokeLinecap="round"
               />
               <path
-                d="M0 2 L6 7"
-                stroke="#E2E8F0"
-                strokeWidth="0.6"
-                strokeOpacity="0.6"
+                d="M0 3 L8 9"
+                stroke="#F8FAFC"
+                strokeWidth="0.9"
+                strokeOpacity="0.75"
               />
             </pattern>
           </defs>
-          <rect x="0.75" y="0" width="3" height="100%" rx="1.5" fill="url(#hero-rope-weave)" />
+          <rect
+            x="1.5"
+            y="0"
+            width="7"
+            height="100%"
+            rx="3.5"
+            fill="url(#hero-rope-weave)"
+            stroke="#0B0D0F"
+            strokeWidth="1"
+          />
         </svg>
 
-        {/* Eyelet Ring + Black Square Box with Darker Vectorized Logo */}
+        {/* Clasp + Ring + Black Square Box with Vectorized Logo */}
         <div className="absolute top-full left-1/2 -mt-2 flex -translate-x-1/2 flex-col items-center">
-          <div className="h-2.5 w-3 rounded-sm bg-[#334155]" />
-          <div className="-my-1.5 h-3.5 w-3.5 rounded-full border-2 border-[#CBD5E1] bg-[#111315]" />
-          <div className="mt-1 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 sm:h-20 sm:w-20 sm:p-4">
+          <div className="h-3 w-4 rounded-sm border border-[#64748B] bg-[#1E293B] shadow-sm" />
+          <div className="-my-1.5 h-4 w-4 rounded-full border-2 border-[#475569] bg-[#F8FAFC] shadow-sm" />
+          <div className="mt-1 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 shadow-lg sm:h-20 sm:w-20 sm:p-4">
             <PendulumLogoMark />
           </div>
         </div>
