@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
 function useLiveClock() {
@@ -82,32 +81,39 @@ interface HeroServiceSlide {
 
 const HERO_SERVICE_SLIDES: HeroServiceSlide[] = [
   {
-    line1: "Mobile Apps &",
-    line2: "Flutter Craft.",
+    line1: "Software",
+    line2: "Engineering.",
     description:
-      "Fast iOS and Android apps built with Flutter, engineered for smooth 60fps performance and everyday usability.",
-    tags: "Flutter · iOS & Android · Smart Mobility · Native UX",
+      "Clean, scalable web platforms and SaaS architectures built with React, Next.js, and modern cloud stacks.",
+    tags: "01 / Software Engineering · SaaS · Cloud Architecture",
   },
   {
-    line1: "Design Systems &",
-    line2: "Human UI/UX.",
+    line1: "UI/UX &",
+    line2: "Product Design.",
     description:
-      "UX research, user flows, wireframes, and scalable Figma systems that turn complex products into calm interfaces.",
-    tags: "UX Research · User Flows · Prototypes · Design Systems",
+      "UX research, intuitive user flows, wireframes, and Figma design systems crafted for effortless clarity.",
+    tags: "02 / UI/UX Design · User Flows · Figma Design Systems",
   },
   {
-    line1: "SaaS Platforms,",
-    line2: "Web & Applied AI.",
+    line1: "Mobile App",
+    line2: "Development.",
     description:
-      "Scalable React, Next.js, WordPress, and AI-powered web platforms architected end to end for long-term growth.",
-    tags: "Software Engineering · React & Next.js · SaaS · Applied AI",
+      "Fast cross-platform iOS and Android applications built with Flutter for fluid 60fps mobile experiences.",
+    tags: "03 / Flutter · iOS & Android · Smart Mobility Apps",
   },
   {
     line1: "3D Motion &",
+    line2: "Visual Craft.",
+    description:
+      "Expressive 2D & 3D animation, product modeling, and tactile micro-interactions that make brands memorable.",
+    tags: "04 / Motion & 3D · Lottie UI · Brand Storytelling",
+  },
+  {
+    line1: "Applied AI &",
     line2: "Digital Growth.",
     description:
-      "Interactive 2D & 3D visuals, Lottie micro-interactions, and tactile storytelling crafted to stand out and convert.",
-    tags: "Motion & 3D · Lottie UI · Brand Storytelling · Digital Growth",
+      "AI-powered workflows, WordPress ecosystems, and product research engineered to accelerate business scale.",
+    tags: "05 / Artificial Intelligence · WordPress · Digital Growth",
   },
 ]
 
@@ -127,30 +133,20 @@ function HeroTextBlock({ variant, isAccentLight, slideIndex }: HeroTextBlockProp
   const slide = HERO_SERVICE_SLIDES[slideIndex] ?? HERO_SERVICE_SLIDES[0]
 
   return (
-    <div className="mx-auto max-w-4xl text-center">
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={slideIndex}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22, ease: "easeInOut" }}
-        >
-          <h1
-            className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
-          >
-            {slide.line1}
-            <br />
-            {slide.line2}
-          </h1>
-          <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
-            {slide.description}
-          </p>
-          <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
-            {slide.tags}
-          </p>
-        </motion.div>
-      </AnimatePresence>
+    <div className="mx-auto max-w-xl text-center">
+      <h1
+        className={`text-4xl leading-[1.03] font-semibold tracking-[-0.04em] sm:text-5xl lg:text-[64px] ${headingClass}`}
+      >
+        {slide.line1}
+        <br />
+        {slide.line2}
+      </h1>
+      <p className={`mx-auto mt-5 max-w-md text-sm leading-relaxed sm:text-base ${subClass}`}>
+        {slide.description}
+      </p>
+      <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
+        {slide.tags}
+      </p>
     </div>
   )
 }
@@ -159,7 +155,10 @@ export function HeroSection() {
   const liveTime = useLiveClock()
   const { colors, accentColor } = useThemeColors()
   const isAccentLight = isLightColor(accentColor)
-  const [slideIndex, setSlideIndex] = useState(0)
+  // Left->Right reveals Accent (initially slide 1) over Light (initially slide 0);
+  // Each turnaround updates the covered layer so the next swing wipes in the next service.
+  const [lightSlideIndex, setLightSlideIndex] = useState(0)
+  const [accentSlideIndex, setAccentSlideIndex] = useState(1)
 
   const sectionRef = useRef<HTMLElement>(null)
   const accentLayerRef = useRef<HTMLDivElement>(null)
@@ -172,7 +171,7 @@ export function HeroSection() {
     maxAngle: 0.6,
   })
   const phaseStartRef = useRef<number | null>(null)
-  const slideIndexRef = useRef(0)
+  const halfSwingRef = useRef(0)
 
   useEffect(() => {
     const section = sectionRef.current
@@ -189,8 +188,8 @@ export function HeroSection() {
       const ropeLen = Math.max(h * 1.9, Math.min(2.2 * h, -pivotY + h - 165))
       const boxCenterArm = ropeLen + (w < 640 ? 44 : 54)
       const boxHalfExtent = w < 640 ? 46 : 58
-      // Constrain swing inside the visual screen so the square never clips or exits the frame
-      const maxHorizontalOffset = Math.max(24, Math.min(0.28 * w, w / 2 - boxHalfExtent - 32))
+      // Keep the hanging logo square inside the screen while letting the wipe clear the centered text
+      const maxHorizontalOffset = Math.max(24, Math.min(0.36 * w, w / 2 - boxHalfExtent - 20))
       const maxAngle = Math.asin(Math.min(0.45, maxHorizontalOffset / boxCenterArm))
 
       geomRef.current = { w, h, pivotY, ropeLen, maxAngle }
@@ -206,7 +205,7 @@ export function HeroSection() {
     ro.observe(section)
 
     let rafId = 0
-    const CYCLE_MS = 4400
+    const CYCLE_MS = 4600
     const HALF_CYCLE_MS = CYCLE_MS / 2
 
     const tick = (now: number) => {
@@ -215,10 +214,18 @@ export function HeroSection() {
       }
 
       const elapsed = now - phaseStartRef.current
-      const nextSlideIndex = Math.floor(elapsed / HALF_CYCLE_MS) % HERO_SERVICE_SLIDES.length
-      if (nextSlideIndex !== slideIndexRef.current) {
-        slideIndexRef.current = nextSlideIndex
-        setSlideIndex(nextSlideIndex)
+      const halfIndex = Math.floor(elapsed / HALF_CYCLE_MS)
+      if (halfIndex !== halfSwingRef.current) {
+        halfSwingRef.current = halfIndex
+        const count = HERO_SERVICE_SLIDES.length
+        const nextRevealed = (halfIndex + 1) % count
+        if (halfIndex % 2 === 1) {
+          // Swinging Right -> Left: Accent covers text, so prepare Light behind it
+          setLightSlideIndex(nextRevealed)
+        } else {
+          // Swinging Left -> Right: Light covers text, so prepare Accent behind it
+          setAccentSlideIndex(nextRevealed)
+        }
       }
 
       const phase = ((elapsed % CYCLE_MS) / CYCLE_MS) * Math.PI * 2
@@ -267,7 +274,7 @@ export function HeroSection() {
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-        <HeroTextBlock variant="light" isAccentLight={isAccentLight} slideIndex={slideIndex} />
+        <HeroTextBlock variant="light" isAccentLight={isAccentLight} slideIndex={lightSlideIndex} />
       </div>
 
       <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl border-t border-black/[0.08] px-6 pt-5 lg:px-10">
@@ -283,7 +290,7 @@ export function HeroSection() {
         className="absolute inset-0 z-10 flex flex-col justify-between pt-16 pb-8 transition-colors duration-300 md:pt-20"
         style={{
           backgroundColor: accentColor,
-          clipPath: "polygon(0% 0%, 29% 0%, 16% 100%, 0% 100%)",
+          clipPath: "polygon(0% 0%, 23% 0%, 6% 100%, 0% 100%)",
         }}
       >
         <div
@@ -297,7 +304,7 @@ export function HeroSection() {
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-          <HeroTextBlock variant="accent" isAccentLight={isAccentLight} slideIndex={slideIndex} />
+          <HeroTextBlock variant="accent" isAccentLight={isAccentLight} slideIndex={accentSlideIndex} />
         </div>
 
         <div
