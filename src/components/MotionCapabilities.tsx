@@ -1,39 +1,7 @@
 import { motion } from "motion/react"
-import { Box, Code2, Layers, Smartphone, Sparkles, Timer } from "lucide-react"
-import { AccordionApp, type AccordionItemData } from "@/components/card-split-accordian"
+import { Code2, Layers, Smartphone, Sparkles } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { useThemeColors } from "@/context/ThemeColorContext"
-
-const VALUE_ACCORDION_ITEMS: AccordionItemData[] = [
-  {
-    id: 1,
-    title: "Saving time where it matters",
-    icon: <Timer className="h-4 w-4 text-[#047857]" />,
-    content:
-      "Our products eliminate repetitive work and unnecessary steps, helping teams focus on outcomes rather than friction.",
-  },
-  {
-    id: 2,
-    title: "Reducing operational complexity",
-    icon: <Layers className="h-4 w-4 text-[#047857]" />,
-    content:
-      "Clear interfaces, logical flows, and fewer decisions lead to faster onboarding and fewer errors.",
-  },
-  {
-    id: 3,
-    title: "Supporting long-term growth",
-    icon: <Sparkles className="h-4 w-4 text-[#047857]" />,
-    content:
-      "Built on clean, scalable architecture so your platform stays fast as your users and features grow.",
-  },
-  {
-    id: 4,
-    title: "60fps Motion & 3D Craft",
-    icon: <Box className="h-4 w-4 text-[#047857]" />,
-    content:
-      "Fluid micro-interactions and interactive 3D visuals that guide attention without slowing down the experience.",
-  },
-]
 
 const PIPELINE_STEPS = [
   { label: "UI Design", icon: Layers, color: "#00D664", bg: "#DCFCE7" },
@@ -50,24 +18,18 @@ export function MotionCapabilities() {
       style={{ backgroundColor: colors.motion }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        {/* "What Value Means To Us" Split + Watermelon Split Accordion */}
-        <div className="mb-20 grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
-          <BlurFade className="lg:col-span-5">
-            <span className="text-xs font-semibold tracking-wide text-[#047857]">
-              What Value Means To Us
-            </span>
-            <h2 className="mt-2 text-4xl font-semibold tracking-tight text-[#111315] md:text-5xl">
-              Discipline, Perspective, Growth.
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#525860]">
-              Every interface we ship balances expressive motion with calm, predictable usability.
-            </p>
-          </BlurFade>
-
-          <BlurFade delay={0.08} className="lg:col-span-7">
-            <AccordionApp items={VALUE_ACCORDION_ITEMS} />
-          </BlurFade>
-        </div>
+        {/* "What Value Means To Us" Section Header */}
+        <BlurFade className="mb-14 max-w-2xl">
+          <span className="text-xs font-semibold tracking-wide text-[#047857]">
+            What Value Means To Us
+          </span>
+          <h2 className="mt-2 text-4xl font-semibold tracking-tight text-[#111315] md:text-5xl">
+            Discipline, Perspective, Growth.
+          </h2>
+          <p className="mt-4 text-sm leading-relaxed text-[#525860]">
+            Every interface we ship balances expressive motion with calm, predictable usability.
+          </p>
+        </BlurFade>
 
         {/* Clean Light Bento Grid */}
         <div className="grid grid-cols-1 gap-5 md:grid-cols-6 md:auto-rows-[230px]">
