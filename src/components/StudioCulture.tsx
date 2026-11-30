@@ -50,7 +50,7 @@ export function StudioCulture() {
               whileHover={{ y: -4 }}
               className="surface-card flex flex-col justify-between rounded-3xl bg-white p-6 text-[#111315]"
             >
-              <Sparkles className="h-6 w-6 text-[#D3FF3B]" />
+              <Sparkles className="h-6 w-6 text-[#00D664]" />
               <div>
                 <div className="text-4xl font-bold tracking-tight md:text-5xl">
                   <NumberTicker value={15} />+
@@ -74,7 +74,7 @@ export function StudioCulture() {
 
             <motion.div
               whileHover={{ y: -4 }}
-              className="flex flex-col justify-between rounded-3xl bg-[#D3FF3B] p-6 text-[#111315]"
+              className="flex flex-col justify-between rounded-3xl bg-[#00D664] p-6 text-[#111315]"
             >
               <Layers className="h-6 w-6" />
               <div>
@@ -101,7 +101,7 @@ export function StudioCulture() {
             className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:bg-[#047857] active:scale-[0.96]"
           >
             <span>Join or partner with us</span>
-            <ArrowUpRight className="h-4 w-4 text-[#D3FF3B]" />
+            <ArrowUpRight className="h-4 w-4 text-[#00EA6A]" />
           </a>
         </div>
       </div>

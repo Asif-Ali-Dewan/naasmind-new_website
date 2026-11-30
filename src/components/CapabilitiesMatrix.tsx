@@ -4,14 +4,14 @@ import { Asterisk, Code2, Cog, Triangle } from "lucide-react"
 import { useThemeColors } from "@/context/ThemeColorContext"
 
 const CAPABILITIES = [
-  { num: "01", title: "Software Engineering", color: "#D3FF3B" },
+  { num: "01", title: "Software Engineering", color: "#00D664" },
   { num: "02", title: "Design & UX", color: "#2563EB" },
   { num: "03", title: "Mobile Apps", color: "#F97316" },
   { num: "04", title: "Motion & 3D", color: "#EC4899" },
   { num: "05", title: "Research", color: "#0891B2" },
   { num: "06", title: "Artificial Intelligence (AI)", color: "#6366F1" },
   { num: "07", title: "SaaS & WordPress", color: "#059669" },
-  { num: "08", title: "Digital Growth", color: "#D3FF3B" },
+  { num: "08", title: "Digital Growth", color: "#00D664" },
 ]
 
 export function CapabilitiesMatrix() {
@@ -31,7 +31,7 @@ export function CapabilitiesMatrix() {
             <motion.div
               whileHover={{ scale: 1.03, rotate: -1 }}
               transition={{ duration: 0.2 }}
-              className="flex h-44 items-center justify-center rounded-2xl bg-[#D3FF3B] p-6"
+              className="flex h-44 items-center justify-center rounded-2xl bg-[#00D664] p-6"
             >
               <motion.div
                 animate={{ rotate: 360 }}

@@ -13,7 +13,7 @@ const STEPS = [
     badge: "Research",
     description:
       "Understanding your business, target audience, competitors, and product goals before a single pixel is designed.",
-    accent: "#D3FF3B",
+    accent: "#00D664",
     image: "/images/studio-culture.jpg",
   },
   {
@@ -148,7 +148,7 @@ export function ProcessStepper() {
                 className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:bg-[#6366F1] active:scale-[0.96]"
               >
                 <span>Start a sprint</span>
-                <ArrowUpRight className="h-4 w-4 text-[#D3FF3B]" />
+                <ArrowUpRight className="h-4 w-4 text-[#00EA6A]" />
               </a>
             </div>
 

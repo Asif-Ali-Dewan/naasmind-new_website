@@ -27,7 +27,7 @@ export function ScrollPercentageRing() {
           cy="12"
           r="9"
           fill="none"
-          stroke="#D3FF3B"
+          stroke="#00D664"
           strokeWidth="2.5"
           strokeLinecap="round"
           style={{ pathLength: scrollYProgress }}

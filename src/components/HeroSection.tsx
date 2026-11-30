@@ -49,15 +49,15 @@ function PendulumLogoMark() {
       />
       <polygon
         points="6,17.4 6,26 14.6,26"
-        fill="#D3FF3B"
-        stroke="#D3FF3B"
+        fill="#22C55E"
+        stroke="#22C55E"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
       <polygon
         points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
-        fill="#D3FF3B"
-        stroke="#D3FF3B"
+        fill="#00EA6A"
+        stroke="#00EA6A"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
@@ -173,10 +173,10 @@ export function HeroSection() {
   const isHeroLight = isLightColor(colors.hero)
   // Keep Hero background unified; swap only text color between swings using high-contrast ink.
   const swingTextColor = isHeroLight
-    ? accentColor === "#14161A" || accentColor === "#D3FF3B" || isLightColor(accentColor)
-      ? "#4D7C0F"
+    ? accentColor === "#14161A" || accentColor === "#00D664" || isLightColor(accentColor)
+      ? "#047857"
       : accentColor
-    : "#D3FF3B"
+    : "#00EA6A"
   // Left->Right reveals Accent (initially slide 1) over Base (initially slide 0);
   // Each turnaround updates the covered layer so the next swing wipes in the next service.
   const [lightSlideIndex, setLightSlideIndex] = useState(0)

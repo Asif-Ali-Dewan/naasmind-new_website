@@ -25,7 +25,7 @@ export const NAASMIND_PROJECTS: ProjectItem[] = [
     year: "2026",
     metric: "4.9★",
     metricLabel: "Store Rating",
-    accent: "#D3FF3B",
+    accent: "#00D664",
     surfaceTint: "#ECFDF5",
     stack: ["Flutter", "Laravel", "Stripe", "Maps API"],
     deliverables: ["iOS & Android Apps", "Vendor Dashboard", "Admin Panel"],

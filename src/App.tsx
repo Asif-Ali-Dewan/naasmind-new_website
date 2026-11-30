@@ -31,7 +31,7 @@ function getPageFromHash(): ActivePage {
 }
 
 const THEME_SWITCH_OPTIONS = [
-  { id: null, label: "Default", dot: "#D3FF3B" },
+  { id: null, label: "Default", dot: "#00D664" },
   { id: "charcoal-ash-cream", label: "Charcoal", dot: "#14161A" },
   { id: "charcoal-cobalt-blue", label: "Blue", dot: "#2563EB" },
   { id: "indigo-lavender", label: "Indigo", dot: "#6366F1" },
@@ -130,7 +130,7 @@ function AppContent() {
       ) : (
         <main>
         {/* 1. Light (#F7F8F6) */}
-        <div data-cursor-color="#D3FF3B">
+        <div data-cursor-color="#00D664">
           <HeroSection />
         </div>
 
@@ -189,7 +189,7 @@ function AppContent() {
           <CapabilitiesMatrix />
         </div>
 
-        {/* 10. Solid Electric Lime (#D3FF3B) */}
+        {/* 10. Solid Emerald (#00D664) */}
         <ScrollRevealStory />
 
         {/* 11. Light Neutral (#F5F5F3) */}

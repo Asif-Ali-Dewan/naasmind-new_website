@@ -39,7 +39,7 @@ export function ProjectPreviewArt({ project, expanded = false }: ProjectPreviewA
         <div className="relative z-10 flex h-full flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#0B1215] shadow-xs">
-              <span className="h-2 w-2 rounded-full bg-[#D3FF3B]" />
+              <span className="h-2 w-2 rounded-full bg-[#00D664]" />
               Pickup in 12m
             </span>
             <span className="font-mono text-[11px] text-[#4A555E]">#UW-409</span>
@@ -57,7 +57,7 @@ export function ProjectPreviewArt({ project, expanded = false }: ProjectPreviewA
                 <div
                   className="mb-1.5 h-1.5 rounded-full"
                   style={{
-                    backgroundColor: i < 2 ? "#D3FF3B" : "#E5E7EB",
+                    backgroundColor: i < 2 ? "#00D664" : "#E5E7EB",
                     width: i === 0 ? "100%" : i === 1 ? "72%" : "40%",
                   }}
                 />
@@ -68,7 +68,7 @@ export function ProjectPreviewArt({ project, expanded = false }: ProjectPreviewA
 
           <div className="flex items-center justify-between rounded-xl bg-white/90 px-3 py-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#D3FF3B]" />
+              <CheckCircle2 className="h-4 w-4 text-[#00D664]" />
               <span className="text-xs font-medium text-[#0B1215]">18 items · Express</span>
             </div>
             <span className="font-mono text-xs font-semibold text-[#047857]">$24.00</span>

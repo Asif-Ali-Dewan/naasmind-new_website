@@ -140,7 +140,7 @@ export function DisciplinesAccordion() {
                                 className={`flex items-center gap-2 text-xs font-medium ${isLight ? "text-[#111315]" : "text-white/85"
                                   }`}
                               >
-                                <span className="h-1.5 w-1.5 rounded-full bg-[#D3FF3B]" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#00EA6A]" />
                                 <span>{del}</span>
                               </div>
                             ))}
