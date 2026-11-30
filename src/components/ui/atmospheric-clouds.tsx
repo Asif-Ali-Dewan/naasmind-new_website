@@ -113,7 +113,7 @@ function FlyingBird({ bird }: { bird: BirdSpec }) {
   )
 }
 
-export function AtmosphericClouds({ uidPrefix = "main" }: { uidPrefix?: string }) {
+export function AtmosphericClouds() {
   return (
     <div
       className="pointer-events-none absolute inset-0 z-20 w-full overflow-hidden"
@@ -130,8 +130,8 @@ export function AtmosphericClouds({ uidPrefix = "main" }: { uidPrefix?: string }
         transition={{ duration: 54, repeat: Infinity, ease: "linear" }}
         className="absolute inset-x-0 top-0 flex h-full w-[200%] will-change-transform"
       >
-        <CloudBankSVG filterId={`${uidPrefix}-cloud-filter-a1`} gradId={`${uidPrefix}-cloud-grad-a1`} />
-        <CloudBankSVG filterId={`${uidPrefix}-cloud-filter-a2`} gradId={`${uidPrefix}-cloud-grad-a2`} />
+        <CloudBankSVG filterId="cloud-filter-a" gradId="cloud-grad-a" />
+        <CloudBankSVG filterId="cloud-filter-a" gradId="cloud-grad-a" />
       </motion.div>
 
       {/* Subtle secondary distant wisp */}
@@ -140,8 +140,8 @@ export function AtmosphericClouds({ uidPrefix = "main" }: { uidPrefix?: string }
         transition={{ duration: 78, repeat: Infinity, ease: "linear" }}
         className="absolute inset-x-0 top-8 flex h-full w-[200%] opacity-40 will-change-transform"
       >
-        <CloudBankSVG filterId={`${uidPrefix}-cloud-filter-b1`} gradId={`${uidPrefix}-cloud-grad-b1`} />
-        <CloudBankSVG filterId={`${uidPrefix}-cloud-filter-b2`} gradId={`${uidPrefix}-cloud-grad-b2`} />
+        <CloudBankSVG filterId="cloud-filter-b" gradId="cloud-grad-b" />
+        <CloudBankSVG filterId="cloud-filter-b" gradId="cloud-grad-b" />
       </motion.div>
 
       {/* Vectorized Flying Birds */}

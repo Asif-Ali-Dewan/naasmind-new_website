@@ -42,11 +42,6 @@ export function SmoothCursor() {
         cursorY.set(e.clientY)
 
         const target = e.target as HTMLElement | null
-        const hiddenZone = Boolean(target?.closest("[data-custom-cursor-zone]"))
-        if (hiddenZone) {
-          setIsVisible(false)
-          return
-        }
         const colorEl = target?.closest("[data-cursor-color]") as HTMLElement | null
         const interactiveEl = target?.closest("a, button, [role='button'], [data-cursor]")
 
