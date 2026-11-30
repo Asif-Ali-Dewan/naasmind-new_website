@@ -1,5 +1,6 @@
 import { motion } from "motion/react"
 import { ArrowUpRight, Globe2, Layers, Sparkles, Users } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { useThemeColors } from "@/context/ThemeColorContext"
 
@@ -14,7 +15,7 @@ export function StudioCulture() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Ollyo ref_3 Photo-Backed Checkerboard Stats Bento */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-3xl bg-[#111315] p-8 text-white lg:col-span-6">
+          <BlurFade className="relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-3xl bg-[#111315] p-8 text-white lg:col-span-6">
             <img
               src="/images/studio-culture.jpg"
               alt="Naasmind Studio"
@@ -29,13 +30,14 @@ export function StudioCulture() {
               Every number tells a story of growth, collaboration, and products that shape digital
               experiences worldwide.
             </p>
-          </div>
+          </BlurFade>
 
           {/* Checkerboard Stat Tiles */}
           <div className="grid grid-cols-2 gap-4 lg:col-span-6">
+            <BlurFade delay={0.06} className="h-full">
             <motion.div
               whileHover={{ y: -4 }}
-              className="flex flex-col justify-between rounded-3xl bg-[#A3E635] p-6 text-[#111315]"
+              className="flex h-full flex-col justify-between rounded-3xl bg-[#A3E635] p-6 text-[#111315]"
             >
               <Users className="h-6 w-6" />
               <div>
@@ -45,10 +47,12 @@ export function StudioCulture() {
                 <div className="mt-1 text-xs font-semibold">Products Shipped</div>
               </div>
             </motion.div>
+            </BlurFade>
 
+            <BlurFade delay={0.12} className="h-full">
             <motion.div
               whileHover={{ y: -4 }}
-              className="surface-card flex flex-col justify-between rounded-3xl bg-white p-6 text-[#111315]"
+              className="surface-card flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-[#111315]"
             >
               <Sparkles className="h-6 w-6 text-[#00D664]" />
               <div>
@@ -58,10 +62,12 @@ export function StudioCulture() {
                 <div className="mt-1 text-xs font-medium text-[#525860]">Countries Reached</div>
               </div>
             </motion.div>
+            </BlurFade>
 
+            <BlurFade delay={0.18} className="h-full">
             <motion.div
               whileHover={{ y: -4 }}
-              className="surface-card flex flex-col justify-between rounded-3xl bg-white p-6 text-[#111315]"
+              className="surface-card flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-[#111315]"
             >
               <Globe2 className="h-6 w-6 text-[#2563EB]" />
               <div>
@@ -71,10 +77,12 @@ export function StudioCulture() {
                 <div className="mt-1 text-xs font-medium text-[#525860]">Client Retention</div>
               </div>
             </motion.div>
+            </BlurFade>
 
+            <BlurFade delay={0.24} className="h-full">
             <motion.div
               whileHover={{ y: -4 }}
-              className="flex flex-col justify-between rounded-3xl bg-[#00D664] p-6 text-[#111315]"
+              className="flex h-full flex-col justify-between rounded-3xl bg-[#00D664] p-6 text-[#111315]"
             >
               <Layers className="h-6 w-6" />
               <div>
@@ -84,11 +92,12 @@ export function StudioCulture() {
                 <div className="mt-1 text-xs font-semibold">Dhaka &amp; Tokyo Studios</div>
               </div>
             </motion.div>
+            </BlurFade>
           </div>
         </div>
 
         {/* Ollyo ref_3 Monumental "every day, for years." Band */}
-        <div className="mt-20 rounded-3xl bg-white p-8 text-center md:p-14">
+        <BlurFade delay={0.1} className="mt-20 rounded-3xl bg-white p-8 text-center md:p-14">
           <h3 className="text-4xl font-bold tracking-[-0.04em] text-[#111315] md:text-6xl">
             every day, for years.
           </h3>
@@ -103,7 +112,7 @@ export function StudioCulture() {
             <span>Join or partner with us</span>
             <ArrowUpRight className="h-4 w-4 text-[#00EA6A]" />
           </a>
-        </div>
+        </BlurFade>
       </div>
     </section>
   )

@@ -1,6 +1,5 @@
 import { useRef } from "react"
 import {
-  AnimatePresence,
   motion,
   useInView,
   type MotionProps,
@@ -33,12 +32,12 @@ export function BlurFade({
   children,
   className,
   variant,
-  duration = 0.4,
+  duration = 0.55,
   delay = 0,
-  offset = 6,
-  direction = "down",
-  inView = false,
-  inViewMargin = "-50px",
+  offset = 28,
+  direction = "up",
+  inView = true,
+  inViewMargin = "-40px",
   blur = "6px",
   ...props
 }: BlurFadeProps) {
@@ -69,24 +68,21 @@ export function BlurFade({
     hiddenFilter !== visibleFilter
 
   return (
-    <AnimatePresence>
-      <motion.div
-        ref={ref}
-        initial="hidden"
-        animate={isInView ? "visible" : "hidden"}
-        exit="hidden"
-        variants={combinedVariants}
-        transition={{
-          delay: 0.04 + delay,
-          duration,
-          ease: "easeOut",
-          ...(shouldTransitionFilter ? { filter: { duration } } : {}),
-        }}
-        className={className}
-        {...props}
-      >
-        {children}
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      ref={ref}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+      variants={combinedVariants}
+      transition={{
+        delay: 0.04 + delay,
+        duration,
+        ease: [0.22, 1, 0.36, 1],
+        ...(shouldTransitionFilter ? { filter: { duration } } : {}),
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
   )
 }

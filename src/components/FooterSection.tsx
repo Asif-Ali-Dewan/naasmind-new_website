@@ -103,7 +103,7 @@ export function FooterSection() {
         </BlurFade>
 
         {/* Multi-Column Directory & Global Studios */}
-        <div className="grid grid-cols-1 gap-12 border-t border-black/15 py-16 md:grid-cols-12">
+        <BlurFade delay={0.08} className="grid grid-cols-1 gap-12 border-t border-black/15 py-16 md:grid-cols-12">
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.heading}>
@@ -159,7 +159,7 @@ export function FooterSection() {
               </div>
             </div>
           </div>
-        </div>
+        </BlurFade>
 
         {/* Bottom Copyright & Social Bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-black/15 py-8 text-xs font-medium text-[#0B1215]/80 sm:flex-row">

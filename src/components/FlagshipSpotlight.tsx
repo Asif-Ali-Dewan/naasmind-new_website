@@ -1,6 +1,7 @@
 import { useRef } from "react"
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
@@ -266,7 +267,7 @@ export function FlagshipSpotlight() {
     >
       <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-[76px] pb-3">
         {/* Header */}
-        <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 lg:px-10">
+        <BlurFade className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 lg:px-10">
           <div>
             <span className="inline-block rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
               Portfolio
@@ -287,7 +288,7 @@ export function FlagshipSpotlight() {
               />
             </div>
           </div>
-        </div>
+        </BlurFade>
 
         {/* Half-Wheel Circular Stage */}
         <div className="relative mx-auto mt-3 w-full max-w-7xl flex-1">

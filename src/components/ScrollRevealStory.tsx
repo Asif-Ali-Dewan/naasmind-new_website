@@ -1,6 +1,7 @@
 import { useRef } from "react"
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight, Asterisk, Sparkles } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { useThemeColors } from "@/context/ThemeColorContext"
 
@@ -64,7 +65,7 @@ export function ScrollRevealStory() {
           })}
         </p>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-black/15 pt-10">
+        <BlurFade delay={0.12} className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-black/15 pt-10">
           <a
             href="#projects"
             className="group inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3.5 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
@@ -93,7 +94,7 @@ export function ScrollRevealStory() {
               <div className="text-xs font-semibold text-[#111315]/75">Retention</div>
             </div>
           </div>
-        </div>
+        </BlurFade>
       </div>
     </section>
   )

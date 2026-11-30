@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { Minus, Plus } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
 const DISCIPLINES = [
@@ -55,7 +56,7 @@ export function DisciplinesAccordion() {
       style={{ backgroundColor: colors.disciplines }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-16 max-w-2xl">
+        <BlurFade className="mb-16 max-w-2xl">
           <h2
             className={`text-4xl font-semibold tracking-tight md:text-6xl ${isLight ? "text-[#111315]" : "text-white"
               }`}
@@ -66,7 +67,7 @@ export function DisciplinesAccordion() {
             Most projects combine two or three of them, with the same dedicated team from the
             first workshop to launch.
           </p>
-        </div>
+        </BlurFade>
 
         <div
           className={`divide-y border-y ${isLight
@@ -74,10 +75,10 @@ export function DisciplinesAccordion() {
             : "divide-white/20 border-white/20"
             }`}
         >
-          {DISCIPLINES.map((item) => {
+          {DISCIPLINES.map((item, idx) => {
             const isOpen = openNum === item.num
             return (
-              <div key={item.num} className="py-6 md:py-8">
+              <BlurFade key={item.num} delay={idx * 0.06} className="py-6 md:py-8">
                 <div className="flex w-full items-center justify-between gap-4 text-left">
                   <div className="flex items-baseline gap-6 md:gap-10">
                     <span
@@ -165,7 +166,7 @@ export function DisciplinesAccordion() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </BlurFade>
             )
           })}
         </div>

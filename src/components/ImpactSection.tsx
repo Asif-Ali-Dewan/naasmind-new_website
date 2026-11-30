@@ -154,12 +154,12 @@ export function ImpactSection() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {TESTIMONIALS.map((t) => (
+            {TESTIMONIALS.map((t, i) => (
+              <BlurFade key={t.name} delay={i * 0.07} className="h-full">
               <motion.div
-                key={t.name}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
-                className="surface-card flex flex-col justify-between rounded-3xl bg-white p-6 text-left text-[#111315] transition-colors duration-200 hover:bg-[#FDE047]"
+                className="surface-card flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-left text-[#111315] transition-colors duration-200 hover:bg-[#FDE047]"
               >
                 <p className="text-sm leading-relaxed font-medium">
                   &ldquo;{t.quote}&rdquo;
@@ -169,6 +169,7 @@ export function ImpactSection() {
                   <div className="text-xs opacity-75">{t.role}</div>
                 </div>
               </motion.div>
+              </BlurFade>
             ))}
           </div>
         </BlurFade>

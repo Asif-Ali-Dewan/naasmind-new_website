@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { MAGIC_MOVE_SPRING } from "@/components/ui/magic-move"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
@@ -54,7 +55,7 @@ export function ProcessStepper() {
       style={{ backgroundColor: colors.process }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+        <BlurFade className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <span
               className={`font-mono text-xs font-semibold tracking-wider uppercase ${isLight ? "text-[#525860]" : "text-white/80"
@@ -108,9 +109,10 @@ export function ProcessStepper() {
               })}
             </div>
           </div>
-        </div>
+        </BlurFade>
 
         {/* Animated White Stage Card */}
+        <BlurFade delay={0.1}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeStep.id}
@@ -163,6 +165,7 @@ export function ProcessStepper() {
             </div>
           </motion.div>
         </AnimatePresence>
+        </BlurFade>
       </div>
     </section>
   )

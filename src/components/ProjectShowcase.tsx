@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { ArrowUpRight, X } from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { MAGIC_MOVE_SPRING, MagicMoveProvider } from "@/components/ui/magic-move"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
@@ -73,30 +74,30 @@ export function ProjectShowcase() {
       style={{ backgroundColor: colors.projects }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-14 flex items-end justify-between border-b border-black/[0.08] pb-6">
+        <BlurFade className="mb-14 flex items-end justify-between border-b border-black/[0.08] pb-6">
           <h2 className="text-4xl font-semibold tracking-tight text-[#111315] md:text-6xl">
             Selected work
           </h2>
           <span className="font-mono text-xs font-medium text-[#525860]">
             — {String(projects.length).padStart(2, "0")} Projects
           </span>
-        </div>
+        </BlurFade>
 
         <MagicMoveProvider>
           {/* Video-3 Style Interactive Hover-Preview Split List */}
           <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
             {/* Left: Interactive Numbered Project Rows */}
             <div className="divide-y divide-black/[0.08] lg:col-span-7">
-              {projects.map((project) => {
+              {projects.map((project, idx) => {
                 const isHovered = hoveredProject.id === project.id
                 return (
-                  <motion.div
-                    key={project.id}
-                    onMouseEnter={() => setHoveredProject(project)}
-                    onClick={() => setActiveProject(project)}
-                    data-cursor="Inspect"
-                    className="group flex cursor-pointer items-center justify-between gap-4 py-6 transition-colors"
-                  >
+                  <BlurFade key={project.id} delay={idx * 0.05}>
+                    <motion.div
+                      onMouseEnter={() => setHoveredProject(project)}
+                      onClick={() => setActiveProject(project)}
+                      data-cursor="Inspect"
+                      className="group flex cursor-pointer items-center justify-between gap-4 py-6 transition-colors"
+                    >
                     <div className="flex items-baseline gap-6">
                       <span
                         className="font-mono text-xs font-semibold transition-colors"
@@ -122,12 +123,14 @@ export function ProjectShowcase() {
                       />
                     </div>
                   </motion.div>
+                  </BlurFade>
                 )
               })}
             </div>
 
             {/* Right: Sticky Framed Preview Window (Video-3 Signature) */}
             <div className="lg:sticky lg:top-28 lg:col-span-5">
+              <BlurFade delay={0.12}>
               <div
                 onClick={() => setActiveProject(hoveredProject)}
                 data-cursor="View"
@@ -172,6 +175,7 @@ export function ProjectShowcase() {
                   {hoveredProject.tagline}
                 </p>
               </div>
+              </BlurFade>
             </div>
           </div>
 
