@@ -24,16 +24,16 @@ export function Navbar() {
               {/* Bottom-left wedge */}
               <polygon
                 points="6,17.4 6,26 14.6,26"
-                fill="#22C55E"
-                stroke="#22C55E"
+                fill="#D3FF3B"
+                stroke="#D3FF3B"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
               {/* Diagonal bar */}
               <polygon
                 points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
-                fill="#00EA6A"
-                stroke="#00EA6A"
+                fill="#D3FF3B"
+                stroke="#D3FF3B"
                 strokeWidth="1.6"
                 strokeLinejoin="round"
               />
@@ -73,7 +73,7 @@ export function Navbar() {
         <a
           href="#contact"
           data-cursor="Say Hi"
-          className="group inline-flex h-10 items-center gap-2 rounded-full bg-[#00D664] pl-5 pr-4 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#00EA6A] active:scale-[0.96]"
+          className="group inline-flex h-10 items-center gap-2 rounded-full bg-[#D3FF3B] pl-5 pr-4 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#C6F230] active:scale-[0.96]"
         >
           <span>Hire us</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

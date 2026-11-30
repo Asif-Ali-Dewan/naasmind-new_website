@@ -70,7 +70,7 @@ export function ScrollRevealStory() {
             className="group inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3.5 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
           >
             <span>About us</span>
-            <ArrowUpRight className="h-4 w-4 text-[#00EA6A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="h-4 w-4 text-[#D3FF3B] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
 
           <div className="flex flex-wrap gap-10">

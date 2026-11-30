@@ -4,7 +4,7 @@ import { BlurFade } from "@/components/ui/blur-fade"
 import { useThemeColors } from "@/context/ThemeColorContext"
 
 const PIPELINE_STEPS = [
-  { label: "UI Design", icon: Layers, color: "#00D664", bg: "#DCFCE7" },
+  { label: "UI Design", icon: Layers, color: "#D3FF3B", bg: "#F7FEE7" },
   { label: "Engineering", icon: Code2, color: "#2563EB", bg: "#DBEAFE" },
   { label: "Mobile & Web", icon: Smartphone, color: "#F97316", bg: "#FFEDD5" },
 ]
@@ -50,7 +50,7 @@ export function MotionCapabilities() {
                   <motion.div
                     animate={{
                       left: ["-18%", "100%"],
-                      backgroundColor: ["#00D664", "#2563EB", "#F97316", "#00D664"],
+                      backgroundColor: ["#D3FF3B", "#2563EB", "#F97316", "#D3FF3B"],
                     }}
                     transition={{
                       left: { duration: 6.5, repeat: Infinity, ease: "easeInOut" },
@@ -103,23 +103,23 @@ export function MotionCapabilities() {
 
           {/* Bento 2 (2x1): Motion & 3D */}
           <BlurFade delay={0.1} className="md:col-span-2">
-            <div className="surface-card flex h-full flex-col justify-between rounded-3xl bg-[#DCFCE7] p-6">
+            <div className="surface-card flex h-full flex-col justify-between rounded-3xl bg-[#F7FEE7] p-6">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#047857]">Motion &amp; 3D</span>
-                <Sparkles className="h-4 w-4 text-[#047857]" />
+                <span className="text-xs font-semibold text-[#4D7C0F]">Motion &amp; 3D</span>
+                <Sparkles className="h-4 w-4 text-[#4D7C0F]" />
               </div>
 
               <div className="flex items-center justify-center">
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-                  className="relative flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-[#047857]/40"
+                  className="relative flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-[#4D7C0F]/40"
                 >
-                  <span className="absolute -top-1.5 h-3 w-3 rounded-full bg-[#00D664]" />
+                  <span className="absolute -top-1.5 h-3 w-3 rounded-full bg-[#D3FF3B] ring-1 ring-[#111315]/20" />
                 </motion.div>
               </div>
 
-              <div className="text-xs font-medium text-[#047857]">
+              <div className="text-xs font-medium text-[#4D7C0F]">
                 Interactive storytelling
               </div>
             </div>

@@ -11,7 +11,7 @@ export function ScrollProgress({ className }: ScrollProgressProps) {
   return (
     <motion.div
       className={cn(
-        "fixed inset-x-0 top-0 z-50 h-[2.5px] origin-left bg-[#00D664]",
+        "fixed inset-x-0 top-0 z-50 h-[2.5px] origin-left bg-[#D3FF3B]",
         className
       )}
       style={{ scaleX: scrollYProgress }}

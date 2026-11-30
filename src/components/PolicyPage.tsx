@@ -52,7 +52,7 @@ export function PolicyPage({ onBackHome }: PolicyPageProps) {
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="mt-10"
         >
-          <span className="inline-block rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
+          <span className="inline-block rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#D3FF3B]">
             Legal &amp; Privacy
           </span>
           <h1 className="mt-4 text-4xl font-semibold tracking-tight text-[#111315] md:text-6xl">

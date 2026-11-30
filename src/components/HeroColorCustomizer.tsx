@@ -49,14 +49,14 @@ export function HeroColorCustomizer() {
         {/* Left: Label & Curated Swatches */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111315] text-[#00EA6A]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#111315] text-[#D3FF3B]">
               <Palette className="h-3.5 w-3.5" />
             </span>
             <span className="text-xs font-semibold text-[#111315]">Customise Base</span>
             <span className="rounded-md bg-black/[0.06] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#111315]">
               {baseColor}
             </span>
-            <span className="hidden rounded-md bg-[#00D664]/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#047857] md:inline-block">
+            <span className="hidden rounded-md bg-[#D3FF3B]/35 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#111315] md:inline-block">
               {harmonyInfo} · {contrastScore}:1 {contrastScore >= 7 ? "AAA" : contrastScore >= 4.5 ? "AA" : ""}
             </span>
           </div>
@@ -74,7 +74,7 @@ export function HeroColorCustomizer() {
                   title={`${preset.name} (${preset.hex})`}
                   onClick={() => applyBaseColor(preset.hex, undefined, preset.name)}
                   className={`h-6 w-6 cursor-pointer rounded-full border transition-transform duration-150 hover:scale-110 ${
-                    active ? "scale-110 border-[#111315] ring-2 ring-[#00D664]" : "border-black/20"
+                    active ? "scale-110 border-[#111315] ring-2 ring-[#D3FF3B]" : "border-black/20"
                   }`}
                   style={{ backgroundColor: preset.hex }}
                   aria-label={`Apply ${preset.name} background ${preset.hex}`}
@@ -85,7 +85,7 @@ export function HeroColorCustomizer() {
             {/* Native Custom Color Picker */}
             <label
               title="Pick custom base color"
-              className="relative flex h-6 w-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-black/30 bg-gradient-to-tr from-[#00D664] via-[#2563EB] to-[#F43F5E] transition-transform duration-150 hover:scale-110"
+              className="relative flex h-6 w-6 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-dashed border-black/30 bg-gradient-to-tr from-[#D3FF3B] via-[#2563EB] to-[#F43F5E] transition-transform duration-150 hover:scale-110"
             >
               <input
                 type="color"
@@ -109,7 +109,7 @@ export function HeroColorCustomizer() {
             }}
             className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold transition-colors ${
               applyToAllSections
-                ? "bg-[#00D664]/20 text-[#047857]"
+                ? "bg-[#D3FF3B]/45 text-[#111315]"
                 : "bg-black/[0.05] text-[#525860] hover:text-[#111315]"
             }`}
           >
@@ -121,7 +121,7 @@ export function HeroColorCustomizer() {
             onClick={randomizeBase}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#111315] px-3.5 py-1.5 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
           >
-            <Shuffle className="h-3.5 w-3.5 text-[#00EA6A]" />
+            <Shuffle className="h-3.5 w-3.5 text-[#D3FF3B]" />
             <span>Random Base</span>
           </button>
 
@@ -200,7 +200,7 @@ export function HeroColorCustomizer() {
           onClick={resetColors}
           className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
             activePresetId === null && harmonyInfo === "Default Studio"
-              ? "border-[#111315] bg-[#111315] text-[#00EA6A]"
+              ? "border-[#111315] bg-[#111315] text-[#D3FF3B]"
               : "border-black/10 bg-[#F7F8F6] text-[#525860] hover:text-[#111315]"
           }`}
         >

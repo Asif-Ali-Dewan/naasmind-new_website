@@ -6,7 +6,7 @@ const DESKTOP_POINTER_QUERY = "(any-hover: hover) and (any-pointer: fine)"
 export function SmoothCursor() {
   const [isEnabled, setIsEnabled] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
-  const [cursorColor, setCursorColor] = useState<string>("#00D664")
+  const [cursorColor, setCursorColor] = useState<string>("#D3FF3B")
   const [isInteractive, setIsInteractive] = useState(false)
 
   const springConfig = {
@@ -45,7 +45,7 @@ export function SmoothCursor() {
         const colorEl = target?.closest("[data-cursor-color]") as HTMLElement | null
         const interactiveEl = target?.closest("a, button, [role='button'], [data-cursor]")
 
-        setCursorColor(colorEl?.getAttribute("data-cursor-color") ?? "#00D664")
+        setCursorColor(colorEl?.getAttribute("data-cursor-color") ?? "#D3FF3B")
         setIsInteractive(Boolean(interactiveEl))
       })
     }

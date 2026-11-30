@@ -97,7 +97,7 @@ const JOB_OPENINGS: JobOpening[] = [
       "Solid experience with state management (Riverpod/Bloc), REST/GraphQL, and native bridges.",
       "Track record of shipping polished, high-retention consumer or on-demand apps.",
     ],
-    accent: "#00D664",
+    accent: "#D3FF3B",
     accentText: "#111315",
   },
   {
@@ -120,7 +120,7 @@ const JOB_OPENINGS: JobOpening[] = [
       "Strong grasp of CSS architecture, state management, and REST/SQL fundamentals.",
       "Comfort working across both frontend polish and backend reliability.",
     ],
-    accent: "#00D664",
+    accent: "#D3FF3B",
     accentText: "#111315",
   },
   {
@@ -366,8 +366,8 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
               <span>Back to Studio</span>
             </button>
 
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
-              <span className="h-2 w-2 rounded-full bg-[#00EA6A]" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#D3FF3B]">
+              <span className="h-2 w-2 rounded-full bg-[#D3FF3B]" />
               {jobs.length} Open Positions
             </span>
           </div>
@@ -381,7 +381,10 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
             <h1 className="text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[68px]">
               Build bold products
               <br />
-              with <span className="text-[#00D664]">Naasmind.</span>
+              with{" "}
+              <span className="inline-block rounded-2xl bg-[#111315] px-3.5 py-0.5 text-[#D3FF3B]">
+                Naasmind.
+              </span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#525860]">
               We&apos;re a multidisciplinary team across Dhaka, Saitama, and remote hubs—hiring
@@ -405,7 +408,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
                   onClick={() => handleSelectCategory(category)}
                   className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
                     active
-                      ? "bg-[#111315] text-[#00EA6A] shadow-sm"
+                      ? "bg-[#111315] text-[#D3FF3B] shadow-sm"
                       : "surface-card bg-white text-[#525860] hover:text-[#111315]"
                   }`}
                 >
@@ -463,7 +466,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
                       aria-label={isOpen ? `Hide details for ${job.title}` : `Show details for ${job.title}`}
                       className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors ${
                         isOpen
-                          ? "border-[#111315] bg-[#111315] text-[#00EA6A]"
+                          ? "border-[#111315] bg-[#111315] text-[#D3FF3B]"
                           : "border-black/15 bg-white text-[#111315] hover:border-[#111315]"
                       }`}
                     >
@@ -544,7 +547,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
                                     key={item}
                                     className="flex items-start gap-2.5 text-sm leading-relaxed text-[#525860]"
                                   >
-                                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#00D664]" />
+                                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D3FF3B]" />
                                     <span>{item}</span>
                                   </li>
                                 ))}
@@ -586,7 +589,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
                             className="inline-flex items-center gap-2 rounded-full bg-[#111315] py-2.5 pr-3.5 pl-5 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
                           >
                             <span>Apply for this role</span>
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#00D664] text-[#111315]">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D3FF3B] text-[#111315]">
                               <ArrowUpRight className="h-3.5 w-3.5" />
                             </span>
                           </a>

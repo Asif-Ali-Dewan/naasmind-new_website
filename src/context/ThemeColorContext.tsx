@@ -23,7 +23,7 @@ export type SectionColors = Record<SectionKey, string>
 
 export const DEFAULT_SECTION_COLORS: SectionColors = {
   hero: "#F7F8F6",
-  marquee: "#00D664",
+  marquee: "#D3FF3B",
   flagship: "#FFFFFF",
   disciplines: "#2563EB",
   projects: "#FFFFFF",
@@ -31,7 +31,7 @@ export const DEFAULT_SECTION_COLORS: SectionColors = {
   motion: "#FFFFFF",
   process: "#6366F1",
   capabilities: "#FFFFFF",
-  story: "#00D664",
+  story: "#D3FF3B",
   culture: "#F5F5F3",
   footer: "#38BDF8",
 }
@@ -123,10 +123,10 @@ export const PALETTE_PRESETS: PalettePreset[] = [
   {
     id: "editorial-obsidian",
     name: "Editorial Obsidian",
-    preview: ["#F7F8F6", "#111315", "#00D664"],
+    preview: ["#F7F8F6", "#111315", "#D3FF3B"],
     colors: {
       hero: "#F7F8F6",
-      marquee: "#00D664",
+      marquee: "#D3FF3B",
       flagship: "#FFFFFF",
       disciplines: "#111315",
       projects: "#F7F8F6",
@@ -134,7 +134,7 @@ export const PALETTE_PRESETS: PalettePreset[] = [
       motion: "#FFFFFF",
       process: "#1E293B",
       capabilities: "#F7F8F6",
-      story: "#00D664",
+      story: "#D3FF3B",
       culture: "#FFFFFF",
       footer: "#DCFCE7",
     },
@@ -145,7 +145,7 @@ export const PALETTE_PRESETS: PalettePreset[] = [
     preview: ["#F3F6F4", "#064E3B", "#0F172A"],
     colors: {
       hero: "#F3F6F4",
-      marquee: "#00D664",
+      marquee: "#D3FF3B",
       flagship: "#FFFFFF",
       disciplines: "#064E3B",
       projects: "#F3F6F4",
@@ -164,7 +164,7 @@ export const PALETTE_PRESETS: PalettePreset[] = [
     preview: ["#FAF8F5", "#1D4ED8", "#2563EB"],
     colors: {
       hero: "#FAF8F5",
-      marquee: "#00D664",
+      marquee: "#D3FF3B",
       flagship: "#FFFFFF",
       disciplines: "#1D4ED8",
       projects: "#FAF8F5",
@@ -197,10 +197,10 @@ export const PALETTE_PRESETS: PalettePreset[] = [
   },
   {
     id: "formation-5",
-    preview: ["#FFFFFF", "#00EA6A", "#1D4ED8", "#DB2777"],
+    preview: ["#FFFFFF", "#D3FF3B", "#1D4ED8", "#DB2777"],
     colors: {
       hero: "#FFFFFF",
-      marquee: "#00EA6A",
+      marquee: "#D3FF3B",
       flagship: "#F0FDF4",
       disciplines: "#1D4ED8",
       projects: "#FFFFFF",
@@ -372,10 +372,10 @@ export function ThemeColorProvider({ children }: { children: ReactNode }) {
   const activePreset = PALETTE_PRESETS.find((p) => p.id === activePresetId)
   const accentColor =
     activePresetId === null
-      ? "#00D664"
+      ? "#D3FF3B"
       : activePresetId === "charcoal-ash-cream"
         ? "#14161A"
-        : activePreset?.colors.disciplines ?? "#00D664"
+        : activePreset?.colors.disciplines ?? "#D3FF3B"
 
   return (
     <ThemeColorContext.Provider

@@ -55,8 +55,8 @@ const WHEEL_PROJECTS: WheelProject[] = [
     year: "2026",
     description: "Multi-store laundry pickup, live rider tracking & vendor suite.",
     stat: "140+ Stores",
-    bg: "#DCFCE7",
-    accent: "#00D664",
+    bg: "#F7FEE7",
+    accent: "#D3FF3B",
     accentText: "#111315",
     image: "/images/project-mobile.jpg",
   },
@@ -226,7 +226,7 @@ function WheelCard({
           aria-label={`Explore ${item.title}`}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#111315] text-white transition-transform duration-150 hover:scale-105 active:scale-[0.96]"
         >
-          <ArrowUpRight className="h-4 w-4 text-[#00EA6A]" />
+          <ArrowUpRight className="h-4 w-4 text-[#D3FF3B]" />
         </a>
       </div>
     </motion.div>
@@ -268,7 +268,7 @@ export function FlagshipSpotlight() {
         {/* Header */}
         <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 lg:px-10">
           <div>
-            <span className="inline-block rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
+            <span className="inline-block rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#D3FF3B]">
               Portfolio
             </span>
             <h2 className="mt-2.5 text-4xl font-bold tracking-[-0.04em] text-[#111315] md:text-6xl">
@@ -283,7 +283,7 @@ export function FlagshipSpotlight() {
             <div className="h-1.5 w-28 overflow-hidden rounded-full bg-black/10">
               <motion.div
                 style={{ scaleX: smoothProgress }}
-                className="h-full origin-left rounded-full bg-[#00D664]"
+                className="h-full origin-left rounded-full bg-[#D3FF3B]"
               />
             </div>
           </div>

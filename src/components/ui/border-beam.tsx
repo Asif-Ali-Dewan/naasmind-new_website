@@ -19,7 +19,7 @@ export const BorderBeam = ({
   size = 90,
   delay = 0,
   duration = 7,
-  color = "#00D664",
+  color = "#D3FF3B",
   transition,
   style,
   reverse = false,
