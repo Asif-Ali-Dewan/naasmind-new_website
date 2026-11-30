@@ -23,10 +23,8 @@ interface BlurFadeProps extends MotionProps {
   inView?: boolean
   inViewMargin?: MarginType
   blur?: string
+  initialScale?: number
 }
-
-const getFilter = (v: Variants[string]) =>
-  typeof v === "function" ? undefined : v.filter
 
 export function BlurFade({
   children,
@@ -38,7 +36,7 @@ export function BlurFade({
   direction = "up",
   inView = true,
   inViewMargin = "-40px",
-  blur = "6px",
+  initialScale = 0.96,
   ...props
 }: BlurFadeProps) {
   const ref = useRef(null)
@@ -49,23 +47,15 @@ export function BlurFade({
       [direction === "left" || direction === "right" ? "x" : "y"]:
         direction === "right" || direction === "down" ? -offset : offset,
       opacity: 0,
-      filter: `blur(${blur})`,
+      scale: initialScale,
     },
     visible: {
       [direction === "left" || direction === "right" ? "x" : "y"]: 0,
       opacity: 1,
-      filter: `blur(0px)`,
+      scale: 1,
     },
   }
   const combinedVariants = variant ?? defaultVariants
-
-  const hiddenFilter = getFilter(combinedVariants.hidden)
-  const visibleFilter = getFilter(combinedVariants.visible)
-
-  const shouldTransitionFilter =
-    hiddenFilter != null &&
-    visibleFilter != null &&
-    hiddenFilter !== visibleFilter
 
   return (
     <motion.div
@@ -77,7 +67,6 @@ export function BlurFade({
         delay: 0.04 + delay,
         duration,
         ease: [0.22, 1, 0.36, 1],
-        ...(shouldTransitionFilter ? { filter: { duration } } : {}),
       }}
       className={className}
       {...props}
