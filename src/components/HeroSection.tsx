@@ -206,9 +206,11 @@ export function HeroSection() {
       const w = rect.width
       const h = rect.height
       const pivotY = -1.65 * h
-      // Keep rope end + hanging square cleanly within vertical viewport height
-      const ropeLen = Math.max(h * 1.9, Math.min(2.2 * h, -pivotY + h - 165))
-      const boxCenterArm = ropeLen + (w < 640 ? 44 : 54)
+      const boxOffset = w < 640 ? 44 : 50
+      // Hang the logo square low near the lower-middle level (~85% height, just above the bottom divider)
+      const targetSquareCenterY = Math.max(h * 0.78, h - 115)
+      const ropeLen = Math.max(h * 2.1, -pivotY + targetSquareCenterY - boxOffset)
+      const boxCenterArm = ropeLen + boxOffset
       const boxHalfExtent = w < 640 ? 46 : 58
       // Keep the hanging logo square inside the screen while letting the wipe clear the centered text
       const maxHorizontalOffset = Math.max(24, Math.min(0.36 * w, w / 2 - boxHalfExtent - 20))
@@ -368,62 +370,60 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* ==================== CONTINUOUS VISIBLE BRAIDED ROPE & BLACK LOGO BOX ==================== */}
+      {/* ==================== CONTINUOUS SLIM BRAIDED ROPE & BLACK LOGO BOX ==================== */}
       <div
         ref={pendulumArmRef}
         className="pointer-events-none absolute -top-[165%] left-1/2 z-30 origin-top"
         style={{
-          width: "10px",
-          height: "220%",
+          width: "4px",
+          height: "245%",
           transform: "translateX(-50%) rotate(13.5deg)",
         }}
       >
-        {/* High-Contrast Vectorized Braided Rope */}
+        {/* Slim High-Contrast Vectorized Braided Rope */}
         <svg
-          width="10"
+          width="4"
           height="100%"
-          className="mx-auto block h-full w-[10px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.22)]"
+          className="mx-auto block h-full w-[4px]"
           aria-hidden="true"
         >
           <defs>
             <pattern
               id="hero-rope-weave"
-              width="8"
-              height="12"
+              width="4"
+              height="8"
               patternUnits="userSpaceOnUse"
             >
-              <rect width="8" height="12" fill="#1E293B" />
+              <rect width="4" height="8" fill="#1E293B" />
               <path
-                d="M0 0 L8 6 M0 6 L8 12"
-                stroke="#94A3B8"
-                strokeWidth="1.8"
+                d="M0 0 L4 4 M0 4 L4 8"
+                stroke="#64748B"
+                strokeWidth="1"
                 strokeLinecap="round"
               />
               <path
-                d="M0 3 L8 9"
-                stroke="#F8FAFC"
-                strokeWidth="0.9"
-                strokeOpacity="0.75"
+                d="M0 2 L4 6"
+                stroke="#E2E8F0"
+                strokeWidth="0.6"
+                strokeOpacity="0.65"
               />
             </pattern>
           </defs>
           <rect
-            x="1.5"
+            x="0.75"
             y="0"
-            width="7"
+            width="2.5"
             height="100%"
-            rx="3.5"
+            rx="1.25"
             fill="url(#hero-rope-weave)"
-            stroke="#0B0D0F"
-            strokeWidth="1"
           />
         </svg>
 
-        {/* Clasp + Ring + Black Square Box with Vectorized Logo */}
-        <div className="absolute top-full left-1/2 -mt-2 flex -translate-x-1/2 flex-col items-center">
-          <div className="h-3 w-4 rounded-sm border border-[#64748B] bg-[#1E293B] shadow-sm" />
-          <div className="-my-1.5 h-4 w-4 rounded-full border-2 border-[#475569] bg-[#F8FAFC] shadow-sm" />
-          <div className="mt-1 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 shadow-lg sm:h-20 sm:w-20 sm:p-4">
+        {/* Slim Clasp + Ring + Black Square Box with Vectorized Logo */}
+        <div className="absolute top-full left-1/2 -mt-1.5 flex -translate-x-1/2 flex-col items-center">
+          <div className="h-2 w-2.5 rounded-sm bg-[#1E293B]" />
+          <div className="-my-1 h-3 w-3 rounded-full border-[1.5px] border-[#64748B] bg-[#F8FAFC]" />
+          <div className="mt-0.5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 shadow-lg sm:h-20 sm:w-20 sm:p-4">
             <PendulumLogoMark />
           </div>
         </div>
