@@ -206,10 +206,11 @@ export function HeroSection() {
       const w = rect.width
       const h = rect.height
       const pivotY = -2.2 * h
-      const boxOffset = w < 640 ? 44 : 50
-      // Hang the logo square at the lower green-dot level (~85-89% hero height) with a flatter pendulum arc
-      const targetSquareCenterY = Math.max(h * 0.85, h - 76)
-      const ropeLen = Math.max(h * 2.6, -pivotY + targetSquareCenterY - boxOffset)
+      const boxOffset = w < 640 ? 40 : 48
+      const boxFullDrop = w < 640 ? 72 : 88
+      // Shorten rope so the bottom edge of the logo square touches ~100px above the bottom divider (green-dot level)
+      const targetSquareBottomY = Math.max(h * 0.76, h - 168)
+      const ropeLen = Math.max(h * 2.4, -pivotY + targetSquareBottomY - boxFullDrop)
       const boxCenterArm = ropeLen + boxOffset
       const boxHalfExtent = w < 640 ? 46 : 58
       // Keep the hanging logo square inside the screen while letting the wipe clear the centered text
