@@ -91,41 +91,20 @@ function HeroTextBlock({ variant, isAccentLight }: HeroTextBlockProps) {
 
   return (
     <div className="mx-auto max-w-4xl text-center">
-      {!isAccent ? (
-        <>
-          <h1
-            className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
-          >
-            Mobile Apps, SaaS &amp; 3D.
-            <br />
-            Built to Scale.
-          </h1>
-          <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
-            We partner with startups and enterprises to craft fast iOS &amp; Android apps,
-            human-centered UI, and tactile motion.
-          </p>
-          <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
-            Mobile Apps · SaaS Platforms · UI/UX Systems · 3D Motion
-          </p>
-        </>
-      ) : (
-        <>
-          <h1
-            className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
-          >
-            Designed Simple.
-            <br />
-            Engineered Fast.
-          </h1>
-          <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
-            From fintech dashboards and smart mobility maps to custom web platforms—shipped end
-            to end.
-          </p>
-          <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
-            On-Demand Apps · Fintech · Smart Mobility · Web Engineering
-          </p>
-        </>
-      )}
+      <h1
+        className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
+      >
+        Mobile Apps, SaaS &amp; 3D.
+        <br />
+        Built to Scale.
+      </h1>
+      <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
+        We partner with startups and enterprises to craft fast iOS &amp; Android apps,
+        human-centered UI, and tactile motion.
+      </p>
+      <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
+        Mobile Apps · SaaS Platforms · UI/UX Systems · 3D Motion
+      </p>
     </div>
   )
 }
@@ -167,8 +146,13 @@ export function HeroSection() {
       const w = rect.width
       const h = rect.height
       const pivotY = -1.65 * h
-      const ropeLen = 2.26 * h // Long rope keeping black square logo clearly visible across the arc
-      const maxAngle = Math.atan2(0.53 * w, -pivotY)
+      // Keep rope end + hanging square cleanly within vertical viewport height
+      const ropeLen = Math.max(h * 1.9, Math.min(2.2 * h, -pivotY + h - 165))
+      const boxCenterArm = ropeLen + (w < 640 ? 44 : 54)
+      const boxHalfExtent = w < 640 ? 46 : 58
+      // Constrain swing inside the visual screen so the square never clips or exits the frame
+      const maxHorizontalOffset = Math.max(24, Math.min(0.28 * w, w / 2 - boxHalfExtent - 32))
+      const maxAngle = Math.asin(Math.min(0.45, maxHorizontalOffset / boxCenterArm))
 
       geomRef.current = { w, h, pivotY, ropeLen, maxAngle }
 
@@ -183,11 +167,11 @@ export function HeroSection() {
     ro.observe(section)
 
     let rafId = 0
-    const PAUSE_LIGHT_MS = 500
-    const SWING_FWD_END = 3000 // 2.5s smooth sweep
-    const PAUSE_ACCENT_END = 3500 // 0.5s pause
-    const SWING_BACK_END = 6000 // 2.5s smooth return sweep
-    const CYCLE_MS = 6000
+    const PAUSE_LIGHT_MS = 400
+    const SWING_FWD_END = 2500 // 2.1s smooth in-frame sweep
+    const PAUSE_ACCENT_END = 2900 // 0.4s pause
+    const SWING_BACK_END = 5000 // 2.1s smooth return sweep
+    const CYCLE_MS = 5000
 
     const tick = (now: number) => {
       if (phaseStartRef.current === null) {
@@ -269,7 +253,7 @@ export function HeroSection() {
         className="absolute inset-0 z-10 flex flex-col justify-between pt-16 pb-8 transition-colors duration-300 md:pt-20"
         style={{
           backgroundColor: accentColor,
-          clipPath: "polygon(0% 0%, -50% 0%, -50% 100%, 0% 100%)",
+          clipPath: "polygon(0% 0%, 29% 0%, 16% 100%, 0% 100%)",
         }}
       >
         <div
@@ -310,8 +294,8 @@ export function HeroSection() {
         className="pointer-events-none absolute -top-[165%] left-1/2 z-30 origin-top"
         style={{
           width: "6px",
-          height: "238%",
-          transform: "translateX(-50%) rotate(35deg)",
+          height: "220%",
+          transform: "translateX(-50%) rotate(13.5deg)",
         }}
       >
         {/* Vectorized Braided Rope */}
