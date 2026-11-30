@@ -85,35 +85,35 @@ const HERO_SERVICE_SLIDES: HeroServiceSlide[] = [
     line2: "Engineering.",
     description:
       "Clean, scalable web platforms and SaaS architectures built with React, Next.js, and modern cloud stacks.",
-    tags: "01 / Software Engineering · SaaS · Cloud Architecture",
+    tags: "Software Engineering · SaaS · Cloud Architecture",
   },
   {
     line1: "UI/UX &",
     line2: "Product Design.",
     description:
       "UX research, intuitive user flows, wireframes, and Figma design systems crafted for effortless clarity.",
-    tags: "02 / UI/UX Design · User Flows · Figma Design Systems",
+    tags: "UI/UX Design · User Flows · Figma Design Systems",
   },
   {
     line1: "Mobile App",
     line2: "Development.",
     description:
       "Fast cross-platform iOS and Android applications built with Flutter for fluid 60fps mobile experiences.",
-    tags: "03 / Flutter · iOS & Android · Smart Mobility Apps",
+    tags: "Flutter · iOS & Android · Smart Mobility Apps",
   },
   {
     line1: "3D Motion &",
     line2: "Visual Craft.",
     description:
       "Expressive 2D & 3D animation, product modeling, and tactile micro-interactions that make brands memorable.",
-    tags: "04 / Motion & 3D · Lottie UI · Brand Storytelling",
+    tags: "Motion & 3D · Lottie UI · Brand Storytelling",
   },
   {
     line1: "Applied AI &",
     line2: "Digital Growth.",
     description:
       "AI-powered workflows, WordPress ecosystems, and product research engineered to accelerate business scale.",
-    tags: "05 / Artificial Intelligence · WordPress · Digital Growth",
+    tags: "Artificial Intelligence · WordPress · Digital Growth",
   },
 ]
 
