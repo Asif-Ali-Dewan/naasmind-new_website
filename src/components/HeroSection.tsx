@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
 function useLiveClock() {
@@ -72,35 +73,84 @@ function PendulumLogoMark() {
   )
 }
 
+interface HeroServiceSlide {
+  line1: string
+  line2: string
+  description: string
+  tags: string
+}
+
+const HERO_SERVICE_SLIDES: HeroServiceSlide[] = [
+  {
+    line1: "Mobile Apps &",
+    line2: "Flutter Craft.",
+    description:
+      "Fast iOS and Android apps built with Flutter, engineered for smooth 60fps performance and everyday usability.",
+    tags: "Flutter · iOS & Android · Smart Mobility · Native UX",
+  },
+  {
+    line1: "Design Systems &",
+    line2: "Human UI/UX.",
+    description:
+      "UX research, user flows, wireframes, and scalable Figma systems that turn complex products into calm interfaces.",
+    tags: "UX Research · User Flows · Prototypes · Design Systems",
+  },
+  {
+    line1: "SaaS Platforms,",
+    line2: "Web & Applied AI.",
+    description:
+      "Scalable React, Next.js, WordPress, and AI-powered web platforms architected end to end for long-term growth.",
+    tags: "Software Engineering · React & Next.js · SaaS · Applied AI",
+  },
+  {
+    line1: "3D Motion &",
+    line2: "Digital Growth.",
+    description:
+      "Interactive 2D & 3D visuals, Lottie micro-interactions, and tactile storytelling crafted to stand out and convert.",
+    tags: "Motion & 3D · Lottie UI · Brand Storytelling · Digital Growth",
+  },
+]
+
 interface HeroTextBlockProps {
   variant: "light" | "accent"
   isAccentLight: boolean
+  slideIndex: number
 }
 
-function HeroTextBlock({ variant, isAccentLight }: HeroTextBlockProps) {
+function HeroTextBlock({ variant, isAccentLight, slideIndex }: HeroTextBlockProps) {
   const isAccent = variant === "accent"
   const useDarkInk = !isAccent || isAccentLight
 
   const headingClass = useDarkInk ? "text-[#14161A]" : "text-[#F3F1EC]"
   const subClass = useDarkInk ? "text-[#525860]" : "text-white/75"
   const tagClass = useDarkInk ? "text-[#14161A]/75" : "text-white/65"
+  const slide = HERO_SERVICE_SLIDES[slideIndex] ?? HERO_SERVICE_SLIDES[0]
 
   return (
     <div className="mx-auto max-w-4xl text-center">
-      <h1
-        className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
-      >
-        Mobile Apps, SaaS &amp; 3D.
-        <br />
-        Built to Scale.
-      </h1>
-      <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
-        We partner with startups and enterprises to craft fast iOS &amp; Android apps,
-        human-centered UI, and tactile motion.
-      </p>
-      <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
-        Mobile Apps · SaaS Platforms · UI/UX Systems · 3D Motion
-      </p>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={slideIndex}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.22, ease: "easeInOut" }}
+        >
+          <h1
+            className={`text-4xl leading-[1.03] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-[74px] ${headingClass}`}
+          >
+            {slide.line1}
+            <br />
+            {slide.line2}
+          </h1>
+          <p className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed sm:text-base ${subClass}`}>
+            {slide.description}
+          </p>
+          <p className={`mt-5 font-mono text-[11px] tracking-wide uppercase sm:text-xs ${tagClass}`}>
+            {slide.tags}
+          </p>
+        </motion.div>
+      </AnimatePresence>
     </div>
   )
 }
@@ -109,6 +159,7 @@ export function HeroSection() {
   const liveTime = useLiveClock()
   const { colors, accentColor } = useThemeColors()
   const isAccentLight = isLightColor(accentColor)
+  const [slideIndex, setSlideIndex] = useState(0)
 
   const sectionRef = useRef<HTMLElement>(null)
   const accentLayerRef = useRef<HTMLDivElement>(null)
@@ -121,6 +172,7 @@ export function HeroSection() {
     maxAngle: 0.6,
   })
   const phaseStartRef = useRef<number | null>(null)
+  const slideIndexRef = useRef(0)
 
   useEffect(() => {
     const section = sectionRef.current
@@ -155,6 +207,7 @@ export function HeroSection() {
 
     let rafId = 0
     const CYCLE_MS = 4400
+    const HALF_CYCLE_MS = CYCLE_MS / 2
 
     const tick = (now: number) => {
       if (phaseStartRef.current === null) {
@@ -162,6 +215,12 @@ export function HeroSection() {
       }
 
       const elapsed = now - phaseStartRef.current
+      const nextSlideIndex = Math.floor(elapsed / HALF_CYCLE_MS) % HERO_SERVICE_SLIDES.length
+      if (nextSlideIndex !== slideIndexRef.current) {
+        slideIndexRef.current = nextSlideIndex
+        setSlideIndex(nextSlideIndex)
+      }
+
       const phase = ((elapsed % CYCLE_MS) / CYCLE_MS) * Math.PI * 2
       const { w, h, pivotY, maxAngle } = geomRef.current
       // Continuous smooth harmonic pendulum motion with zero pause at turnarounds
@@ -208,7 +267,7 @@ export function HeroSection() {
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-        <HeroTextBlock variant="light" isAccentLight={isAccentLight} />
+        <HeroTextBlock variant="light" isAccentLight={isAccentLight} slideIndex={slideIndex} />
       </div>
 
       <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl border-t border-black/[0.08] px-6 pt-5 lg:px-10">
@@ -238,7 +297,7 @@ export function HeroSection() {
         />
 
         <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-          <HeroTextBlock variant="accent" isAccentLight={isAccentLight} />
+          <HeroTextBlock variant="accent" isAccentLight={isAccentLight} slideIndex={slideIndex} />
         </div>
 
         <div
