@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { motion } from "motion/react"
+import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowUpRight, Globe, Mail, MapPin } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
@@ -258,6 +258,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
   })
 
   const [selectedDept, setSelectedDept] = useState<string>("All")
+  const [activeMemberId, setActiveMemberId] = useState<string>(TEAM_MEMBERS[0].id)
   const { colors } = useThemeColors()
 
   const filterOptions = useMemo(() => {
@@ -297,6 +298,15 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
       : members.filter(
           (m) => m.department.trim().toLowerCase() === selectedDept.trim().toLowerCase()
         )
+
+  const activeMember =
+    filteredMembers.find((m) => m.id === activeMemberId) ?? filteredMembers[0] ?? null
+
+  useEffect(() => {
+    if (filteredMembers.length > 0 && !filteredMembers.some((m) => m.id === activeMemberId)) {
+      setActiveMemberId(filteredMembers[0].id)
+    }
+  }, [filteredMembers, activeMemberId])
 
   const getCount = (dept: string) =>
     dept === "All"
@@ -554,143 +564,256 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
             </BlurFade>
           </div>
 
-          {/* Uniform Aligned Portrait Card Grid (Top Image Box -> Name -> Role -> Bio -> Footer) */}
+          {/* Editorial Interactive Split Roster + Sticky Profile Spotlight */}
           {filteredMembers.length === 0 ? (
             <div className="surface-card rounded-3xl bg-white p-10 text-center text-sm text-[#525860]">
               No published team members match the{" "}
               <span className="font-semibold text-[#111315]">{selectedDept}</span> filter yet.
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {filteredMembers.map((member, idx) => (
-                <BlurFade key={member.id} delay={(idx % 8) * 0.04} className="h-full">
-                  <article className="surface-card group flex h-full flex-col justify-between rounded-3xl bg-white p-4 transition-transform duration-200 hover:-translate-y-1">
-                    <div>
-                      {/* Top Square Visual Portrait Frame with Textured Dot Halo */}
+            <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+              {/* Left: Clean Numbered Studio Roster Rows */}
+              <div className="divide-y divide-black/[0.08] border-y border-black/[0.08] lg:col-span-7">
+                {filteredMembers.map((member, idx) => {
+                  const isActive = activeMember?.id === member.id
+                  const rowNum = String(idx + 1).padStart(2, "0")
+                  return (
+                    <BlurFade key={member.id} delay={(idx % 8) * 0.03}>
                       <div
-                        className="relative aspect-square w-full overflow-hidden rounded-2xl"
-                        style={{
-                          backgroundColor: `${member.accent}18`,
-                          backgroundImage: `radial-gradient(${member.accent}42 1px, transparent 1px)`,
-                          backgroundSize: "10px 10px",
+                        onMouseEnter={() => setActiveMemberId(member.id)}
+                        onClick={() => setActiveMemberId(member.id)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            setActiveMemberId(member.id)
+                          }
                         }}
+                        className="group cursor-pointer py-5 transition-colors"
                       >
-                        {member.avatarUrl ? (
-                          <img
-                            src={member.avatarUrl}
-                            alt={member.name}
-                            className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="relative flex h-full w-full items-center justify-center">
-                            {/* Radial Soft Halo behind Monogram */}
-                            <div
-                              className="absolute h-32 w-32 rounded-full opacity-35 blur-xl"
-                              style={{ backgroundColor: member.accent }}
-                            />
-                            <div
-                              className="relative z-10 flex h-20 w-20 items-center justify-center rounded-3xl font-mono text-xl font-bold tracking-tight shadow-md transition-transform duration-300 group-hover:scale-105"
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+                            <span
+                              className="w-6 shrink-0 font-mono text-xs font-semibold transition-colors"
+                              style={{ color: isActive ? member.accent : "#868E96" }}
+                            >
+                              {rowNum}
+                            </span>
+
+                            {member.avatarUrl ? (
+                              <img
+                                src={member.avatarUrl}
+                                alt={member.name}
+                                className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-black/10"
+                              />
+                            ) : (
+                              <span
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold tracking-tight transition-transform duration-200 group-hover:scale-105"
+                                style={{
+                                  backgroundColor: isActive ? member.accent : "#FFFFFF",
+                                  color: isActive ? member.accentText : "#111315",
+                                  border: "1px solid rgba(17,19,21,0.08)",
+                                }}
+                              >
+                                {getInitials(member.name)}
+                              </span>
+                            )}
+
+                            <div className="min-w-0">
+                              <h3
+                                className={`truncate text-lg font-semibold tracking-tight transition-transform duration-200 sm:text-2xl ${
+                                  isActive
+                                    ? "translate-x-1 text-[#111315]"
+                                    : "text-[#525860] group-hover:translate-x-1 group-hover:text-[#111315]"
+                                }`}
+                              >
+                                {member.name}
+                              </h3>
+                              <p className="truncate text-xs font-medium text-[#525860]">
+                                {member.role}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-3">
+                            <span
+                              className="hidden rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase sm:inline-block"
                               style={{
-                                backgroundColor: member.accent,
-                                color: member.accentText,
+                                backgroundColor: isActive ? member.accent : "rgba(17,19,21,0.06)",
+                                color: isActive ? member.accentText : "#525860",
                               }}
                             >
-                              {getInitials(member.name)}
+                              {member.badgeLabel || member.department}
+                            </span>
+                            <ArrowUpRight
+                              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              style={{ color: isActive ? member.accent : "#868E96" }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Mobile-Only Expanded Detail */}
+                        {isActive && (
+                          <div className="mt-4 pl-10 lg:hidden">
+                            <p className="text-xs leading-relaxed text-[#525860]">{member.bio}</p>
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#525860]">
+                                <MapPin className="h-3 w-3" />
+                                {member.location}
+                                {member.experienceLabel ? ` · ${member.experienceLabel}` : ""}
+                              </span>
+                              {member.skills.map((skill) => (
+                                <span
+                                  key={skill}
+                                  className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315] ring-1 ring-black/[0.06]"
+                                >
+                                  {skill}
+                                </span>
+                              ))}
                             </div>
                           </div>
                         )}
-
-                        {/* Clean Corner Badges inside Portrait Box */}
-                        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                          <span
-                            className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase shadow-xs"
-                            style={{
-                              backgroundColor: member.accent,
-                              color: member.accentText,
-                            }}
-                          >
-                            {member.badgeLabel || member.department}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315] shadow-2xs backdrop-blur-xs">
-                            <MapPin className="h-2.5 w-2.5 shrink-0" />
-                            {member.location}
-                          </span>
-                        </div>
                       </div>
+                    </BlurFade>
+                  )
+                })}
+              </div>
 
-                      {/* Aligned Name, Role & Bio */}
-                      <div className="mt-4 px-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h3 className="truncate text-base font-semibold tracking-tight text-[#111315]">
-                            {member.name}
-                          </h3>
-                          {member.experienceLabel && (
-                            <span className="shrink-0 font-mono text-[10px] font-medium text-[#868E96]">
-                              {member.experienceLabel}
+              {/* Right: Sticky Live Member Spotlight Panel */}
+              <div className="hidden lg:sticky lg:top-28 lg:col-span-5 lg:block">
+                <BlurFade delay={0.1}>
+                  {activeMember && (
+                    <div className="surface-card overflow-hidden rounded-3xl bg-white p-7">
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                          key={activeMember.id}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                          {/* Top Profile Header */}
+                          <div className="flex items-start justify-between gap-4 border-b border-black/[0.08] pb-6">
+                            <div className="flex items-center gap-4">
+                              {activeMember.avatarUrl ? (
+                                <img
+                                  src={activeMember.avatarUrl}
+                                  alt={activeMember.name}
+                                  className="h-16 w-16 rounded-2xl object-cover object-top ring-1 ring-black/10"
+                                />
+                              ) : (
+                                <div
+                                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-mono text-lg font-bold tracking-tight"
+                                  style={{
+                                    backgroundColor: activeMember.accent,
+                                    color: activeMember.accentText,
+                                  }}
+                                >
+                                  {getInitials(activeMember.name)}
+                                </div>
+                              )}
+                              <div>
+                                <span
+                                  className="inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase"
+                                  style={{
+                                    backgroundColor: activeMember.accent,
+                                    color: activeMember.accentText,
+                                  }}
+                                >
+                                  {activeMember.badgeLabel || activeMember.department}
+                                </span>
+                                <h3 className="mt-2 text-2xl font-semibold tracking-tight text-[#111315]">
+                                  {activeMember.name}
+                                </h3>
+                                <p className="text-xs font-medium text-[#525860]">
+                                  {activeMember.role}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Full Unclipped Member Bio */}
+                          <p className="mt-6 text-sm leading-relaxed text-[#525860]">
+                            {activeMember.bio}
+                          </p>
+
+                          {/* Meta Bar: Location & Experience */}
+                          <div className="mt-5 flex flex-wrap items-center gap-4 font-mono text-xs text-[#525860]">
+                            <span className="inline-flex items-center gap-1.5">
+                              <MapPin className="h-3.5 w-3.5 text-[#111315]" />
+                              <span>{activeMember.location}</span>
                             </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 min-h-[2.1rem] text-xs leading-snug font-medium text-[#525860]">
-                          {member.role}
-                        </p>
-                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#525860]">
-                          {member.bio}
-                        </p>
-                      </div>
-                    </div>
+                            {activeMember.experienceLabel && (
+                              <span className="rounded-full bg-[#F6F8F7] px-3 py-1 text-[11px] font-semibold text-[#111315]">
+                                {activeMember.experienceLabel}
+                              </span>
+                            )}
+                          </div>
 
-                    {/* Aligned Skills & Contact Footer */}
-                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] px-1 pt-3">
-                      <div className="flex flex-wrap gap-1">
-                        {member.skills.slice(0, 3).map((skill) => (
-                          <span
-                            key={skill}
-                            className="rounded-full bg-[#F6F8F7] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315]"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
+                          {/* Core Specialties */}
+                          {activeMember.skills.length > 0 && (
+                            <div className="mt-6 border-t border-black/[0.08] pt-5">
+                              <div className="font-mono text-[10px] font-semibold tracking-wider text-[#868E96] uppercase">
+                                Core Specialties
+                              </div>
+                              <div className="mt-2.5 flex flex-wrap gap-2">
+                                {activeMember.skills.map((skill) => (
+                                  <span
+                                    key={skill}
+                                    className="rounded-full bg-[#F6F8F7] px-3 py-1 font-mono text-xs font-medium text-[#111315]"
+                                  >
+                                    {skill}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
 
-                      {(member.email || member.portfolioUrl || member.linkedinUrl) && (
-                        <div className="flex shrink-0 items-center gap-1">
-                          {member.email && (
-                            <a
-                              href={`mailto:${member.email}`}
-                              aria-label={`Email ${member.name}`}
-                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
-                            >
-                              <Mail className="h-3 w-3" />
-                            </a>
+                          {/* Optional Contact & Profile Links */}
+                          {(activeMember.email ||
+                            activeMember.portfolioUrl ||
+                            activeMember.linkedinUrl) && (
+                            <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-black/[0.08] pt-5">
+                              {activeMember.email && (
+                                <a
+                                  href={`mailto:${activeMember.email}`}
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F8F7] px-3.5 py-2 text-xs font-semibold text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
+                                >
+                                  <Mail className="h-3.5 w-3.5" />
+                                  <span>Email</span>
+                                </a>
+                              )}
+                              {activeMember.portfolioUrl && (
+                                <a
+                                  href={activeMember.portfolioUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F6F8F7] px-3.5 py-2 text-xs font-semibold text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
+                                >
+                                  <Globe className="h-3.5 w-3.5" />
+                                  <span>Portfolio</span>
+                                </a>
+                              )}
+                              {activeMember.linkedinUrl && (
+                                <a
+                                  href={activeMember.linkedinUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-[#111315] px-4 py-2 text-xs font-semibold text-[#00EA6A] transition-transform duration-150 hover:scale-[1.03]"
+                                >
+                                  <span>Connect</span>
+                                  <ArrowUpRight className="h-3.5 w-3.5" />
+                                </a>
+                              )}
+                            </div>
                           )}
-                          {member.portfolioUrl && (
-                            <a
-                              href={member.portfolioUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${member.name} portfolio`}
-                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
-                            >
-                              <Globe className="h-3 w-3" />
-                            </a>
-                          )}
-                          {member.linkedinUrl && (
-                            <a
-                              href={member.linkedinUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${member.name} profile`}
-                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111315] text-[#00EA6A] transition-transform duration-150 hover:scale-105"
-                            >
-                              <ArrowUpRight className="h-3 w-3" />
-                            </a>
-                          )}
-                        </div>
-                      )}
+                        </motion.div>
+                      </AnimatePresence>
                     </div>
-                  </article>
+                  )}
                 </BlurFade>
-              ))}
+              </div>
             </div>
           )}
         </div>
