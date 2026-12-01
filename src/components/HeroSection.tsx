@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
 function useLiveClock() {
@@ -79,7 +79,19 @@ interface HeroServiceSlide {
   tags: string
 }
 
-interface GlassBubble {
+export const HERO_GLASS_BUBBLE_CONFIG = {
+  desktopCount: 6,
+  mobileCount: 4,
+  minRadius: 24,
+  maxRadius: 48,
+  mobileMinRadius: 18,
+  mobileMaxRadius: 32,
+  minSpeed: 20,
+  maxSpeed: 38,
+  popDurationSec: 0.42,
+} as const
+
+interface VectorGlassBubble {
   x: number
   y: number
   r: number
@@ -88,8 +100,8 @@ interface GlassBubble {
   swayAmp: number
   swayFreq: number
   phase: number
-  tintRgb: string
-  alpha: number
+  paletteIdx: number
+  active: boolean
   popping: boolean
   popProgress: number
   droplets: Array<{
@@ -99,156 +111,81 @@ interface GlassBubble {
   }>
 }
 
-const BUBBLE_TINTS = [
-  "0, 214, 100", // Naasmind Emerald
-  "255, 255, 255", // Pure Crystal
-  "125, 211, 252", // Soft Sky Refraction
-  "167, 243, 208", // Mint Caustic
-]
+const VECTOR_BUBBLE_PALETTES = [
+  {
+    id: "emerald",
+    primary: "#00D664",
+    secondary: "#38BDF8",
+    caustic: "#00EA6A",
+  },
+  {
+    id: "sky",
+    primary: "#38BDF8",
+    secondary: "#A78BFA",
+    caustic: "#7DD3FC",
+  },
+  {
+    id: "mint",
+    primary: "#10B981",
+    secondary: "#6EE7B7",
+    caustic: "#00D664",
+  },
+  {
+    id: "pearl",
+    primary: "#94A3B8",
+    secondary: "#00EA6A",
+    caustic: "#E2E8F0",
+  },
+] as const
 
-function createGlassBubble(w: number, h: number, spawnAtBottom: boolean): GlassBubble {
+const DROPLET_ANGLES = [0, 0.78, 1.57, 2.36, 3.14, 3.93, 4.71, 5.5]
+
+function spawnVectorBubble(
+  slotIndex: number,
+  totalSlots: number,
+  w: number,
+  h: number,
+  spawnAtBottom: boolean
+): VectorGlassBubble {
   const isCompact = w < 640
-  const r = isCompact ? 13 + Math.random() * 20 : 16 + Math.random() * 28
-  const x = r + 16 + Math.random() * Math.max(40, w - (r + 16) * 2)
+  const minR = isCompact
+    ? HERO_GLASS_BUBBLE_CONFIG.mobileMinRadius
+    : HERO_GLASS_BUBBLE_CONFIG.minRadius
+  const maxR = isCompact
+    ? HERO_GLASS_BUBBLE_CONFIG.mobileMaxRadius
+    : HERO_GLASS_BUBBLE_CONFIG.maxRadius
+  const r = minR + Math.random() * (maxR - minR)
+
+  // Spread horizontally across evenly spaced lanes so the few bubbles never clump
+  const laneWidth = Math.max(60, (w - r * 2 - 48) / Math.max(1, totalSlots))
+  const laneX = 24 + r + laneWidth * slotIndex + laneWidth * (0.2 + Math.random() * 0.6)
+  const x = Math.max(r + 16, Math.min(w - r - 16, laneX))
   const y = spawnAtBottom
-    ? h + r + Math.random() * 140
-    : h * 0.18 + Math.random() * h * 0.85
+    ? h + r + 24 + Math.random() * 140
+    : h * 0.2 + ((slotIndex + Math.random() * 0.65) / Math.max(1, totalSlots)) * (h * 0.78)
 
   return {
     x,
     y,
     r,
-    vy: -(22 + Math.random() * 28),
-    vx: (Math.random() - 0.5) * 14,
-    swayAmp: 10 + Math.random() * 18,
-    swayFreq: 0.7 + Math.random() * 0.9,
+    vy: -(
+      HERO_GLASS_BUBBLE_CONFIG.minSpeed +
+      Math.random() * (HERO_GLASS_BUBBLE_CONFIG.maxSpeed - HERO_GLASS_BUBBLE_CONFIG.minSpeed)
+    ),
+    vx: (Math.random() - 0.5) * 10,
+    swayAmp: 10 + Math.random() * 14,
+    swayFreq: 0.65 + Math.random() * 0.65,
     phase: Math.random() * Math.PI * 2,
-    tintRgb: BUBBLE_TINTS[Math.floor(Math.random() * BUBBLE_TINTS.length)],
-    alpha: 0.75 + Math.random() * 0.25,
+    paletteIdx: slotIndex % VECTOR_BUBBLE_PALETTES.length,
+    active: true,
     popping: false,
     popProgress: 0,
-    droplets: Array.from({ length: 8 }, (_, idx) => ({
-      angle: (idx / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.45,
-      speed: 55 + Math.random() * 85,
-      size: 1.4 + Math.random() * 2.2,
+    droplets: DROPLET_ANGLES.map((baseAngle) => ({
+      angle: baseAngle + (Math.random() - 0.5) * 0.35,
+      speed: 52 + Math.random() * 68,
+      size: 4 + Math.random() * 4.5,
     })),
   }
-}
-
-function drawGlassBubble(
-  ctx: CanvasRenderingContext2D,
-  bubble: GlassBubble,
-  isLight: boolean,
-  timeSec: number
-) {
-  if (bubble.popping) {
-    const p = Math.min(1, bubble.popProgress)
-    const fade = Math.max(0, 1 - p)
-    const easeOut = 1 - Math.pow(1 - p, 3)
-
-    // Expanding thin glass shockwave ring
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(bubble.x, bubble.y, bubble.r * (1 + easeOut * 0.65), 0, Math.PI * 2)
-    ctx.strokeStyle = isLight
-      ? `rgba(17, 19, 21, ${(0.22 * fade).toFixed(3)})`
-      : `rgba(255, 255, 255, ${(0.38 * fade).toFixed(3)})`
-    ctx.lineWidth = Math.max(0.5, 1.4 * fade)
-    ctx.stroke()
-
-    // Accent shimmer ring
-    ctx.beginPath()
-    ctx.arc(bubble.x, bubble.y, bubble.r * (0.88 + easeOut * 0.5), 0, Math.PI * 2)
-    ctx.strokeStyle = `rgba(${bubble.tintRgb}, ${(0.45 * fade).toFixed(3)})`
-    ctx.lineWidth = Math.max(0.5, 1.1 * fade)
-    ctx.stroke()
-
-    // Radial glass droplets bursting outward
-    for (const d of bubble.droplets) {
-      const dist = bubble.r * 0.65 + easeOut * d.speed * 0.55
-      const dx = bubble.x + Math.cos(d.angle) * dist
-      const dy = bubble.y + Math.sin(d.angle) * dist + easeOut * 14
-      const dotRadius = Math.max(0.3, d.size * (1 - p * 0.65))
-
-      ctx.beginPath()
-      ctx.arc(dx, dy, dotRadius, 0, Math.PI * 2)
-      ctx.fillStyle = `rgba(255, 255, 255, ${(0.88 * fade).toFixed(3)})`
-      ctx.fill()
-      ctx.strokeStyle = `rgba(${bubble.tintRgb}, ${(0.55 * fade).toFixed(3)})`
-      ctx.lineWidth = 0.75
-      ctx.stroke()
-    }
-    ctx.restore()
-    return
-  }
-
-  const { x, y, r, tintRgb, alpha } = bubble
-  const pulse = 1 + Math.sin(timeSec * 2.1 + bubble.phase) * 0.018
-  const rx = r * pulse
-  const ry = r * (2 - pulse)
-
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(rx / r, ry / r)
-
-  // 1. Translucent refractive glass interior with off-center specular core
-  const bodyGrad = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.06, 0, 0, r)
-  if (isLight) {
-    bodyGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.72 * alpha).toFixed(3)})`)
-    bodyGrad.addColorStop(0.28, `rgba(255, 255, 255, ${(0.22 * alpha).toFixed(3)})`)
-    bodyGrad.addColorStop(0.72, `rgba(${tintRgb}, ${(0.08 * alpha).toFixed(3)})`)
-    bodyGrad.addColorStop(1, `rgba(${tintRgb}, ${(0.26 * alpha).toFixed(3)})`)
-  } else {
-    bodyGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.48 * alpha).toFixed(3)})`)
-    bodyGrad.addColorStop(0.32, `rgba(255, 255, 255, ${(0.1 * alpha).toFixed(3)})`)
-    bodyGrad.addColorStop(0.76, `rgba(${tintRgb}, ${(0.1 * alpha).toFixed(3)})`)
-    bodyGrad.addColorStop(1, `rgba(${tintRgb}, ${(0.3 * alpha).toFixed(3)})`)
-  }
-
-  ctx.beginPath()
-  ctx.arc(0, 0, r, 0, Math.PI * 2)
-  ctx.fillStyle = bodyGrad
-  ctx.fill()
-
-  // 2. Crisp glass Fresnel outer rim
-  const rimGrad = ctx.createLinearGradient(-r, -r, r, r)
-  if (isLight) {
-    rimGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * alpha).toFixed(3)})`)
-    rimGrad.addColorStop(0.45, `rgba(${tintRgb}, ${(0.36 * alpha).toFixed(3)})`)
-    rimGrad.addColorStop(0.82, `rgba(17, 19, 21, ${(0.16 * alpha).toFixed(3)})`)
-    rimGrad.addColorStop(1, `rgba(255, 255, 255, ${(0.75 * alpha).toFixed(3)})`)
-  } else {
-    rimGrad.addColorStop(0, `rgba(255, 255, 255, ${(0.85 * alpha).toFixed(3)})`)
-    rimGrad.addColorStop(0.5, `rgba(${tintRgb}, ${(0.42 * alpha).toFixed(3)})`)
-    rimGrad.addColorStop(1, `rgba(255, 255, 255, ${(0.6 * alpha).toFixed(3)})`)
-  }
-  ctx.strokeStyle = rimGrad
-  ctx.lineWidth = 1.25
-  ctx.stroke()
-
-  // 3. Soft inner caustic bounce along bottom-right arc
-  ctx.beginPath()
-  ctx.arc(0, 0, r * 0.84, Math.PI * 0.08, Math.PI * 0.45)
-  ctx.strokeStyle = `rgba(${tintRgb}, ${(0.45 * alpha).toFixed(3)})`
-  ctx.lineWidth = Math.max(1.2, r * 0.075)
-  ctx.lineCap = "round"
-  ctx.stroke()
-
-  // 4. Glossy top-left glass specular reflection arc + pinpoint glint
-  ctx.save()
-  ctx.rotate(-Math.PI / 4)
-  ctx.beginPath()
-  ctx.ellipse(0, -r * 0.56, r * 0.34, r * 0.13, 0, 0, Math.PI * 2)
-  ctx.fillStyle = `rgba(255, 255, 255, ${(0.82 * alpha).toFixed(3)})`
-  ctx.fill()
-  ctx.restore()
-
-  ctx.beginPath()
-  ctx.arc(-r * 0.46, -r * 0.18, Math.max(1.1, r * 0.065), 0, Math.PI * 2)
-  ctx.fillStyle = `rgba(255, 255, 255, ${(0.72 * alpha).toFixed(3)})`
-  ctx.fill()
-
-  ctx.restore()
 }
 
 const HERO_SERVICE_SLIDES: HeroServiceSlide[] = [
@@ -347,11 +284,14 @@ export function HeroSection() {
   const [accentSlideIndex, setAccentSlideIndex] = useState(1)
 
   const sectionRef = useRef<HTMLElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const bubblesSvgRef = useRef<SVGSVGElement>(null)
+  const orbGroupRefs = useRef<(SVGGElement | null)[]>([])
+  const popGroupRefs = useRef<(SVGGElement | null)[]>([])
+  const popRingOuterRefs = useRef<(SVGCircleElement | null)[]>([])
+  const popRingInnerRefs = useRef<(SVGCircleElement | null)[]>([])
+  const dropletRefs = useRef<(SVGCircleElement | null)[][]>([])
   const accentLayerRef = useRef<HTMLDivElement>(null)
   const pendulumArmRef = useRef<HTMLDivElement>(null)
-  const isHeroLightRef = useRef(isHeroLight)
-  isHeroLightRef.current = isHeroLight
   const geomRef = useRef({
     w: 1440,
     h: 760,
@@ -364,12 +304,10 @@ export function HeroSection() {
 
   useEffect(() => {
     const section = sectionRef.current
-    const canvas = canvasRef.current
     if (!section) return
 
-    const targetBubbleCount = () => (geomRef.current.w < 640 ? 11 : 18)
-    const bubbles: GlassBubble[] = []
-    let dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const totalSlots = HERO_GLASS_BUBBLE_CONFIG.desktopCount
+    const bubbles: VectorGlassBubble[] = []
 
     const updateGeometry = () => {
       const rect = section.getBoundingClientRect()
@@ -396,16 +334,13 @@ export function HeroSection() {
         pendulumArmRef.current.style.height = `${ropeLen.toFixed(1)}px`
       }
 
-      if (canvas) {
-        dpr = Math.min(window.devicePixelRatio || 1, 2)
-        canvas.width = Math.round(w * dpr)
-        canvas.height = Math.round(h * dpr)
+      if (bubblesSvgRef.current) {
+        bubblesSvgRef.current.setAttribute("viewBox", `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`)
       }
 
       if (bubbles.length === 0) {
-        const count = w < 640 ? 11 : 18
-        for (let i = 0; i < count; i++) {
-          bubbles.push(createGlassBubble(w, h, false))
+        for (let i = 0; i < totalSlots; i++) {
+          bubbles.push(spawnVectorBubble(i, totalSlots, w, h, false))
         }
       }
     }
@@ -464,85 +399,127 @@ export function HeroSection() {
         pendulumArmRef.current.style.transform = `translateX(-50%) rotate(${deg.toFixed(3)}deg)`
       }
 
-      // Glossy glass bubbles physics + exact collision against rope and hanging logo box
-      const ctx = canvas?.getContext("2d")
-      if (ctx) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-        ctx.clearRect(0, 0, w, h)
+      // Pure vector 3D glass bubbles physics + exact collision against rope & logo box
+      const sinT = Math.sin(theta)
+      const cosT = Math.cos(theta)
+      const halfBox = w < 640 ? 32 : 40
+      const boxDropEnd = ropeLen + (w < 640 ? 72 : 88)
+      const timeSec = now / 1000
+      const visibleLimit =
+        w < 640 ? HERO_GLASS_BUBBLE_CONFIG.mobileCount : HERO_GLASS_BUBBLE_CONFIG.desktopCount
 
-        const sinT = Math.sin(theta)
-        const cosT = Math.cos(theta)
-        const halfBox = w < 640 ? 32 : 40
-        const boxDropEnd = ropeLen + (w < 640 ? 72 : 88)
-        const timeSec = now / 1000
-        const desiredCount = targetBubbleCount()
+      for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i]
+        const orbEl = orbGroupRefs.current[i]
+        const popEl = popGroupRefs.current[i]
 
-        while (!prefersReducedMotion && bubbles.length < desiredCount) {
-          bubbles.push(createGlassBubble(w, h, true))
+        if (i >= visibleLimit) {
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          if (popEl) popEl.setAttribute("opacity", "0")
+          continue
         }
 
-        for (let i = bubbles.length - 1; i >= 0; i--) {
-          const b = bubbles[i]
+        if (b.popping) {
+          b.popProgress += dt / HERO_GLASS_BUBBLE_CONFIG.popDurationSec
+          b.x += b.vx * dt
+          b.y += b.vy * dt
+          b.vx *= 0.94
+          b.vy *= 0.94
 
-          if (b.popping) {
-            b.popProgress += dt / 0.34
-            b.x += b.vx * dt
-            b.y += b.vy * dt
-            b.vx *= 0.94
-            b.vy *= 0.94
-            if (b.popProgress >= 1) {
-              bubbles.splice(i, 1)
-              continue
+          if (b.popProgress >= 1) {
+            bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true)
+            if (popEl) popEl.setAttribute("opacity", "0")
+            continue
+          }
+
+          const p = Math.min(1, b.popProgress)
+          const easeOut = 1 - Math.pow(1 - p, 3)
+          const fade = Math.max(0, 1 - p)
+          const scale = b.r / 100
+
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          if (popEl) {
+            popEl.setAttribute(
+              "transform",
+              `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) scale(${scale.toFixed(4)})`
+            )
+            popEl.setAttribute("opacity", fade.toFixed(3))
+          }
+          const outerRing = popRingOuterRefs.current[i]
+          const innerRing = popRingInnerRefs.current[i]
+          if (outerRing) outerRing.setAttribute("r", (100 + easeOut * 68).toFixed(1))
+          if (innerRing) innerRing.setAttribute("r", (86 + easeOut * 50).toFixed(1))
+
+          const slotDroplets = dropletRefs.current[i]
+          if (slotDroplets) {
+            for (let dIdx = 0; dIdx < b.droplets.length; dIdx++) {
+              const d = b.droplets[dIdx]
+              const dotEl = slotDroplets[dIdx]
+              if (!dotEl) continue
+              const dist = 78 + easeOut * d.speed * 1.4
+              const dx = Math.cos(d.angle) * dist
+              const dy = Math.sin(d.angle) * dist + easeOut * 28
+              dotEl.setAttribute("cx", dx.toFixed(1))
+              dotEl.setAttribute("cy", dy.toFixed(1))
+              dotEl.setAttribute("r", Math.max(1.2, d.size * (1 - p * 0.55)).toFixed(2))
             }
-            drawGlassBubble(ctx, b, isHeroLightRef.current, timeSec)
-            continue
           }
+          continue
+        }
 
-          if (!prefersReducedMotion) {
-            b.y += b.vy * dt
-            b.x +=
-              (b.vx + Math.sin(timeSec * b.swayFreq + b.phase) * b.swayAmp) * dt
-          }
+        if (!prefersReducedMotion) {
+          b.y += b.vy * dt
+          b.x += (b.vx + Math.sin(timeSec * b.swayFreq + b.phase) * b.swayAmp) * dt
+        }
 
-          // Recycle smoothly once floated past the top edge
-          if (b.y < -b.r - 20) {
-            bubbles.splice(i, 1)
-            continue
-          }
+        if (b.y < -b.r - 24) {
+          bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true)
+          continue
+        }
 
-          // Project bubble center into pendulum arm local frame:
-          // along = distance down the arm from pivot, perp = signed lateral offset
-          const dx = b.x - w / 2
-          const dy = b.y - pivotY
-          const along = dx * sinT + dy * cosT
-          const perp = dx * cosT - dy * sinT
+        // Exact collision check in rotated pendulum arm space
+        const dx = b.x - w / 2
+        const dy = b.y - pivotY
+        const along = dx * sinT + dy * cosT
+        const perp = dx * cosT - dy * sinT
 
-          const hitsRope =
-            along >= 0 &&
-            along <= ropeLen &&
-            Math.abs(perp) <= b.r + 3
+        const hitsRope =
+          along >= 0 &&
+          along <= ropeLen &&
+          Math.abs(perp) <= b.r + 3
 
-          const hitsClasp =
-            along >= ropeLen - 6 &&
-            along <= ropeLen + 10 &&
-            Math.abs(perp) <= b.r + 7
+        const hitsClasp =
+          along >= ropeLen - 6 &&
+          along <= ropeLen + 10 &&
+          Math.abs(perp) <= b.r + 7
 
-          const clampedPerp = Math.max(-halfBox, Math.min(halfBox, perp))
-          const clampedAlong = Math.max(ropeLen + 6, Math.min(boxDropEnd, along))
-          const boxDistSq =
-            (perp - clampedPerp) * (perp - clampedPerp) +
-            (along - clampedAlong) * (along - clampedAlong)
-          const hitsLogoBox = boxDistSq <= b.r * b.r
+        const clampedPerp = Math.max(-halfBox, Math.min(halfBox, perp))
+        const clampedAlong = Math.max(ropeLen + 6, Math.min(boxDropEnd, along))
+        const boxDistSq =
+          (perp - clampedPerp) * (perp - clampedPerp) +
+          (along - clampedAlong) * (along - clampedAlong)
+        const hitsLogoBox = boxDistSq <= b.r * b.r
 
-          if (hitsRope || hitsClasp || hitsLogoBox) {
-            b.popping = true
-            b.popProgress = 0
-            // Carry slight horizontal momentum from the swinging rope/logo strike
-            b.vx = Math.max(-140, Math.min(140, omega * along * 0.14))
-            b.vy *= 0.45
-          }
+        if (hitsRope || hitsClasp || hitsLogoBox) {
+          b.popping = true
+          b.popProgress = 0
+          b.vx = Math.max(-130, Math.min(130, omega * along * 0.14))
+          b.vy *= 0.45
+        }
 
-          drawGlassBubble(ctx, b, isHeroLightRef.current, timeSec)
+        // Subtle 3D breathing & tilt deformation
+        const pulse = 1 + Math.sin(timeSec * 1.9 + b.phase) * 0.024
+        const tiltDeg = Math.sin(timeSec * b.swayFreq + b.phase) * 6
+        const sx = (b.r / 100) * pulse
+        const sy = (b.r / 100) * (2 - pulse)
+
+        if (popEl) popEl.setAttribute("opacity", "0")
+        if (orbEl) {
+          orbEl.setAttribute(
+            "transform",
+            `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) rotate(${tiltDeg.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`
+          )
+          orbEl.setAttribute("opacity", "1")
         }
       }
 
@@ -650,12 +627,197 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* ==================== GLOSSY GLASS BUBBLES OVERLAY ==================== */}
-      <canvas
-        ref={canvasRef}
+      {/* ==================== VECTOR 3D GLOSSY GLASS BUBBLES OVERLAY ==================== */}
+      <svg
+        ref={bubblesSvgRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 h-full w-full"
-      />
+        viewBox="0 0 1440 760"
+        preserveAspectRatio="xMidYMid meet"
+        className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
+      >
+        <defs>
+          <radialGradient id="glass-orb-depth-shadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#111315" stopOpacity={isHeroLight ? "0.11" : "0.3"} />
+            <stop offset="65%" stopColor="#111315" stopOpacity={isHeroLight ? "0.04" : "0.1"} />
+            <stop offset="100%" stopColor="#111315" stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id="glass-specular-fade" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
+            <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+
+          {VECTOR_BUBBLE_PALETTES.map((pal) => (
+            <Fragment key={pal.id}>
+              {/* 3D spherical dielectric glass body shading */}
+              <radialGradient
+                id={`glass-body-${pal.id}`}
+                cx="50%"
+                cy="50%"
+                r="50%"
+                fx="31%"
+                fy="27%"
+              >
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82" />
+                <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.28" />
+                <stop offset="56%" stopColor={pal.secondary} stopOpacity="0.06" />
+                <stop offset="82%" stopColor={pal.primary} stopOpacity="0.18" />
+                <stop offset="94%" stopColor={pal.secondary} stopOpacity="0.32" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.65" />
+              </radialGradient>
+
+              {/* 3D iridescent Fresnel edge gradient */}
+              <linearGradient
+                id={`glass-rim-${pal.id}`}
+                x1="14%"
+                y1="10%"
+                x2="86%"
+                y2="90%"
+              >
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+                <stop offset="38%" stopColor={pal.primary} stopOpacity="0.58" />
+                <stop offset="72%" stopColor={pal.secondary} stopOpacity="0.48" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.88" />
+              </linearGradient>
+
+              {/* Bottom-right caustic bounce highlight */}
+              <linearGradient
+                id={`glass-caustic-${pal.id}`}
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor={pal.caustic} stopOpacity="0" />
+                <stop offset="50%" stopColor={pal.caustic} stopOpacity="0.65" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.85" />
+              </linearGradient>
+            </Fragment>
+          ))}
+        </defs>
+
+        {Array.from({ length: HERO_GLASS_BUBBLE_CONFIG.desktopCount }, (_, idx) => {
+          const pal = VECTOR_BUBBLE_PALETTES[idx % VECTOR_BUBBLE_PALETTES.length]
+          return (
+            <g key={`glass-slot-${idx}`}>
+              {/* Floating 3D Glass Orb (100-unit local sphere space) */}
+              <g
+                ref={(el) => {
+                  orbGroupRefs.current[idx] = el
+                }}
+                opacity="0"
+              >
+                {/* Soft 3D drop shadow floating behind orb */}
+                <ellipse
+                  cx="14"
+                  cy="26"
+                  rx="98"
+                  ry="90"
+                  fill="url(#glass-orb-depth-shadow)"
+                />
+
+                {/* Translucent 3D refractive glass sphere body + Fresnel rim */}
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="100"
+                  fill={`url(#glass-body-${pal.id})`}
+                  stroke={`url(#glass-rim-${pal.id})`}
+                  strokeWidth="3.2"
+                />
+
+                {/* Crisp inner dark/light contour ring for 3D edge thickness */}
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="96"
+                  fill="none"
+                  stroke={isHeroLight ? "#111315" : "#FFFFFF"}
+                  strokeOpacity={isHeroLight ? "0.08" : "0.18"}
+                  strokeWidth="1.5"
+                />
+
+                {/* Curved upper-left 3D glossy reflection crescent */}
+                <path
+                  d="M -68 -24 C -62 -62, -26 -82, 16 -78 C -16 -64, -44 -42, -52 -10 Z"
+                  fill="url(#glass-specular-fade)"
+                />
+
+                {/* Sharp specular catchlight + tiny twin lens glint */}
+                <ellipse
+                  cx="-40"
+                  cy="-46"
+                  rx="24"
+                  ry="11"
+                  transform="rotate(-36 -40 -46)"
+                  fill="#FFFFFF"
+                  fillOpacity="0.92"
+                />
+                <circle cx="-58" cy="-14" r="6.5" fill="#FFFFFF" fillOpacity="0.78" />
+                <circle cx="48" cy="-58" r="5" fill="#FFFFFF" fillOpacity="0.55" />
+
+                {/* Internal caustic light focusing at bottom-right rim */}
+                <path
+                  d="M 16 82 A 84 84 0 0 0 82 16"
+                  fill="none"
+                  stroke={`url(#glass-caustic-${pal.id})`}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                />
+              </g>
+
+              {/* Vector Pop Burst (expanding concentric shockwave + 8 droplets) */}
+              <g
+                ref={(el) => {
+                  popGroupRefs.current[idx] = el
+                }}
+                opacity="0"
+              >
+                <circle
+                  ref={(el) => {
+                    popRingOuterRefs.current[idx] = el
+                  }}
+                  cx="0"
+                  cy="0"
+                  r="100"
+                  fill="none"
+                  stroke={`url(#glass-rim-${pal.id})`}
+                  strokeWidth="3.5"
+                />
+                <circle
+                  ref={(el) => {
+                    popRingInnerRefs.current[idx] = el
+                  }}
+                  cx="0"
+                  cy="0"
+                  r="86"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeOpacity="0.75"
+                  strokeWidth="2"
+                />
+                {DROPLET_ANGLES.map((_, dIdx) => (
+                  <circle
+                    key={`drop-${idx}-${dIdx}`}
+                    ref={(el) => {
+                      if (!dropletRefs.current[idx]) dropletRefs.current[idx] = []
+                      dropletRefs.current[idx][dIdx] = el
+                    }}
+                    cx="0"
+                    cy="0"
+                    r="5"
+                    fill="#FFFFFF"
+                    fillOpacity="0.92"
+                    stroke={pal.primary}
+                    strokeWidth="1.6"
+                  />
+                ))}
+              </g>
+            </g>
+          )
+        })}
+      </svg>
 
       {/* ==================== CONTINUOUS SLIM BRAIDED ROPE & BLACK LOGO BOX ==================== */}
       <div
