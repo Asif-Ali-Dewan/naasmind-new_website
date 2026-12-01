@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { motion } from "motion/react"
-import { ArrowLeft, ArrowRight, ArrowUpRight, Globe, Mail, MapPin } from "lucide-react"
+import { ArrowLeft, ArrowUpRight, Globe, Mail, MapPin } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
-import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
+import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 
 export interface TeamDepartmentItem {
@@ -129,40 +129,44 @@ const TEAM_MEMBERS: TeamMember[] = [
   },
 ]
 
-const MILESTONES = [
+const STUDIO_VALUES = [
   {
-    year: "2018",
-    title: "The Foundation",
-    text: "Started in Dhaka as a tightly focused product & engineering collective building clean web tools.",
+    num: "01",
+    title: "Stay curious",
+    description:
+      "Ask why, explore unfamiliar tools across AI, 3D, and frontend engineering, and share what you discover with the studio.",
   },
   {
-    year: "2020",
-    title: "Mobile & SaaS Focus",
-    text: "Expanded into cross-platform Flutter engineering and scalable design systems for early-stage ventures.",
+    num: "02",
+    title: "Take ownership",
+    description:
+      "Follow through from first wireframe to live launch, surface blockers early, and treat every client release like our own.",
   },
   {
-    year: "2022",
-    title: "Cross-Border Delivery",
-    text: "Partnered with fintech, smart mobility, and e-commerce teams across 15+ countries worldwide.",
+    num: "03",
+    title: "Speak openly. Listen carefully.",
+    description:
+      "Share clear context, give constructive design and code feedback, and make room for teammates to do their best work.",
   },
   {
-    year: "2024",
-    title: "Motion & 3D Studio",
-    text: "Added dedicated 3D modeling, spatial motion craft, and interactive storytelling alongside core code.",
+    num: "04",
+    title: "Care about the details",
+    description:
+      "Sweat the subtle timings, spacing, typography, and tactile transitions that turn ordinary software into memorable products.",
   },
   {
-    year: "2026",
-    title: "Full-Stack Product Studio",
-    text: "60+ shipped products uniting human UI/UX, Applied AI, WordPress, SaaS, and mobile craft.",
+    num: "05",
+    title: "Help each other grow",
+    description:
+      "Ask for input without hesitation, unblock others generously, and celebrate quiet craft wins together every week.",
   },
 ]
 
-const GALLERY_STRIP_IMAGES = [
-  "/images/studio-culture.jpg",
-  "/images/hero-studio.jpg",
-  "/images/project-dashboard.jpg",
-  "/images/project-mobile.jpg",
-  "/images/studio-culture.jpg",
+const STUDIO_GALLERY = [
+  { src: "/images/studio-culture.jpg", alt: "Naasmind Dhaka studio collaboration" },
+  { src: "/images/hero-studio.jpg", alt: "Product design and engineering desk" },
+  { src: "/images/project-dashboard.jpg", alt: "SaaS interface craft at Naasmind" },
+  { src: "/images/project-mobile.jpg", alt: "Mobile product testing and motion UI" },
 ]
 
 interface TeamDepartmentRow {
@@ -254,9 +258,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
   })
 
   const [selectedDept, setSelectedDept] = useState<string>("All")
-  const timelineRef = useRef<HTMLDivElement>(null)
   const { colors } = useThemeColors()
-  const isStoryLight = isLightColor(colors.story)
 
   const filterOptions = useMemo(() => {
     const seen = new Set<string>()
@@ -303,17 +305,13 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
           (m) => m.department.trim().toLowerCase() === dept.trim().toLowerCase()
         ).length
 
-  const scrollTimeline = (dir: -1 | 1) => {
-    timelineRef.current?.scrollBy({ left: dir * 320, behavior: "smooth" })
-  }
-
   return (
     <div
       className="min-h-screen text-[#111315] transition-colors duration-300"
       style={{ backgroundColor: colors.hero }}
     >
-      {/* 1. MONUMENTAL HERO + TWO-UP STUDIO PHOTOS */}
-      <section className="relative overflow-hidden pt-10 pb-20 md:pt-14 md:pb-28">
+      {/* 1. EDITORIAL SPLIT HERO + FULL-WIDTH STUDIO PHOTO */}
+      <section className="relative overflow-hidden pt-10 pb-20 md:pt-14 md:pb-24">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{
@@ -341,468 +339,408 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
             </span>
           </div>
 
-          {/* Centered Monumental Title + Brand Pill Badge */}
+          {/* Asymmetric 12-Col Editorial Headline + Concise Intro */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-14 text-center md:mt-16"
+            className="mt-12 grid grid-cols-1 items-end gap-8 lg:grid-cols-12"
           >
-            <div className="relative inline-block">
-              <h1 className="text-5xl leading-[0.92] font-bold tracking-[-0.055em] text-[#111315] uppercase sm:text-7xl lg:text-[104px]">
-                We Are
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
+                <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+                <span>About Naasmind Team</span>
+              </div>
+              <h1 className="mt-3 text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[72px]">
+                Good products start
                 <br />
-                Naasmind.
+                with good people.
               </h1>
-              <span className="mt-3 inline-block rounded-full bg-[#00D664] px-3.5 py-1 text-xs font-semibold text-[#111315] shadow-xs md:absolute md:right-2 md:bottom-2 md:mt-0">
-                Our Team
-              </span>
+            </div>
+
+            <div className="lg:col-span-5 lg:pb-2">
+              <p className="max-w-md text-sm leading-relaxed text-[#525860] sm:text-base">
+                We&apos;re a team of curious builders in Dhaka and remote hubs bringing software
+                engineering, Flutter mobile craft, UI/UX systems, and 3D motion together.
+              </p>
             </div>
           </motion.div>
 
-          {/* Two-Up Asymmetric Rounded Studio Photos */}
-          <BlurFade delay={0.08} className="mt-14 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-12">
-            <div className="surface-card overflow-hidden rounded-3xl bg-white p-2 md:col-span-6">
+          {/* Wide Hero Studio Showcase Photo */}
+          <BlurFade delay={0.08} className="mt-10">
+            <div className="surface-card overflow-hidden rounded-3xl bg-white p-2.5">
               <img
                 src="/images/studio-culture.jpg"
-                alt="Naasmind Dhaka studio workspace"
-                className="h-64 w-full rounded-2xl object-cover sm:h-80"
-              />
-            </div>
-            <div className="surface-card overflow-hidden rounded-3xl bg-white p-2 md:col-span-6">
-              <img
-                src="/images/hero-studio.jpg"
-                alt="Naasmind engineering and product design collaboration"
-                className="h-64 w-full rounded-2xl object-cover sm:h-80"
+                alt="Naasmind engineering, product, and design team"
+                className="h-64 w-full rounded-2xl object-cover sm:h-[420px]"
               />
             </div>
           </BlurFade>
         </div>
       </section>
 
-      {/* 2. OFFSET EDITORIAL MANIFESTO + SINGLE PILL CTA */}
-      <section className="py-16 md:py-24">
+      {/* 2. HIGH-CONTRAST DARK CONTRAST BAND + STUDIO PROOF + HORIZONTAL GALLERY */}
+      <section className="bg-[#111315] py-20 text-white md:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <BlurFade className="mx-auto max-w-3xl lg:ml-[24%]">
-            <h2 className="text-3xl leading-[1.12] font-semibold tracking-[-0.035em] text-[#111315] sm:text-4xl md:text-[46px]">
-              We believe great products come from clear thinking, honest craft, and teams who enjoy
-              building together.
-            </h2>
-
-            <div className="mt-7 max-w-lg space-y-4 text-sm leading-relaxed text-[#525860] sm:text-base">
-              <p>Naasmind started with a simple discipline: ship thoughtful software without bloat.</p>
-              <p>
-                From our studio in Dhaka and collaborating remotely worldwide, our multidisciplinary
-                builders craft mobile apps, SaaS platforms, design systems, and tactile 3D motion
-                relied on every day.
-              </p>
+          <BlurFade className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-white sm:text-5xl">
+                Build useful products.
+                <br />
+                Create room for people to grow.
+              </h2>
             </div>
 
-            <div className="mt-8">
+            <div className="space-y-6 lg:col-span-6 lg:pl-8">
+              <p className="max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
+                Our part is to bring thoughtful engineers and designers together, understand the
+                problems worth solving, and keep raising the bar on everything we ship.
+              </p>
               <a
-                href="#career"
-                className="inline-flex items-center gap-2 rounded-full bg-[#00D664] px-6 py-3 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:scale-[1.03] hover:bg-[#00EA6A] active:scale-[0.97]"
+                href="#team-directory"
+                className="inline-flex items-center gap-2 rounded-full bg-[#00D664] px-5 py-2.5 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:scale-[1.03] hover:bg-[#00EA6A] active:scale-[0.97]"
               >
-                <span>Explore open roles</span>
+                <span>Meet the team</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
           </BlurFade>
-        </div>
-      </section>
 
-      {/* 3. STUDIO PROOF STATS + ASYMMETRIC VISUAL COLLAGE */}
-      <section className="pb-20 md:pb-28">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-            {/* Left Portrait Frame */}
-            <BlurFade className="lg:col-span-4">
-              <div className="surface-card overflow-hidden rounded-3xl bg-white p-2">
+          {/* Proof Metrics Strip */}
+          <BlurFade
+            delay={0.06}
+            className="mt-14 grid grid-cols-3 gap-6 border-y border-white/10 py-8"
+          >
+            <div>
+              <div className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                <NumberTicker value={60} />+
+              </div>
+              <div className="mt-1 font-mono text-[11px] text-white/60">Products Shipped</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold tracking-tight text-[#00EA6A] sm:text-5xl">
+                <NumberTicker value={15} />+
+              </div>
+              <div className="mt-1 font-mono text-[11px] text-white/60">Countries Reached</div>
+            </div>
+            <div>
+              <div className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                <NumberTicker value={98} />%
+              </div>
+              <div className="mt-1 font-mono text-[11px] text-white/60">Client Retention</div>
+            </div>
+          </BlurFade>
+
+          {/* Horizontal Studio Culture Strip */}
+          <BlurFade delay={0.12} className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {STUDIO_GALLERY.map((item) => (
+              <div
+                key={item.alt}
+                className="group overflow-hidden rounded-2xl border border-white/10 bg-white/5"
+              >
                 <img
-                  src="/images/project-mobile.jpg"
-                  alt="Mobile product craft at Naasmind"
-                  className="h-72 w-full rounded-2xl object-cover lg:h-96"
+                  src={item.src}
+                  alt={item.alt}
+                  className="h-40 w-full object-cover transition-transform duration-300 group-hover:scale-105 sm:h-48"
                 />
               </div>
+            ))}
+          </BlurFade>
+        </div>
+      </section>
+
+      {/* 3. STICKY VALUES SECTION (01 - 05) */}
+      <section className="py-20 md:py-28">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+            {/* Left Sticky Intro */}
+            <div className="lg:sticky lg:top-28 lg:col-span-5">
+              <BlurFade>
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
+                  <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+                  <span>Studio Values</span>
+                </div>
+                <h2 className="mt-3 text-3xl leading-[1.06] font-semibold tracking-[-0.035em] text-[#111315] sm:text-5xl">
+                  Our values live in the everyday.
+                </h2>
+                <p className="mt-5 max-w-md text-sm leading-relaxed text-[#525860] sm:text-base">
+                  In the questions we ask, the craft we polish, and the way we back each other
+                  every sprint—these are the habits we bring to work.
+                </p>
+                <div className="mt-7">
+                  <a
+                    href="#career"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-5 py-2.5 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
+                  >
+                    <span>Explore open roles</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#00EA6A]" />
+                  </a>
+                </div>
+              </BlurFade>
+            </div>
+
+            {/* Right Numbered Cards (01 - 05) */}
+            <div className="space-y-4 lg:col-span-7">
+              {STUDIO_VALUES.map((val, idx) => (
+                <BlurFade key={val.num} delay={idx * 0.05}>
+                  <div className="surface-card rounded-2xl bg-white p-6 md:p-7">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <span className="font-mono text-xs font-semibold text-[#00D664]">
+                          {val.num}
+                        </span>
+                        <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#111315] sm:text-xl">
+                          {val.title}
+                        </h3>
+                        <p className="mt-2 max-w-xl text-xs leading-relaxed text-[#525860] sm:text-sm">
+                          {val.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </BlurFade>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. MEET THE TEAM — DYNAMIC SUPABASE FILTERS + HALFTONE PORTRAIT GRID */}
+      <section
+        id="team-directory"
+        className="scroll-mt-24 border-t border-black/[0.06] py-20 md:py-28"
+      >
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          {/* Header + Filter Controls */}
+          <div className="flex flex-col justify-between gap-8 pb-12 lg:flex-row lg:items-end">
+            <BlurFade>
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
+                <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+                <span>Meet The Team</span>
+              </div>
+              <h2 className="mt-3 text-4xl leading-[1.02] font-semibold tracking-[-0.04em] text-[#111315] sm:text-5xl lg:text-[58px]">
+                Different strengths.
+                <br />
+                Shared commitment.
+              </h2>
             </BlurFade>
 
-            {/* Right: 3 Clean Metrics + Asymmetric Collage */}
-            <div className="space-y-8 lg:col-span-8">
-              <BlurFade delay={0.06} className="grid grid-cols-3 gap-6 border-b border-black/[0.08] pb-8">
-                <div>
-                  <div className="font-mono text-[11px] font-medium text-[#525860]">
-                    Products Shipped
-                  </div>
-                  <div className="mt-2 text-3xl font-bold tracking-tight text-[#111315] sm:text-5xl">
-                    <NumberTicker value={60} />+
-                  </div>
-                </div>
-                <div>
-                  <div className="font-mono text-[11px] font-medium text-[#525860]">
-                    Countries Reached
-                  </div>
-                  <div className="mt-2 text-3xl font-bold tracking-tight text-[#111315] sm:text-5xl">
-                    <NumberTicker value={15} />+
-                  </div>
-                </div>
-                <div>
-                  <div className="font-mono text-[11px] font-medium text-[#525860]">
-                    Client Retention
-                  </div>
-                  <div className="mt-2 text-3xl font-bold tracking-tight text-[#111315] sm:text-5xl">
-                    <NumberTicker value={98} />%
-                  </div>
-                </div>
-              </BlurFade>
-
-              <BlurFade delay={0.12} className="grid grid-cols-12 gap-4">
-                <div className="col-span-12 overflow-hidden rounded-2xl bg-white p-1.5 shadow-xs sm:col-span-6">
-                  <img
-                    src="/images/project-dashboard.jpg"
-                    alt="SaaS product architecture"
-                    className="h-44 w-full rounded-xl object-cover sm:h-52"
-                  />
-                </div>
-                <div className="col-span-6 overflow-hidden rounded-2xl bg-white p-1.5 shadow-xs sm:col-span-3">
-                  <img
-                    src="/images/hero-studio.jpg"
-                    alt="Studio collaboration"
-                    className="h-44 w-full rounded-xl object-cover sm:h-52"
-                  />
-                </div>
-                <div className="col-span-6 flex h-44 flex-col justify-between rounded-2xl bg-[#111315] p-4 text-white sm:col-span-3 sm:h-52">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#00EA6A]" />
-                  <div>
-                    <div className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
-                      Studio Base
-                    </div>
-                    <div className="mt-1 text-sm font-semibold text-[#00EA6A]">
-                      Dhaka · Remote
-                    </div>
-                  </div>
-                </div>
-              </BlurFade>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. HORIZONTAL MILESTONE EVOLUTION TIMELINE */}
-      <section className="border-t border-black/[0.06] py-20 md:py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <BlurFade className="grid grid-cols-1 items-end gap-8 pb-12 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <span className="font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
-                / Journey
-              </span>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#111315] md:text-5xl">
-                A steady evolution.
-              </h2>
-            </div>
-            <p className="text-sm leading-relaxed text-[#525860] md:col-span-7 md:max-w-lg md:justify-self-end">
-              Serving startups and enterprises across diverse industries while keeping clean
-              design systems, native performance, and dependable engineering at the center.
-            </p>
-          </BlurFade>
-
-          <div
-            ref={timelineRef}
-            className="flex snap-x gap-6 overflow-x-auto border-t border-black/[0.1] pt-8 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {MILESTONES.map((m, idx) => (
-              <BlurFade
-                key={m.year}
-                delay={idx * 0.05}
-                className="min-w-[230px] flex-1 snap-start space-y-3"
-              >
-                <span className="inline-block rounded-full bg-[#111315] px-3 py-1 font-mono text-xs font-semibold text-white">
-                  {m.year}
-                </span>
-                <h3 className="text-sm font-semibold text-[#111315]">{m.title}</h3>
-                <p className="text-xs leading-relaxed text-[#525860]">{m.text}</p>
-              </BlurFade>
-            ))}
-          </div>
-
-          <div className="mt-4 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => scrollTimeline(-1)}
-              aria-label="Scroll timeline left"
-              className="surface-card flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#111315] transition-transform duration-150 hover:scale-105 active:scale-95"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollTimeline(1)}
-              aria-label="Scroll timeline right"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#00D664] text-[#111315] transition-transform duration-150 hover:scale-105 hover:bg-[#00EA6A] active:scale-95"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. BOLD BRAND COLOR BREAK BANNER + OVERLAPPING FEATURE STUDIO PHOTO */}
-      <section className="relative pt-10">
-        <div
-          className="relative overflow-hidden pt-20 pb-36 md:pt-28 md:pb-44"
-          style={{ backgroundColor: colors.story }}
-        >
-          {/* Subtle Architectural Squares Backdrop */}
-          <div className="pointer-events-none absolute inset-0 opacity-15">
-            <div className="absolute top-10 left-[8%] h-24 w-24 rotate-12 rounded-2xl bg-black" />
-            <div className="absolute right-[10%] bottom-16 h-32 w-32 -rotate-12 rounded-3xl bg-black" />
-            <div className="absolute top-1/3 right-[22%] h-14 w-14 rotate-6 rounded-xl bg-white" />
-          </div>
-
-          <BlurFade
-            className={`relative z-10 mx-auto max-w-4xl px-6 text-center ${
-              isStoryLight ? "text-[#111315]" : "text-white"
-            }`}
-          >
-            <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.04em] sm:text-5xl md:text-[58px]">
-              Step inside the craft that shapes our builders, our culture, and our work at Naasmind.
-            </h2>
-            <div className="mt-8">
-              <span className="inline-block rounded-full bg-[#111315] px-5 py-2 text-xs font-semibold text-[#00EA6A]">
-                Life at Naasmind
-              </span>
-            </div>
-          </BlurFade>
-        </div>
-
-        {/* Overlapping Feature Studio Photo */}
-        <div className="relative z-10 mx-auto -mt-24 max-w-5xl px-6 md:-mt-32 lg:px-10">
-          <BlurFade delay={0.08} className="surface-card overflow-hidden rounded-3xl bg-white p-2.5">
-            <img
-              src="/images/studio-culture.jpg"
-              alt="Inside Naasmind studio culture"
-              className="h-64 w-full rounded-2xl object-cover sm:h-[400px]"
-            />
-          </BlurFade>
-        </div>
-      </section>
-
-      {/* 6. SUPABASE-CONTROLLED TEAM FILTERS & MEMBER DIRECTORY GRID */}
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-28">
-        <BlurFade className="mx-auto max-w-3xl text-center">
-          <span className="inline-block rounded-full bg-[#00D664] px-3.5 py-1 text-xs font-semibold text-[#111315]">
-            {selectedDept === "All" ? "Studio Directory" : selectedDept}
-          </span>
-          <h2 className="mt-4 text-3xl leading-[1.1] font-semibold tracking-[-0.04em] text-[#111315] sm:text-5xl">
-            We believe growth happens through real work. Builders here learn by crafting, shipping,
-            and owning outcomes.
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[#525860] sm:text-base">
-            Meet the multidisciplinary team behind every mobile app, web platform, and 3D launch—all
-            filterable by craft and updated live from Supabase.
-          </p>
-        </BlurFade>
-
-        {/* Dynamic Department Filter Pills Controlled via Supabase */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5 pb-12">
-          {filterOptions.map((dept) => {
-            const active = selectedDept === dept
-            return (
-              <button
-                key={dept}
-                type="button"
-                onClick={() => setSelectedDept(dept)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
-                  active
-                    ? "bg-[#111315] text-[#00EA6A] shadow-sm"
-                    : "surface-card bg-white text-[#525860] hover:text-[#111315]"
-                }`}
-              >
-                <span>{dept}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                    active ? "bg-white/15 text-white" : "bg-black/[0.06] text-[#525860]"
-                  }`}
-                >
-                  {getCount(dept)}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Aligned Uniform Team Member Grid */}
-        {filteredMembers.length === 0 ? (
-          <div className="surface-card rounded-3xl bg-white p-10 text-center text-sm text-[#525860]">
-            No published team members match the{" "}
-            <span className="font-semibold text-[#111315]">{selectedDept}</span> filter yet.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredMembers.map((member, idx) => (
-              <BlurFade key={member.id} delay={(idx % 8) * 0.04} className="h-full">
-                <article className="surface-card group flex h-full flex-col justify-between rounded-3xl bg-white p-5 transition-transform duration-200 hover:-translate-y-1">
-                  <div>
-                    {/* Uniform Top Visual Frame (aligned across every card in row) */}
-                    <div
-                      className="relative aspect-[4/3.1] w-full overflow-hidden rounded-2xl"
-                      style={{
-                        backgroundColor: member.avatarUrl ? "#F6F8F7" : `${member.accent}14`,
-                      }}
+            {/* Dynamic Department Filter Pills Controlled via Supabase */}
+            <BlurFade delay={0.06} className="flex flex-wrap items-center gap-2">
+              {filterOptions.map((dept) => {
+                const active = selectedDept === dept
+                return (
+                  <button
+                    key={dept}
+                    type="button"
+                    onClick={() => setSelectedDept(dept)}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.97] ${
+                      active
+                        ? "bg-[#111315] text-[#00EA6A] shadow-sm"
+                        : "surface-card bg-white text-[#525860] hover:text-[#111315]"
+                    }`}
+                  >
+                    <span>{dept}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
+                        active ? "bg-white/15 text-white" : "bg-black/[0.06] text-[#525860]"
+                      }`}
                     >
-                      {member.avatarUrl ? (
-                        <img
-                          src={member.avatarUrl}
-                          alt={member.name}
-                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
-                        />
-                      ) : (
-                        <div className="relative flex h-full w-full items-center justify-center">
-                          {/* Subtle Editorial Center Portrait Emblem */}
-                          <div
-                            className="flex h-16 w-16 items-center justify-center rounded-2xl font-mono text-lg font-bold tracking-tight shadow-xs transition-transform duration-300 group-hover:scale-105"
+                      {getCount(dept)}
+                    </span>
+                  </button>
+                )
+              })}
+            </BlurFade>
+          </div>
+
+          {/* Uniform Aligned Portrait Card Grid (Top Image Box -> Name -> Role -> Bio -> Footer) */}
+          {filteredMembers.length === 0 ? (
+            <div className="surface-card rounded-3xl bg-white p-10 text-center text-sm text-[#525860]">
+              No published team members match the{" "}
+              <span className="font-semibold text-[#111315]">{selectedDept}</span> filter yet.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {filteredMembers.map((member, idx) => (
+                <BlurFade key={member.id} delay={(idx % 8) * 0.04} className="h-full">
+                  <article className="surface-card group flex h-full flex-col justify-between rounded-3xl bg-white p-4 transition-transform duration-200 hover:-translate-y-1">
+                    <div>
+                      {/* Top Square Visual Portrait Frame with Textured Dot Halo */}
+                      <div
+                        className="relative aspect-square w-full overflow-hidden rounded-2xl"
+                        style={{
+                          backgroundColor: `${member.accent}18`,
+                          backgroundImage: `radial-gradient(${member.accent}42 1px, transparent 1px)`,
+                          backgroundSize: "10px 10px",
+                        }}
+                      >
+                        {member.avatarUrl ? (
+                          <img
+                            src={member.avatarUrl}
+                            alt={member.name}
+                            className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="relative flex h-full w-full items-center justify-center">
+                            {/* Radial Soft Halo behind Monogram */}
+                            <div
+                              className="absolute h-32 w-32 rounded-full opacity-35 blur-xl"
+                              style={{ backgroundColor: member.accent }}
+                            />
+                            <div
+                              className="relative z-10 flex h-20 w-20 items-center justify-center rounded-3xl font-mono text-xl font-bold tracking-tight shadow-md transition-transform duration-300 group-hover:scale-105"
+                              style={{
+                                backgroundColor: member.accent,
+                                color: member.accentText,
+                              }}
+                            >
+                              {getInitials(member.name)}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Clean Corner Badges inside Portrait Box */}
+                        <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                          <span
+                            className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase shadow-xs"
                             style={{
                               backgroundColor: member.accent,
                               color: member.accentText,
                             }}
                           >
-                            {getInitials(member.name)}
-                          </div>
+                            {member.badgeLabel || member.department}
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315] shadow-2xs backdrop-blur-xs">
+                            <MapPin className="h-2.5 w-2.5 shrink-0" />
+                            {member.location}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Aligned Name, Role & Bio */}
+                      <div className="mt-4 px-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h3 className="truncate text-base font-semibold tracking-tight text-[#111315]">
+                            {member.name}
+                          </h3>
+                          {member.experienceLabel && (
+                            <span className="shrink-0 font-mono text-[10px] font-medium text-[#868E96]">
+                              {member.experienceLabel}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 min-h-[2.1rem] text-xs leading-snug font-medium text-[#525860]">
+                          {member.role}
+                        </p>
+                        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#525860]">
+                          {member.bio}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Aligned Skills & Contact Footer */}
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] px-1 pt-3">
+                      <div className="flex flex-wrap gap-1">
+                        {member.skills.slice(0, 3).map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded-full bg-[#F6F8F7] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315]"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+
+                      {(member.email || member.portfolioUrl || member.linkedinUrl) && (
+                        <div className="flex shrink-0 items-center gap-1">
+                          {member.email && (
+                            <a
+                              href={`mailto:${member.email}`}
+                              aria-label={`Email ${member.name}`}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
+                            >
+                              <Mail className="h-3 w-3" />
+                            </a>
+                          )}
+                          {member.portfolioUrl && (
+                            <a
+                              href={member.portfolioUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${member.name} portfolio`}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
+                            >
+                              <Globe className="h-3 w-3" />
+                            </a>
+                          )}
+                          {member.linkedinUrl && (
+                            <a
+                              href={member.linkedinUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              aria-label={`${member.name} profile`}
+                              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111315] text-[#00EA6A] transition-transform duration-150 hover:scale-105"
+                            >
+                              <ArrowUpRight className="h-3 w-3" />
+                            </a>
+                          )}
                         </div>
                       )}
-
-                      {/* Aligned Top Corner Metadata Badges */}
-                      <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                        <span
-                          className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase shadow-2xs"
-                          style={{
-                            backgroundColor: member.accent,
-                            color: member.accentText,
-                          }}
-                        >
-                          {member.badgeLabel || member.department}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315] backdrop-blur-xs">
-                          <MapPin className="h-2.5 w-2.5 shrink-0" />
-                          {member.location}
-                        </span>
-                      </div>
                     </div>
-
-                    {/* Fixed-Rhythm Identity & Bio */}
-                    <div className="mt-4">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h3 className="truncate text-base font-semibold tracking-tight text-[#111315]">
-                          {member.name}
-                        </h3>
-                        {member.experienceLabel && (
-                          <span className="shrink-0 font-mono text-[10px] font-medium text-[#868E96]">
-                            {member.experienceLabel}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 min-h-[2.1rem] text-xs leading-snug font-medium text-[#525860]">
-                        {member.role}
-                      </p>
-                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#525860]">
-                        {member.bio}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Aligned Bottom Skills & Actions Footer */}
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      {member.skills.slice(0, 3).map((skill) => (
-                        <span
-                          key={skill}
-                          className="rounded-full bg-[#F6F8F7] px-2.5 py-1 font-mono text-[10px] font-medium text-[#111315]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-
-                    {(member.email || member.portfolioUrl || member.linkedinUrl) && (
-                      <div className="flex shrink-0 items-center gap-1">
-                        {member.email && (
-                          <a
-                            href={`mailto:${member.email}`}
-                            aria-label={`Email ${member.name}`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
-                          >
-                            <Mail className="h-3 w-3" />
-                          </a>
-                        )}
-                        {member.portfolioUrl && (
-                          <a
-                            href={member.portfolioUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${member.name} portfolio`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
-                          >
-                            <Globe className="h-3 w-3" />
-                          </a>
-                        )}
-                        {member.linkedinUrl && (
-                          <a
-                            href={member.linkedinUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`${member.name} profile`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#111315] text-[#00EA6A] transition-transform duration-150 hover:scale-105"
-                          >
-                            <ArrowUpRight className="h-3 w-3" />
-                          </a>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </article>
-              </BlurFade>
-            ))}
-          </div>
-        )}
+                  </article>
+                </BlurFade>
+              ))}
+            </div>
+          )}
+        </div>
       </section>
 
-      {/* 7. PANORAMIC GALLERY STRIP + CLOSING STATEMENT & CTA */}
-      <section className="overflow-hidden border-t border-black/[0.06] bg-white py-20 md:py-24">
-        <BlurFade className="mx-auto mb-12 grid max-w-7xl grid-cols-5 gap-3 px-6 lg:px-10">
-          {GALLERY_STRIP_IMAGES.map((src, i) => (
-            <div key={`${src}-${i}`} className="overflow-hidden rounded-xl bg-[#F6F8F7]">
-              <img
-                src={src}
-                alt={`Naasmind studio snapshot ${i + 1}`}
-                className="h-24 w-full object-cover transition-transform duration-300 hover:scale-105 sm:h-36"
-              />
-            </div>
-          ))}
-        </BlurFade>
+      {/* 5. RADIANT AURA CLOSING CHAPTER CARD + STUDIO STRIP */}
+      <section className="pb-20 md:pb-24">
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <BlurFade>
+            <div
+              className="surface-card relative overflow-hidden rounded-3xl bg-white px-6 py-20 text-center md:py-24"
+              style={{
+                backgroundImage:
+                  "radial-gradient(85% 95% at 50% 108%, rgba(0, 214, 100, 0.24) 0%, rgba(37, 99, 235, 0.08) 46%, rgba(255, 255, 255, 1) 78%)",
+              }}
+            >
+              <div className="relative z-10 mx-auto max-w-2xl">
+                <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
+                  <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+                  <span>Your Next Chapter</span>
+                </div>
+                <h2 className="mt-4 text-4xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl">
+                  Bring your curiosity.
+                  <br />
+                  Build with us.
+                </h2>
+                <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[#525860] sm:text-base">
+                  Enjoy solving tough problems, refining interfaces, and seeing your craft shipped
+                  to real users around the world?
+                </p>
 
-        <BlurFade delay={0.08} className="mx-auto max-w-4xl px-6 text-center">
-          <h2 className="text-4xl leading-[0.95] font-bold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[84px]">
-            built thoughtfully, every day.
-          </h2>
-          <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[#525860] sm:text-base">
-            We don&apos;t build products to impress in screenshots. We build software engineered to
-            perform quietly for years.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#career"
-              className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
-            >
-              <span>Join our team</span>
-              <ArrowUpRight className="h-4 w-4 text-[#00EA6A]" />
-            </a>
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-2 rounded-full bg-[#00D664] px-6 py-3 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:scale-[1.03] hover:bg-[#00EA6A] active:scale-[0.97]"
-            >
-              <span>Start a project</span>
-            </a>
-          </div>
-        </BlurFade>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href="#career"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
+                  >
+                    <span>Explore Open Roles</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-[#00EA6A]" />
+                  </a>
+                  <a
+                    href="#contact"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#00D664] px-6 py-3 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:scale-[1.03] hover:bg-[#00EA6A] active:scale-[0.97]"
+                  >
+                    <span>Start a Project</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </BlurFade>
+        </div>
       </section>
     </div>
   )
