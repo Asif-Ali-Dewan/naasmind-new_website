@@ -56,7 +56,7 @@ export function ScrollRevealStory() {
                   </span>
                 )}
                 {i === 14 && (
-                  <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#F43F5E]">
+                  <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#F43F5E] text-white">
                     <Sparkles className="h-4 w-4" />
                   </span>
                 )}
