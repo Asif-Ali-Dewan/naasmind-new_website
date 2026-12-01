@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
-import { HERO_TOOLS, HeroToolIconSymbols } from "@/components/HeroToolIcons"
+import {
+  HERO_TOOLS,
+  HeroToolGradientDefs,
+  HeroToolVector,
+} from "@/components/HeroToolIcons"
 
 function useLiveClock() {
   const [time, setTime] = useState(() =>
@@ -27,6 +31,17 @@ function useLiveClock() {
   }, [])
 
   return time
+}
+
+function StudioLiveClock({ isHeroLight }: { isHeroLight: boolean }) {
+  const liveTime = useLiveClock()
+  return (
+    <span
+      className={`font-semibold tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}
+    >
+      {liveTime}
+    </span>
+  )
 }
 
 /**
@@ -124,13 +139,6 @@ interface FallingToolIcon {
   vy: number
   rot: number
   spin: number
-}
-
-function setSvgUseHref(el: SVGUseElement | null, toolId: string) {
-  if (!el) return
-  const ref = `#tool-icon-${toolId}`
-  el.setAttribute("href", ref)
-  el.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", ref)
 }
 
 const DROPLET_ANGLES = [0, 0.78, 1.57, 2.36, 3.14, 3.93, 4.71, 5.5]
@@ -265,7 +273,6 @@ function HeroTextBlock({
 }
 
 export function HeroSection() {
-  const liveTime = useLiveClock()
   const { colors, accentColor } = useThemeColors()
   const isHeroLight = isLightColor(colors.hero)
   // Keep Hero background unified; swap text color between charcoal and vibrant logo green (or active preset accent).
@@ -278,17 +285,26 @@ export function HeroSection() {
   // Each turnaround updates the covered layer so the next swing wipes in the next service.
   const [lightSlideIndex, setLightSlideIndex] = useState(0)
   const [accentSlideIndex, setAccentSlideIndex] = useState(1)
+  const [orbTools, setOrbTools] = useState<string[]>(() =>
+    Array.from(
+      { length: HERO_GLASS_BUBBLE_CONFIG.desktopCount },
+      (_, i) => HERO_TOOLS[i % HERO_TOOLS.length].id
+    )
+  )
+  const [fallingTools, setFallingTools] = useState<string[]>(() =>
+    Array.from({ length: FALLING_ICON_POOL_SIZE }, () => HERO_TOOLS[0].id)
+  )
 
   const sectionRef = useRef<HTMLElement>(null)
   const bubblesSvgRef = useRef<SVGSVGElement>(null)
   const orbGroupRefs = useRef<(SVGGElement | null)[]>([])
-  const orbIconUseRefs = useRef<(SVGUseElement | null)[]>([])
   const popGroupRefs = useRef<(SVGGElement | null)[]>([])
   const popRingOuterRefs = useRef<(SVGCircleElement | null)[]>([])
   const popRingInnerRefs = useRef<(SVGCircleElement | null)[]>([])
   const dropletRefs = useRef<(SVGCircleElement | null)[][]>([])
   const fallingGroupRefs = useRef<(SVGGElement | null)[]>([])
-  const fallingIconUseRefs = useRef<(SVGUseElement | null)[]>([])
+  const committedOrbToolsRef = useRef<string[]>(orbTools)
+  const committedFallingToolsRef = useRef<string[]>(fallingTools)
   const accentLayerRef = useRef<HTMLDivElement>(null)
   const pendulumArmRef = useRef<HTMLDivElement>(null)
   const geomRef = useRef({
@@ -300,6 +316,14 @@ export function HeroSection() {
   })
   const phaseStartRef = useRef<number | null>(null)
   const halfSwingRef = useRef(0)
+
+  useEffect(() => {
+    committedOrbToolsRef.current = orbTools
+  }, [orbTools])
+
+  useEffect(() => {
+    committedFallingToolsRef.current = fallingTools
+  }, [fallingTools])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -326,6 +350,22 @@ export function HeroSection() {
       const id = HERO_TOOLS[toolCursor % HERO_TOOLS.length].id
       toolCursor += 1
       return id
+    }
+    const assignOrbTool = (slotIdx: number, toolId: string) => {
+      setOrbTools((prev) => {
+        if (prev[slotIdx] === toolId) return prev
+        const next = [...prev]
+        next[slotIdx] = toolId
+        return next
+      })
+    }
+    const assignFallingTool = (slotIdx: number, toolId: string) => {
+      setFallingTools((prev) => {
+        if (prev[slotIdx] === toolId) return prev
+        const next = [...prev]
+        next[slotIdx] = toolId
+        return next
+      })
     }
 
     const updateGeometry = () => {
@@ -361,7 +401,7 @@ export function HeroSection() {
         for (let i = 0; i < totalSlots; i++) {
           const toolId = nextToolId()
           bubbles.push(spawnVectorBubble(i, totalSlots, w, h, false, toolId))
-          setSvgUseHref(orbIconUseRefs.current[i], toolId)
+          assignOrbTool(i, toolId)
         }
       }
     }
@@ -450,7 +490,7 @@ export function HeroSection() {
           if (b.popProgress >= 1) {
             const toolId = nextToolId()
             bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true, toolId)
-            setSvgUseHref(orbIconUseRefs.current[i], toolId)
+            assignOrbTool(i, toolId)
             if (popEl) popEl.setAttribute("opacity", "0")
             continue
           }
@@ -498,7 +538,7 @@ export function HeroSection() {
         if (b.y < -b.r - 24) {
           const toolId = nextToolId()
           bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true, toolId)
-          setSvgUseHref(orbIconUseRefs.current[i], toolId)
+          assignOrbTool(i, toolId)
           continue
         }
 
@@ -532,7 +572,7 @@ export function HeroSection() {
           b.vx = strikeVx
           b.vy *= 0.45
 
-          // Release the tool icon from inside the popped bubble so it falls under gravity
+          // Release the exact matching tool icon from inside the popped bubble
           const freeIdx = fallingIcons.findIndex((f) => !f.active)
           if (freeIdx !== -1) {
             const slot = fallingIcons[freeIdx]
@@ -545,8 +585,17 @@ export function HeroSection() {
             slot.vy = -42
             slot.rot = Math.sin(timeSec * b.swayFreq + b.phase) * 6
             slot.spin = (strikeVx >= 0 ? 1 : -1) * (55 + Math.random() * 85)
-            setSvgUseHref(fallingIconUseRefs.current[freeIdx], b.toolId)
+            assignFallingTool(freeIdx, b.toolId)
           }
+
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        if (committedOrbToolsRef.current[i] !== b.toolId) {
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          if (popEl) popEl.setAttribute("opacity", "0")
+          continue
         }
 
         // Subtle 3D breathing & tilt deformation
@@ -585,6 +634,12 @@ export function HeroSection() {
         const fadeDist = Math.max(0, Math.min(1, (h + 20 - f.y) / 80))
         if (f.y > h + 40 || fadeDist <= 0.01) {
           f.active = false
+          fEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        // Wait until React commits the matching vector tool icon to DOM so wrong icons never appear
+        if (committedFallingToolsRef.current[fIdx] !== f.toolId) {
           fEl.setAttribute("opacity", "0")
           continue
         }
@@ -644,11 +699,7 @@ export function HeroSection() {
           }`}
         >
           <span>Dhaka, Bangladesh · Global Remote</span>
-          <span
-            className={`font-semibold tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}
-          >
-            {liveTime}
-          </span>
+          <StudioLiveClock isHeroLight={isHeroLight} />
         </div>
       </div>
 
@@ -691,11 +742,7 @@ export function HeroSection() {
             }`}
           >
             <span>Dhaka, Bangladesh · Global Remote</span>
-            <span
-              className={`font-semibold tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}
-            >
-              {liveTime}
-            </span>
+            <StudioLiveClock isHeroLight={isHeroLight} />
           </div>
         </div>
       </div>
@@ -764,8 +811,8 @@ export function HeroSection() {
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.72" />
           </linearGradient>
 
-          {/* Customizable pure-vector tool/tech-stack icons */}
-          <HeroToolIconSymbols isLight={isHeroLight} />
+          {/* Gradient defs used by vector tool icons */}
+          <HeroToolGradientDefs />
         </defs>
 
         {Array.from({ length: HERO_GLASS_BUBBLE_CONFIG.desktopCount }, (_, idx) => (
@@ -797,15 +844,9 @@ export function HeroSection() {
               />
 
               {/* Tech-Stack Tool Vector Icon Cleanly Suspended Inside */}
-              <use
-                ref={(el) => {
-                  orbIconUseRefs.current[idx] = el
-                }}
-                href={`#tool-icon-${HERO_TOOLS[idx % HERO_TOOLS.length].id}`}
-                x="-46"
-                y="-46"
-                width="92"
-                height="92"
+              <HeroToolVector
+                toolId={orbTools[idx] ?? HERO_TOOLS[0].id}
+                isLight={isHeroLight}
               />
 
               {/* Delicate upper-left curved glass highlight + pinpoint glint */}
@@ -888,15 +929,9 @@ export function HeroSection() {
             }}
             opacity="0"
           >
-            <use
-              ref={(el) => {
-                fallingIconUseRefs.current[fIdx] = el
-              }}
-              href={`#tool-icon-${HERO_TOOLS[0].id}`}
-              x="-46"
-              y="-46"
-              width="92"
-              height="92"
+            <HeroToolVector
+              toolId={fallingTools[fIdx] ?? HERO_TOOLS[0].id}
+              isLight={isHeroLight}
             />
           </g>
         ))}
