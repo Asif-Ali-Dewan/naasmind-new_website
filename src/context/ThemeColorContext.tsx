@@ -58,7 +58,7 @@ export const PALETTE_PRESETS: PalettePreset[] = [
       motion: "#F7F8F6",
       process: "#1A1D24",
       capabilities: "#F7F8F6",
-      story: "#EBE8E1",
+      story: "#F5F3EE",
       culture: "#F7F8F6",
       footer: "#F5F3EE",
     },
