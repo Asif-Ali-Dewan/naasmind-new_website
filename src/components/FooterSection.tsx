@@ -31,14 +31,11 @@ const FOOTER_COLUMNS = [
   {
     heading: "Studio",
     links: [
-      { label: "Key Brands", href: "#flagship" },
-      { label: "Selected Work", href: "#projects" },
+      { label: "Our Teams", href: "#team" },
       { label: "How We Work", href: "#bento" },
-      { label: "Global Culture", href: "#culture" },
       { label: "Client Voices", href: "#impact" },
       { label: "Career", href: "#career" },
       { label: "Policy", href: "#policy" },
-      { label: "naasmind.com", href: "https://www.naasmind.com/", external: true },
     ],
   },
 ]
@@ -115,8 +112,6 @@ export function FooterSection() {
                     <li key={link.label}>
                       <a
                         href={link.href}
-                        target={link.external ? "_blank" : undefined}
-                        rel={link.external ? "noreferrer" : undefined}
                         className="text-[#0B1215]/90 transition-colors hover:text-white"
                       >
                         {link.label}

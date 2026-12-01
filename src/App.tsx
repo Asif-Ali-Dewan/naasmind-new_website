@@ -19,14 +19,16 @@ import { ImpactSection } from "@/components/ImpactSection"
 import { FooterSection } from "@/components/FooterSection"
 import { CareersPage } from "@/components/CareersPage"
 import { PolicyPage } from "@/components/PolicyPage"
+import { TeamPage } from "@/components/TeamPage"
 import { ThemeColorProvider, useThemeColors } from "@/context/ThemeColorContext"
 
-type ActivePage = "home" | "career" | "policy"
+type ActivePage = "home" | "career" | "policy" | "team"
 
 function getPageFromHash(): ActivePage {
   const hash = window.location.hash
   if (hash === "#career") return "career"
   if (hash === "#policy") return "policy"
+  if (hash === "#team") return "team"
   return "home"
 }
 
@@ -131,6 +133,10 @@ function AppContent() {
       ) : activePage === "policy" ? (
         <main>
           <PolicyPage onBackHome={handleBackHome} />
+        </main>
+      ) : activePage === "team" ? (
+        <main>
+          <TeamPage onBackHome={handleBackHome} />
         </main>
       ) : (
         <main>
