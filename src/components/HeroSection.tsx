@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 import { HERO_TOOLS, HeroToolIconSymbols } from "@/components/HeroToolIcons"
 
@@ -103,7 +103,6 @@ interface VectorGlassBubble {
   swayAmp: number
   swayFreq: number
   phase: number
-  paletteIdx: number
   toolId: string
   active: boolean
   popping: boolean
@@ -133,33 +132,6 @@ function setSvgUseHref(el: SVGUseElement | null, toolId: string) {
   el.setAttribute("href", ref)
   el.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", ref)
 }
-
-const VECTOR_BUBBLE_PALETTES = [
-  {
-    id: "emerald",
-    primary: "#00D664",
-    secondary: "#38BDF8",
-    caustic: "#00EA6A",
-  },
-  {
-    id: "sky",
-    primary: "#38BDF8",
-    secondary: "#A78BFA",
-    caustic: "#7DD3FC",
-  },
-  {
-    id: "mint",
-    primary: "#10B981",
-    secondary: "#6EE7B7",
-    caustic: "#00D664",
-  },
-  {
-    id: "pearl",
-    primary: "#94A3B8",
-    secondary: "#00EA6A",
-    caustic: "#E2E8F0",
-  },
-] as const
 
 const DROPLET_ANGLES = [0, 0.78, 1.57, 2.36, 3.14, 3.93, 4.71, 5.5]
 
@@ -200,7 +172,6 @@ function spawnVectorBubble(
     swayAmp: 10 + Math.random() * 14,
     swayFreq: 0.65 + Math.random() * 0.65,
     phase: Math.random() * Math.PI * 2,
-    paletteIdx: slotIndex % VECTOR_BUBBLE_PALETTES.length,
     toolId,
     active: true,
     popping: false,
@@ -739,210 +710,218 @@ export function HeroSection() {
       >
         <defs>
           <radialGradient id="glass-orb-depth-shadow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#111315" stopOpacity={isHeroLight ? "0.11" : "0.3"} />
-            <stop offset="65%" stopColor="#111315" stopOpacity={isHeroLight ? "0.04" : "0.1"} />
-            <stop offset="100%" stopColor="#111315" stopOpacity="0" />
+            <stop offset="0%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.14" : "0.38"} />
+            <stop offset="62%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.05" : "0.14"} />
+            <stop offset="100%" stopColor="#0B0D0F" stopOpacity="0" />
           </radialGradient>
 
           <linearGradient id="glass-specular-fade" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.96" />
-            <stop offset="60%" stopColor="#FFFFFF" stopOpacity="0.45" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+            <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.48" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
 
-          {VECTOR_BUBBLE_PALETTES.map((pal) => (
-            <Fragment key={pal.id}>
-              {/* 3D spherical dielectric glass body shading */}
-              <radialGradient
-                id={`glass-body-${pal.id}`}
-                cx="50%"
-                cy="50%"
-                r="50%"
-                fx="31%"
-                fy="27%"
-              >
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.82" />
-                <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.28" />
-                <stop offset="56%" stopColor={pal.secondary} stopOpacity="0.06" />
-                <stop offset="82%" stopColor={pal.primary} stopOpacity="0.18" />
-                <stop offset="94%" stopColor={pal.secondary} stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.65" />
-              </radialGradient>
+          {/* Realistic monochrome studio 3D glass sphere body shading */}
+          <radialGradient
+            id="glass-body-mono"
+            cx="50%"
+            cy="50%"
+            r="50%"
+            fx="29%"
+            fy="25%"
+          >
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
+            <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.32" />
+            <stop offset="54%" stopColor="#FFFFFF" stopOpacity="0.02" />
+            <stop
+              offset="79%"
+              stopColor={isHeroLight ? "#14161A" : "#E2E8F0"}
+              stopOpacity={isHeroLight ? "0.09" : "0.08"}
+            />
+            <stop
+              offset="93%"
+              stopColor={isHeroLight ? "#111315" : "#FFFFFF"}
+              stopOpacity={isHeroLight ? "0.24" : "0.28"}
+            />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.86" />
+          </radialGradient>
 
-              {/* 3D iridescent Fresnel edge gradient */}
-              <linearGradient
-                id={`glass-rim-${pal.id}`}
-                x1="14%"
-                y1="10%"
-                x2="86%"
-                y2="90%"
-              >
-                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-                <stop offset="38%" stopColor={pal.primary} stopOpacity="0.58" />
-                <stop offset="72%" stopColor={pal.secondary} stopOpacity="0.48" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.88" />
-              </linearGradient>
+          {/* Monochrome Fresnel rim light & shadow transition */}
+          <linearGradient id="glass-rim-mono" x1="14%" y1="10%" x2="86%" y2="90%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+            <stop
+              offset="38%"
+              stopColor={isHeroLight ? "#64748B" : "#CBD5E1"}
+              stopOpacity="0.44"
+            />
+            <stop
+              offset="74%"
+              stopColor={isHeroLight ? "#111315" : "#64748B"}
+              stopOpacity={isHeroLight ? "0.34" : "0.38"}
+            />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.9" />
+          </linearGradient>
 
-              {/* Bottom-right caustic bounce highlight */}
-              <linearGradient
-                id={`glass-caustic-${pal.id}`}
-                x1="0%"
-                y1="0%"
-                x2="100%"
-                y2="100%"
-              >
-                <stop offset="0%" stopColor={pal.caustic} stopOpacity="0" />
-                <stop offset="50%" stopColor={pal.caustic} stopOpacity="0.65" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.85" />
-              </linearGradient>
-            </Fragment>
-          ))}
+          {/* Subtle bottom-right studio bounce caustic */}
+          <linearGradient id="glass-caustic-mono" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="48%" stopColor="#E2E8F0" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.92" />
+          </linearGradient>
 
           {/* Customizable pure-vector tool/tech-stack icons */}
           <HeroToolIconSymbols isLight={isHeroLight} />
         </defs>
 
-        {Array.from({ length: HERO_GLASS_BUBBLE_CONFIG.desktopCount }, (_, idx) => {
-          const pal = VECTOR_BUBBLE_PALETTES[idx % VECTOR_BUBBLE_PALETTES.length]
-          return (
-            <g key={`glass-slot-${idx}`}>
-              {/* Floating 3D Glass Orb (100-unit local sphere space) */}
-              <g
+        {Array.from({ length: HERO_GLASS_BUBBLE_CONFIG.desktopCount }, (_, idx) => (
+          <g key={`glass-slot-${idx}`}>
+            {/* Floating 3D Monochrome Glass Orb (100-unit local sphere space) */}
+            <g
+              ref={(el) => {
+                orbGroupRefs.current[idx] = el
+              }}
+              opacity="0"
+            >
+              {/* Soft directional 3D studio drop shadow */}
+              <ellipse
+                cx="15"
+                cy="27"
+                rx="98"
+                ry="90"
+                fill="url(#glass-orb-depth-shadow)"
+              />
+
+              {/* Clear 3D refractive glass sphere body + Fresnel rim */}
+              <circle
+                cx="0"
+                cy="0"
+                r="100"
+                fill="url(#glass-body-mono)"
+                stroke="url(#glass-rim-mono)"
+                strokeWidth="3.2"
+              />
+
+              {/* Crisp inner edge thickness contour */}
+              <circle
+                cx="0"
+                cy="0"
+                r="95.5"
+                fill="none"
+                stroke={isHeroLight ? "#111315" : "#FFFFFF"}
+                strokeOpacity={isHeroLight ? "0.14" : "0.22"}
+                strokeWidth="1.4"
+              />
+
+              {/* Tech-Stack Tool Vector Icon Suspended Inside the 3D Glass Orb */}
+              <g opacity="0.92">
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="55"
+                  fill="#FFFFFF"
+                  fillOpacity={isHeroLight ? "0.48" : "0.15"}
+                />
+                <use
+                  ref={(el) => {
+                    orbIconUseRefs.current[idx] = el
+                  }}
+                  href={`#tool-icon-${HERO_TOOLS[idx % HERO_TOOLS.length].id}`}
+                  x="-43"
+                  y="-43"
+                  width="86"
+                  height="86"
+                />
+              </g>
+
+              {/* Softbox curved studio light reflection crescent */}
+              <path
+                d="M -69 -23 C -63 -62, -26 -83, 18 -78 C -16 -64, -44 -42, -52 -9 Z"
+                fill="url(#glass-specular-fade)"
+              />
+
+              {/* Sharp glossy oval highlight + pinpoint studio glints */}
+              <ellipse
+                cx="-40"
+                cy="-46"
+                rx="24"
+                ry="10.5"
+                transform="rotate(-36 -40 -46)"
+                fill="#FFFFFF"
+                fillOpacity="0.95"
+              />
+              <circle cx="-58" cy="-14" r="6" fill="#FFFFFF" fillOpacity="0.84" />
+              <circle cx="48" cy="-58" r="4.5" fill="#FFFFFF" fillOpacity="0.6" />
+
+              {/* Subtle lower-left glass edge rim bounce */}
+              <path
+                d="M -82 14 A 84 84 0 0 0 -16 82"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeOpacity={isHeroLight ? "0.42" : "0.28"}
+                strokeWidth="3.5"
+                strokeLinecap="round"
+              />
+
+              {/* Bottom-right internal caustic light focus */}
+              <path
+                d="M 16 82 A 84 84 0 0 0 82 16"
+                fill="none"
+                stroke="url(#glass-caustic-mono)"
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Vector Pop Burst (monochrome expanding rings + 8 clear glass droplets) */}
+            <g
+              ref={(el) => {
+                popGroupRefs.current[idx] = el
+              }}
+              opacity="0"
+            >
+              <circle
                 ref={(el) => {
-                  orbGroupRefs.current[idx] = el
+                  popRingOuterRefs.current[idx] = el
                 }}
-                opacity="0"
-              >
-                {/* Soft 3D drop shadow floating behind orb */}
-                <ellipse
-                  cx="14"
-                  cy="26"
-                  rx="98"
-                  ry="90"
-                  fill="url(#glass-orb-depth-shadow)"
-                />
-
-                {/* Translucent 3D refractive glass sphere body + Fresnel rim */}
+                cx="0"
+                cy="0"
+                r="100"
+                fill="none"
+                stroke="url(#glass-rim-mono)"
+                strokeWidth="3.2"
+              />
+              <circle
+                ref={(el) => {
+                  popRingInnerRefs.current[idx] = el
+                }}
+                cx="0"
+                cy="0"
+                r="86"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeOpacity="0.82"
+                strokeWidth="2"
+              />
+              {DROPLET_ANGLES.map((_, dIdx) => (
                 <circle
+                  key={`drop-${idx}-${dIdx}`}
+                  ref={(el) => {
+                    if (!dropletRefs.current[idx]) dropletRefs.current[idx] = []
+                    dropletRefs.current[idx][dIdx] = el
+                  }}
                   cx="0"
                   cy="0"
-                  r="100"
-                  fill={`url(#glass-body-${pal.id})`}
-                  stroke={`url(#glass-rim-${pal.id})`}
-                  strokeWidth="3.2"
-                />
-
-                {/* Crisp inner dark/light contour ring for 3D edge thickness */}
-                <circle
-                  cx="0"
-                  cy="0"
-                  r="96"
-                  fill="none"
-                  stroke={isHeroLight ? "#111315" : "#FFFFFF"}
-                  strokeOpacity={isHeroLight ? "0.08" : "0.18"}
+                  r="5"
+                  fill="#FFFFFF"
+                  fillOpacity="0.94"
+                  stroke={isHeroLight ? "#111315" : "#CBD5E1"}
+                  strokeOpacity={isHeroLight ? "0.35" : "0.75"}
                   strokeWidth="1.5"
                 />
-
-                {/* Tech-Stack Tool Vector Icon Suspended Inside the 3D Glass Orb */}
-                <g opacity="0.94">
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="56"
-                    fill="#FFFFFF"
-                    fillOpacity={isHeroLight ? "0.42" : "0.14"}
-                  />
-                  <use
-                    ref={(el) => {
-                      orbIconUseRefs.current[idx] = el
-                    }}
-                    href={`#tool-icon-${HERO_TOOLS[idx % HERO_TOOLS.length].id}`}
-                    x="-44"
-                    y="-44"
-                    width="88"
-                    height="88"
-                  />
-                </g>
-
-                {/* Curved upper-left 3D glossy reflection crescent */}
-                <path
-                  d="M -68 -24 C -62 -62, -26 -82, 16 -78 C -16 -64, -44 -42, -52 -10 Z"
-                  fill="url(#glass-specular-fade)"
-                />
-
-                {/* Sharp specular catchlight + tiny twin lens glint */}
-                <ellipse
-                  cx="-40"
-                  cy="-46"
-                  rx="24"
-                  ry="11"
-                  transform="rotate(-36 -40 -46)"
-                  fill="#FFFFFF"
-                  fillOpacity="0.92"
-                />
-                <circle cx="-58" cy="-14" r="6.5" fill="#FFFFFF" fillOpacity="0.78" />
-                <circle cx="48" cy="-58" r="5" fill="#FFFFFF" fillOpacity="0.55" />
-
-                {/* Internal caustic light focusing at bottom-right rim */}
-                <path
-                  d="M 16 82 A 84 84 0 0 0 82 16"
-                  fill="none"
-                  stroke={`url(#glass-caustic-${pal.id})`}
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                />
-              </g>
-
-              {/* Vector Pop Burst (expanding concentric shockwave + 8 droplets) */}
-              <g
-                ref={(el) => {
-                  popGroupRefs.current[idx] = el
-                }}
-                opacity="0"
-              >
-                <circle
-                  ref={(el) => {
-                    popRingOuterRefs.current[idx] = el
-                  }}
-                  cx="0"
-                  cy="0"
-                  r="100"
-                  fill="none"
-                  stroke={`url(#glass-rim-${pal.id})`}
-                  strokeWidth="3.5"
-                />
-                <circle
-                  ref={(el) => {
-                    popRingInnerRefs.current[idx] = el
-                  }}
-                  cx="0"
-                  cy="0"
-                  r="86"
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeOpacity="0.75"
-                  strokeWidth="2"
-                />
-                {DROPLET_ANGLES.map((_, dIdx) => (
-                  <circle
-                    key={`drop-${idx}-${dIdx}`}
-                    ref={(el) => {
-                      if (!dropletRefs.current[idx]) dropletRefs.current[idx] = []
-                      dropletRefs.current[idx][dIdx] = el
-                    }}
-                    cx="0"
-                    cy="0"
-                    r="5"
-                    fill="#FFFFFF"
-                    fillOpacity="0.92"
-                    stroke={pal.primary}
-                    strokeWidth="1.6"
-                  />
-                ))}
-              </g>
+              ))}
             </g>
-          )
-        })}
+          </g>
+        ))}
 
         {/* Falling Tech-Stack Vector Icons Released When Bubbles Pop */}
         {Array.from({ length: FALLING_ICON_POOL_SIZE }, (_, fIdx) => (
