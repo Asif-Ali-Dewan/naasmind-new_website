@@ -253,9 +253,9 @@ function HeroTextBlock({
   const slide = HERO_SERVICE_SLIDES[slideIndex] ?? HERO_SERVICE_SLIDES[0]
 
   return (
-    <div className="mx-auto max-w-5xl pb-24 text-center sm:pb-28">
+    <div className="mx-auto max-w-6xl pb-24 text-center sm:pb-28">
       <h1
-        className="text-[44px] leading-[0.94] font-extrabold tracking-[-0.048em] min-[400px]:text-5xl sm:text-7xl md:text-[86px] lg:text-[102px] xl:text-[114px]"
+        className="text-[48px] leading-[0.92] font-extrabold tracking-[-0.05em] min-[400px]:text-[54px] sm:text-[78px] md:text-[98px] lg:text-[118px] xl:text-[134px]"
         style={{ color: headingColor }}
       >
         {slide.line1}
