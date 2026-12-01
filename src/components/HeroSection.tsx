@@ -171,10 +171,10 @@ export function HeroSection() {
   const liveTime = useLiveClock()
   const { colors, accentColor } = useThemeColors()
   const isHeroLight = isLightColor(colors.hero)
-  // Keep Hero background unified; swap only text color between swings using high-contrast ink.
+  // Keep Hero background unified; swap text color between charcoal and vibrant logo green (or active preset accent).
   const swingTextColor = isHeroLight
     ? accentColor === "#14161A" || accentColor === "#00D664" || isLightColor(accentColor)
-      ? "#047857"
+      ? "#00D664"
       : accentColor
     : "#00EA6A"
   // Left->Right reveals Accent (initially slide 1) over Base (initially slide 0);
