@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { motion } from "motion/react"
+import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { useThemeColors } from "@/context/ThemeColorContext"
@@ -233,93 +233,68 @@ function getInitials(name: string): string {
   return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase()
 }
 
+const PORTRAIT_BACKDROPS = [
+  { bg: "#F4D56D", fg: "#1C2421" },
+  { bg: "#5DC8F8", fg: "#111A24" },
+  { bg: "#F3CED6", fg: "#251A1D" },
+  { bg: "#E06D3B", fg: "#1E1612" },
+  { bg: "#E6E8EB", fg: "#181B1E" },
+  { bg: "#DCE6EE", fg: "#171D24" },
+  { bg: "#F0607E", fg: "#211417" },
+  { bg: "#F6BE3D", fg: "#211B11" },
+]
+
 function MemberPortraitCard({
   member,
   index,
-  isActive,
 }: {
   member: TeamMember
   index: number
-  isActive: boolean
 }) {
-  const initials = getInitials(member.name)
-  const indexLabel = String(index + 1).padStart(2, "0")
+  const palette = PORTRAIT_BACKDROPS[index % PORTRAIT_BACKDROPS.length]
 
   if (member.avatarUrl) {
     return (
-      <div className="relative h-full w-full overflow-hidden bg-[#181B1E]">
-        <img
-          src={member.avatarUrl}
-          alt={member.name}
-          loading="lazy"
-          className={`h-full w-full transform-gpu object-cover object-[50%_20%] transition-[transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isActive
-              ? "scale-100 brightness-100 saturate-100"
-              : "scale-[1.04] brightness-[0.72] saturate-[0.8]"
-          }`}
-        />
-        <div
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            isActive ? "bg-[#111315]/0 opacity-0" : "bg-[#111315]/30 opacity-100"
-          }`}
-        />
-      </div>
+      <img
+        src={member.avatarUrl}
+        alt={member.name}
+        loading="lazy"
+        className="h-full w-full transform-gpu object-cover object-[50%_18%] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+      />
     )
   }
 
   return (
     <div
-      className="relative flex h-full w-full items-end justify-center overflow-hidden transition-[background-color] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
+      className="relative flex h-full w-full items-end justify-center overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
       style={{
-        backgroundColor: isActive ? "#161A1D" : "#22262A",
-        backgroundImage: isActive
-          ? `radial-gradient(circle at 50% 24%, ${member.accent}38 0%, transparent 66%)`
-          : `radial-gradient(circle at 50% 24%, ${member.accent}18 0%, transparent 62%)`,
+        backgroundColor: palette.bg,
+        backgroundImage:
+          "radial-gradient(circle at 50% 22%, rgba(255,255,255,0.28) 0%, transparent 65%)",
       }}
     >
-      {/* Subtle studio top index & initials */}
-      <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-semibold tracking-wider text-white/75">
-          {indexLabel}
-        </span>
-        <span
-          className={`h-2 w-2 rounded-full transition-opacity duration-500 ${
-            isActive ? "opacity-100" : "opacity-55"
-          }`}
-          style={{ backgroundColor: member.accent }}
-          aria-hidden="true"
-        />
-      </div>
-
-      {/* Centered studio silhouette bust */}
+      <span
+        className="pointer-events-none absolute top-3.5 left-4 font-mono text-[11px] font-semibold tracking-wider opacity-45"
+        style={{ color: palette.fg }}
+      >
+        {getInitials(member.name)}
+      </span>
       <svg
-        viewBox="0 0 160 220"
-        className={`h-[80%] w-[80%] max-w-[230px] translate-y-2 transform-gpu transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          isActive ? "scale-100 text-white opacity-95" : "scale-95 text-white/75 opacity-60"
-        }`}
+        viewBox="0 0 180 210"
+        className="h-[84%] w-[84%] translate-y-2"
+        style={{ color: palette.fg }}
         aria-hidden="true"
       >
-        <circle cx="80" cy="70" r="28" fill="currentColor" fillOpacity="0.22" />
+        <circle cx="90" cy="68" r="32" fill="currentColor" fillOpacity="0.2" />
         <path
-          d="M24 216c0-33.5 25-58 56-58s56 24.5 56 58"
+          d="M28 206c0-35.5 27.5-62 62-62s62 26.5 62 62"
           fill="currentColor"
           fillOpacity="0.18"
         />
       </svg>
-
-      {/* Bottom subtle initials watermark when collapsed/no photo */}
-      <div
-        className={`pointer-events-none absolute bottom-4 left-4 font-mono text-xs font-semibold tracking-widest transition-opacity duration-300 ${
-          isActive ? "text-white/55 opacity-100" : "text-white/40 opacity-80"
-        }`}
-      >
-        {initials}
-      </div>
     </div>
   )
 }
-
-const MEMBERS_PER_PAGE = 5
 
 interface TeamPageProps {
   onBackHome: () => void
@@ -346,10 +321,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
   })
 
   const [selectedDept, setSelectedDept] = useState<string>("All")
-  const [activeMemberId, setActiveMemberId] = useState<string>(TEAM_MEMBERS[0].id)
-  const [slideDirection, setSlideDirection] = useState<1 | -1>(1)
-  const swipeStartXRef = useRef<number | null>(null)
-  const lastWheelNavRef = useRef<number>(0)
+  const [focusedMemberId, setFocusedMemberId] = useState<string | null>(null)
   const { colors } = useThemeColors()
 
   const filterOptions = useMemo(() => {
@@ -387,38 +359,6 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
       : members.filter(
           (m) => m.department.trim().toLowerCase() === selectedDept.trim().toLowerCase()
         )
-
-  const activeMemberIndex = Math.max(
-    0,
-    filteredMembers.findIndex((m) => m.id === activeMemberId)
-  )
-  const activeMember = filteredMembers[activeMemberIndex] ?? filteredMembers[0] ?? null
-  const pageCount = Math.max(1, Math.ceil(filteredMembers.length / MEMBERS_PER_PAGE))
-  const pageIndex = Math.floor(activeMemberIndex / MEMBERS_PER_PAGE)
-  const pageStart = pageIndex * MEMBERS_PER_PAGE
-  const visibleMembers = filteredMembers.slice(pageStart, pageStart + MEMBERS_PER_PAGE)
-
-  const goToPage = (targetPage: number) => {
-    if (pageCount <= 1) return
-    const wrappedPage = ((targetPage % pageCount) + pageCount) % pageCount
-    if (wrappedPage === pageIndex) return
-    setSlideDirection(wrappedPage > pageIndex ? 1 : -1)
-    const targetMember = filteredMembers[wrappedPage * MEMBERS_PER_PAGE]
-    if (targetMember) setActiveMemberId(targetMember.id)
-  }
-
-  const stepMember = (delta: 1 | -1) => {
-    if (filteredMembers.length <= 1) return
-    setSlideDirection(delta)
-    const nextIdx = (activeMemberIndex + delta + filteredMembers.length) % filteredMembers.length
-    setActiveMemberId(filteredMembers[nextIdx].id)
-  }
-
-  useEffect(() => {
-    if (filteredMembers.length > 0 && !filteredMembers.some((m) => m.id === activeMemberId)) {
-      setActiveMemberId(filteredMembers[0].id)
-    }
-  }, [filteredMembers, activeMemberId])
 
   const getCount = (dept: string) =>
     dept === "All"
@@ -701,259 +641,84 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
             </div>
           </BlurFade>
 
-          {/* Horizontal Expandable Portrait Gallery */}
+          {/* 4-Column Portrait Card Grid (Hover-Compress Reveal, Zero Social Links) */}
           {filteredMembers.length === 0 ? (
             <div className="border-b border-black/[0.08] py-14 text-center text-sm text-[#525860]">
               No published team members match the{" "}
               <span className="font-semibold text-[#111315]">{selectedDept}</span> filter yet.
             </div>
           ) : (
-            <BlurFade delay={0.1} className="mt-10">
-              {/* Desktop: 5-Card Smooth Hover- & Swipe/Button-Paged Portrait Row */}
-              <div
-                onPointerDown={(e) => {
-                  swipeStartXRef.current = e.clientX
-                }}
-                onPointerUp={(e) => {
-                  if (swipeStartXRef.current === null || pageCount <= 1) return
-                  const diff = e.clientX - swipeStartXRef.current
-                  swipeStartXRef.current = null
-                  if (Math.abs(diff) >= 48) {
-                    goToPage(pageIndex + (diff < 0 ? 1 : -1))
-                  }
-                }}
-                onWheel={(e) => {
-                  if (pageCount <= 1) return
-                  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 28) {
-                    const now = Date.now()
-                    if (now - lastWheelNavRef.current > 450) {
-                      lastWheelNavRef.current = now
-                      goToPage(pageIndex + (e.deltaX > 0 ? 1 : -1))
-                    }
-                  }
-                }}
-                className="hidden md:block"
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={`${selectedDept}-page-${pageIndex}`}
-                    initial={{ opacity: 0, x: slideDirection * 28 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: slideDirection * -28 }}
-                    transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
-                    className={`flex h-[360px] gap-3 lg:h-[440px] lg:gap-4 ${
-                      visibleMembers.length === 1
-                        ? "max-w-[420px]"
-                        : visibleMembers.length === 2
-                          ? "max-w-[680px]"
-                          : visibleMembers.length === 3
-                            ? "max-w-[900px]"
-                            : visibleMembers.length === 4
-                              ? "max-w-[1080px]"
-                              : "w-full"
-                    }`}
-                  >
-                    {visibleMembers.map((member, idx) => {
-                      const isActive = activeMember?.id === member.id
-                      return (
-                        <button
-                          key={member.id}
-                          type="button"
-                          onMouseEnter={() => setActiveMemberId(member.id)}
-                          onFocus={() => setActiveMemberId(member.id)}
-                          onClick={() => setActiveMemberId(member.id)}
-                          aria-pressed={isActive}
-                          aria-label={`${member.name} — ${member.role}`}
-                          style={{ flexGrow: isActive ? 3.5 : 1 }}
-                          className={`group relative h-full min-w-[52px] flex-1 basis-0 cursor-pointer overflow-hidden rounded-2xl text-left will-change-[flex-grow] transition-[flex-grow,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none ${
-                            isActive
-                              ? "ring-1 ring-black/15"
-                              : "ring-1 ring-black/[0.06] hover:ring-black/15"
-                          }`}
-                        >
-                          <MemberPortraitCard
-                            member={member}
-                            index={pageStart + idx}
-                            isActive={isActive}
-                          />
-                        </button>
-                      )
-                    })}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Mobile: Swipeable Portrait Frame + 5-Card Batch Thumbnail Switcher */}
-              <div
-                className="md:hidden"
-                onTouchStart={(e) => {
-                  swipeStartXRef.current = e.touches[0]?.clientX ?? null
-                }}
-                onTouchEnd={(e) => {
-                  if (swipeStartXRef.current === null || filteredMembers.length <= 1) return
-                  const endX = e.changedTouches[0]?.clientX
-                  if (typeof endX !== "number") return
-                  const diff = endX - swipeStartXRef.current
-                  swipeStartXRef.current = null
-                  if (Math.abs(diff) >= 42) {
-                    stepMember(diff < 0 ? 1 : -1)
-                  }
-                }}
-              >
-                {activeMember && (
-                  <motion.div
-                    key={activeMember.id}
-                    initial={{ opacity: 0.75, scale: 0.99 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                    className="mx-auto aspect-[4/5] max-h-[420px] w-full overflow-hidden rounded-2xl ring-1 ring-black/10"
-                  >
-                    <MemberPortraitCard
-                      member={activeMember}
-                      index={activeMemberIndex}
-                      isActive
-                    />
-                  </motion.div>
-                )}
-
-                {visibleMembers.length > 1 && (
-                  <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-                    {visibleMembers.map((member, idx) => {
-                      const isActive = activeMember?.id === member.id
-                      return (
-                        <button
-                          key={member.id}
-                          type="button"
-                          onClick={() => setActiveMemberId(member.id)}
-                          aria-label={`${member.name} — ${member.role}`}
-                          className={`h-20 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl transition-all duration-300 ${
-                            isActive
-                              ? "scale-100 ring-2 ring-[#00D664]"
-                              : "scale-[0.97] opacity-70 ring-1 ring-black/10 hover:opacity-100"
-                          }`}
-                        >
-                          <MemberPortraitCard
-                            member={member}
-                            index={pageStart + idx}
-                            isActive={isActive}
-                          />
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Responsive Active Member Caption + 5-Card Batch Paging Below Gallery (No Social Media Links) */}
-              {activeMember && (
-                <div className="mt-7 grid grid-cols-1 gap-6 border-b border-black/[0.08] pb-8 md:min-h-[132px] md:grid-cols-12 md:items-start">
-                  <motion.div
-                    key={activeMember.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                    className="grid grid-cols-1 gap-5 md:col-span-9 md:grid-cols-10 md:gap-8"
-                  >
-                    {/* Name, Role & Metadata */}
-                    <div className="min-w-0 md:col-span-4">
-                      <h3 className="break-words text-2xl font-semibold tracking-tight text-[#111315] sm:text-[28px]">
-                        {activeMember.name}
-                      </h3>
-                      <p className="mt-1 break-words text-sm font-medium text-[#525860]">
-                        {activeMember.role}
-                      </p>
-                      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-[#525860]">
-                        <span className="inline-flex items-center gap-1.5 font-semibold tracking-wider text-[#111315] uppercase">
-                          <span
-                            className="h-1.5 w-1.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: activeMember.accent }}
-                          />
-                          {activeMember.badgeLabel || activeMember.department}
-                        </span>
-                        <span className="text-[#868E96]">/</span>
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="h-3 w-3 shrink-0" />
-                          {activeMember.location}
-                        </span>
-                        {activeMember.experienceLabel && (
-                          <>
-                            <span className="text-[#868E96]">·</span>
-                            <span>{activeMember.experienceLabel}</span>
-                          </>
-                        )}
+            <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+              {filteredMembers.map((member, idx) => {
+                const isFocused = focusedMemberId === member.id
+                return (
+                  <BlurFade key={member.id} delay={(idx % 8) * 0.035}>
+                    <article
+                      onClick={() =>
+                        setFocusedMemberId((prev) => (prev === member.id ? null : member.id))
+                      }
+                      onMouseLeave={() => {
+                        if (focusedMemberId === member.id) setFocusedMemberId(null)
+                      }}
+                      className={`group relative flex h-[346px] cursor-pointer flex-col rounded-3xl p-3 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] sm:h-[360px] ${
+                        isFocused
+                          ? "bg-white shadow-[0_22px_50px_-14px_rgba(17,19,21,0.13)] ring-1 ring-black/[0.06]"
+                          : "bg-transparent hover:bg-white hover:shadow-[0_22px_50px_-14px_rgba(17,19,21,0.13)] hover:ring-1 hover:ring-black/[0.06]"
+                      }`}
+                    >
+                      {/* Portrait Box (compresses upward smoothly on hover/tap to reveal details cleanly) */}
+                      <div
+                        className={`w-full shrink-0 overflow-hidden rounded-2xl transition-[height] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                          isFocused
+                            ? "h-[192px] sm:h-[200px]"
+                            : "h-[246px] sm:h-[258px] group-hover:h-[192px] sm:group-hover:h-[200px]"
+                        }`}
+                      >
+                        <MemberPortraitCard member={member} index={idx} />
                       </div>
-                    </div>
 
-                    {/* Bio & Specialties */}
-                    <div className="min-w-0 md:col-span-6">
-                      <p className="break-words text-sm leading-relaxed text-[#525860]">
-                        {activeMember.bio}
-                      </p>
-                      {activeMember.skills.length > 0 && (
-                        <p className="mt-3 break-words font-mono text-[11px] font-medium text-[#111315]">
-                          {activeMember.skills.join(" · ")}
+                      {/* Centered Name, Role & Hover-Revealed Meta */}
+                      <div className="flex flex-1 flex-col items-center justify-start px-2 pt-4 text-center">
+                        <h3 className="w-full truncate text-base font-semibold tracking-tight text-[#111315] sm:text-[17px]">
+                          {member.name}
+                        </h3>
+                        <p className="mt-0.5 w-full truncate text-xs font-medium text-[#525860]">
+                          {member.role}
                         </p>
-                      )}
-                    </div>
-                  </motion.div>
 
-                  {/* 5-Card Batch Switcher + Member Step Controls */}
-                  {filteredMembers.length > 1 && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3 md:flex-col md:items-end md:justify-start md:pt-1">
-                      <div className="flex items-center gap-2.5">
-                        <span className="mr-1 font-mono text-xs text-[#525860]">
-                          {String(activeMemberIndex + 1).padStart(2, "0")} /{" "}
-                          {String(filteredMembers.length).padStart(2, "0")}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label="Previous team member"
-                          onClick={() => stepMember(-1)}
-                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#111315] transition-colors hover:border-[#111315] hover:bg-[#111315] hover:text-white"
+                        {/* Revealed cleanly below Role on hover / tap without changing outer card height */}
+                        <div
+                          className={`mt-3 w-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                            isFocused
+                              ? "translate-y-0 opacity-100"
+                              : "pointer-events-none translate-y-2 opacity-0 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100"
+                          }`}
                         >
-                          <ArrowLeft className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          aria-label="Next team member"
-                          onClick={() => stepMember(1)}
-                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#111315] transition-colors hover:border-[#111315] hover:bg-[#111315] hover:text-[#00EA6A]"
-                        >
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
+                          <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#111315] uppercase">
+                            <span
+                              className="h-1.5 w-1.5 shrink-0 rounded-full"
+                              style={{ backgroundColor: member.accent }}
+                            />
+                            <span>{member.badgeLabel || member.department}</span>
+                            <span className="text-[#868E96]">·</span>
+                            <span className="inline-flex items-center gap-0.5 font-normal text-[#525860]">
+                              <MapPin className="h-2.5 w-2.5 shrink-0" />
+                              {member.location}
+                            </span>
+                          </div>
 
-                      {pageCount > 1 && (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {Array.from({ length: pageCount }, (_, p) => {
-                            const startNum = String(p * MEMBERS_PER_PAGE + 1).padStart(2, "0")
-                            const endNum = String(
-                              Math.min((p + 1) * MEMBERS_PER_PAGE, filteredMembers.length)
-                            ).padStart(2, "0")
-                            const isCurrentPage = p === pageIndex
-                            return (
-                              <button
-                                key={`batch-${p}`}
-                                type="button"
-                                onClick={() => goToPage(p)}
-                                aria-label={`Show team members ${startNum} to ${endNum}`}
-                                className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition-colors ${
-                                  isCurrentPage
-                                    ? "bg-[#111315] text-[#00EA6A]"
-                                    : "border border-black/10 text-[#525860] hover:border-black/25 hover:text-[#111315]"
-                                }`}
-                              >
-                                {startNum}–{endNum}
-                              </button>
-                            )
-                          })}
+                          {member.skills.length > 0 && (
+                            <p className="mt-1.5 line-clamp-1 font-mono text-[10px] text-[#525860]">
+                              {member.skills.slice(0, 3).join(" · ")}
+                            </p>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </BlurFade>
+                      </div>
+                    </article>
+                  </BlurFade>
+                )
+              })}
+            </div>
           )}
         </div>
       </section>
