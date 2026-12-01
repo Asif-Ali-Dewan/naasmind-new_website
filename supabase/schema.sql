@@ -167,7 +167,7 @@ alter publication supabase_realtime add table public.team_members;
 
 insert into public.team_members (sort_order, slug, name, role, department, location, bio, skills, accent, accent_text)
 values
-  (1, 'asif-ali-dewan', 'Asif Ali Dewan', 'Founder & Managing Director', 'Leadership', 'Dhaka', 'Guides product strategy, studio vision, and multi-market client partnerships across mobile apps, SaaS platforms, and digital brands.', array['Product Vision','Client Strategy','Venture Building'], '#00D664', '#111315'),
+  (1, 'zahin-mahmud', 'Zahin Mahmud', 'Founder & Managing Director', 'Leadership', 'Dhaka', 'Guides product strategy, studio vision, and multi-market client partnerships across mobile apps, SaaS platforms, and digital brands.', array['Product Vision','Client Strategy','Venture Building'], '#00D664', '#111315'),
   (2, 'nayeem-ahmed', 'Md. Nayeem Ahmed', 'Lead Product & Interactive Engineer', 'Engineering', 'Dhaka', 'Architects high-speed React, TypeScript, and motion-driven web platforms with sharp attention to interaction craft and performance.', array['React & Next.js','TypeScript','Motion UI'], '#2563EB', '#FFFFFF'),
   (3, 'tanvir-hasan', 'Tanvir Hasan', 'Head of Mobile & Flutter', 'Engineering', 'Dhaka / Hybrid', 'Leads cross-platform iOS and Android development in Flutter, shipping resilient real-time consumer and mobility apps at 60fps.', array['Flutter & Dart','Realtime APIs','Mobile Architecture'], '#00D664', '#111315'),
   (4, 'farhana-rahman', 'Farhana Rahman', 'Principal UI/UX Designer', 'Design', 'Dhaka / Hybrid', 'Crafts intuitive user journeys, scalable Figma design systems, and clear interfaces for fintech, logistics, and SaaS teams.', array['Design Systems','Figma','UX Research'], '#2563EB', '#FFFFFF'),

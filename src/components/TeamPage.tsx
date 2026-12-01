@@ -38,8 +38,8 @@ const DEPARTMENTS: TeamDepartment[] = [
 
 const TEAM_MEMBERS: TeamMember[] = [
   {
-    id: "asif-ali-dewan",
-    name: "Asif Ali Dewan",
+    id: "zahin-mahmud",
+    name: "Zahin Mahmud",
     role: "Founder & Managing Director",
     department: "Leadership",
     location: "Dhaka",
