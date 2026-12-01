@@ -137,35 +137,12 @@ function HeroTextBlock({
       ? "#14161A"
       : "#F3F1EC"
   const subClass = isHeroLight ? "text-[#525860]" : "text-white/75"
-  const mutedClass = isHeroLight ? "text-[#868E96]" : "text-white/45"
-  const tagColor = isAccent
-    ? isHeroLight
-      ? "#14161A"
-      : "#F3F1EC"
-    : swingTextColor
   const slide = HERO_SERVICE_SLIDES[slideIndex] ?? HERO_SERVICE_SLIDES[0]
-  const slideNum = String(slideIndex + 1).padStart(2, "0")
-  const totalNum = String(HERO_SERVICE_SLIDES.length).padStart(2, "0")
 
   return (
     <div className="mx-auto max-w-5xl pb-24 text-center sm:pb-28">
-      <div className="inline-flex items-center justify-center gap-2.5 font-mono text-[11px] font-semibold tracking-[0.18em] uppercase sm:text-xs">
-        <span
-          className="h-2 w-2 rounded-full"
-          style={{ backgroundColor: swingTextColor }}
-          aria-hidden="true"
-        />
-        <span style={{ color: tagColor }}>
-          {slideNum} / {totalNum}
-        </span>
-        <span className={mutedClass} aria-hidden="true">
-          —
-        </span>
-        <span className={subClass}>Naasmind Studio</span>
-      </div>
-
       <h1
-        className="mt-5 text-[42px] leading-[0.94] font-extrabold tracking-[-0.048em] min-[400px]:text-5xl sm:text-7xl md:text-[84px] lg:text-[98px] xl:text-[110px]"
+        className="text-[44px] leading-[0.94] font-extrabold tracking-[-0.048em] min-[400px]:text-5xl sm:text-7xl md:text-[86px] lg:text-[102px] xl:text-[114px]"
         style={{ color: headingColor }}
       >
         {slide.line1}
@@ -174,29 +151,10 @@ function HeroTextBlock({
       </h1>
 
       <p
-        className={`mx-auto mt-6 max-w-2xl text-base leading-relaxed font-medium sm:mt-7 sm:text-lg md:text-[19px] ${subClass}`}
+        className={`mx-auto mt-6 max-w-2xl text-base leading-relaxed font-medium sm:mt-7 sm:text-lg md:text-[20px] ${subClass}`}
       >
         {slide.description}
       </p>
-
-      <div className="mt-6 flex items-center justify-center gap-3 sm:mt-7">
-        <span
-          className="hidden h-px w-6 sm:inline-block"
-          style={{ backgroundColor: tagColor, opacity: 0.4 }}
-          aria-hidden="true"
-        />
-        <p
-          className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase sm:text-xs"
-          style={{ color: tagColor }}
-        >
-          {slide.tags}
-        </p>
-        <span
-          className="hidden h-px w-6 sm:inline-block"
-          style={{ backgroundColor: tagColor, opacity: 0.4 }}
-          aria-hidden="true"
-        />
-      </div>
     </div>
   )
 }
@@ -352,33 +310,7 @@ export function HeroSection() {
             isHeroLight ? "text-[#525860]" : "text-white/75"
           }`}
         >
-          <span className="inline-flex items-center gap-2">
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ backgroundColor: swingTextColor }}
-              aria-hidden="true"
-            />
-            <span>Dhaka, Bangladesh · Global Remote</span>
-          </span>
-
-          <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-            {HERO_SERVICE_SLIDES.map((s, idx) => (
-              <span
-                key={s.line1}
-                className="h-[2px] rounded-full transition-all duration-300"
-                style={{
-                  width: idx === lightSlideIndex ? "24px" : "8px",
-                  backgroundColor:
-                    idx === lightSlideIndex
-                      ? swingTextColor
-                      : isHeroLight
-                        ? "rgba(17,19,21,0.16)"
-                        : "rgba(255,255,255,0.25)",
-                }}
-              />
-            ))}
-          </div>
-
+          <span>Dhaka, Bangladesh · Global Remote</span>
           <span
             className={`font-semibold tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}
           >
@@ -425,33 +357,7 @@ export function HeroSection() {
               isHeroLight ? "text-[#525860]" : "text-white/75"
             }`}
           >
-            <span className="inline-flex items-center gap-2">
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: swingTextColor }}
-                aria-hidden="true"
-              />
-              <span>Dhaka, Bangladesh · Global Remote</span>
-            </span>
-
-            <div className="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
-              {HERO_SERVICE_SLIDES.map((s, idx) => (
-                <span
-                  key={s.line1}
-                  className="h-[2px] rounded-full transition-all duration-300"
-                  style={{
-                    width: idx === accentSlideIndex ? "24px" : "8px",
-                    backgroundColor:
-                      idx === accentSlideIndex
-                        ? swingTextColor
-                        : isHeroLight
-                          ? "rgba(17,19,21,0.16)"
-                          : "rgba(255,255,255,0.25)",
-                  }}
-                />
-              ))}
-            </div>
-
+            <span>Dhaka, Bangladesh · Global Remote</span>
             <span
               className={`font-semibold tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}
             >
