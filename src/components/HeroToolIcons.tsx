@@ -7,18 +7,18 @@ export interface HeroToolDefinition {
 }
 
 export const HERO_TOOLS: readonly HeroToolDefinition[] = [
-  { id: "cursor", name: "Cursor", accent: "#111315" },
+  { id: "antigravity", name: "Antigravity", accent: "#4285F4" },
+  { id: "github", name: "GitHub", accent: "#111315" },
+  { id: "google", name: "Google", accent: "#4285F4" },
   { id: "claude", name: "Claude", accent: "#D97757" },
+  { id: "chatgpt", name: "ChatGPT", accent: "#10A37F" },
+  { id: "cursor", name: "Cursor", accent: "#111315" },
   { id: "figma", name: "Figma", accent: "#A259FF" },
   { id: "n8n", name: "n8n", accent: "#EA4B71" },
-  { id: "chatgpt", name: "ChatGPT", accent: "#10A37F" },
-  { id: "antigravity", name: "Antigravity", accent: "#4285F4" },
-  { id: "google", name: "Google", accent: "#4285F4" },
-  { id: "jenkins", name: "Jenkins", accent: "#D33833" },
-  { id: "github", name: "GitHub", accent: "#111315" },
-  { id: "gitlab", name: "GitLab", accent: "#FC6D26" },
   { id: "zapier", name: "Zapier", accent: "#FF4F00" },
   { id: "make", name: "Make", accent: "#6D00CC" },
+  { id: "gitlab", name: "GitLab", accent: "#FC6D26" },
+  { id: "jenkins", name: "Jenkins", accent: "#D33833" },
   { id: "bolt", name: "Bolt", accent: "#1389FD" },
   { id: "csharp", name: "C#", accent: "#6D28D9" },
   { id: "webflow", name: "Webflow", accent: "#146EF5" },
@@ -237,19 +237,19 @@ function renderToolPaths(toolId: string, ink: string) {
       return (
         <>
           <path
-            d="M12 2.6c-.7 0-1.3.42-1.7 1.18L4.2 17.9c-.42.98.35 1.98 1.4 1.78 1.7-.32 3.1-1.65 4.2-3.35 1.15-1.78 2.95-1.78 4.1 0 1.1 1.7 2.5 3.03 4.2 3.35 1.05.2 1.82-.8 1.4-1.78L13.7 3.78C13.3 3.02 12.7 2.6 12 2.6Z"
+            d="M12 2.4c-.75 0-1.4.45-1.8 1.25L4 18.1c-.45 1.02.36 2.08 1.46 1.86 1.8-.34 3.22-1.72 4.34-3.48 1.18-1.85 3.02-1.85 4.2 0 1.12 1.76 2.54 3.14 4.34 3.48 1.1.22 1.9-.84 1.46-1.86L13.8 3.65C13.4 2.85 12.75 2.4 12 2.4Z"
             fill="#4285F4"
           />
           <path
-            d="M12 2.6c-.45 0-.86.18-1.22.54l4.5 9.6c1.1 1.65 2.4 2.8 4 3.12L13.7 3.78C13.3 3.02 12.7 2.6 12 2.6Z"
+            d="M12 2.4c-.45 0-.86.18-1.22.54l4.52 9.65c1.1 1.65 2.42 2.85 4.04 3.18L13.8 3.65C13.4 2.85 12.75 2.4 12 2.4Z"
             fill="#00D664"
-            fillOpacity="0.85"
           />
           <path
-            d="M3.2 13.2c4.4-3.1 13.2-3.1 17.6 0"
+            d="M3.2 13.4c4.5-3.1 13.1-3.1 17.6 0"
             fill="none"
-            stroke="#FFFFFF"
-            strokeWidth="1.6"
+            stroke={ink}
+            strokeOpacity="0.85"
+            strokeWidth="1.5"
             strokeLinecap="round"
           />
         </>

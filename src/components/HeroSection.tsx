@@ -96,15 +96,15 @@ interface HeroServiceSlide {
 }
 
 export const HERO_GLASS_BUBBLE_CONFIG = {
-  desktopCount: 6,
+  desktopCount: 7,
   mobileCount: 4,
-  minRadius: 28,
-  maxRadius: 48,
-  mobileMinRadius: 22,
-  mobileMaxRadius: 34,
-  minSpeed: 20,
-  maxSpeed: 38,
-  popDurationSec: 0.42,
+  minRadius: 19,
+  maxRadius: 32,
+  mobileMinRadius: 16,
+  mobileMaxRadius: 25,
+  minSpeed: 28,
+  maxSpeed: 48,
+  popDurationSec: 0.4,
 } as const
 
 const FALLING_ICON_POOL_SIZE = 10
