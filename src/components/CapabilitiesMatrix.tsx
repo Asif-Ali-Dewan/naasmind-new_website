@@ -13,6 +13,7 @@ const CAPABILITIES = [
   { num: "06", title: "Artificial Intelligence (AI)", color: "#6366F1" },
   { num: "07", title: "SaaS & WordPress", color: "#059669" },
   { num: "08", title: "Digital Growth", color: "#00D664" },
+  { num: "09", title: "Web Development", color: "#146EF5" },
 ]
 
 export function CapabilitiesMatrix() {
