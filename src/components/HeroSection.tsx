@@ -6,44 +6,6 @@ import {
   HeroToolVector,
 } from "@/components/HeroToolIcons"
 
-function useLiveClock() {
-  const [time, setTime] = useState(() =>
-    new Date().toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    })
-  )
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setTime(
-        new Date().toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        })
-      )
-    }, 1000)
-    return () => clearInterval(id)
-  }, [])
-
-  return time
-}
-
-function StudioLiveClock({ isHeroLight }: { isHeroLight: boolean }) {
-  const liveTime = useLiveClock()
-  return (
-    <span
-      className={`font-semibold tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}
-    >
-      {liveTime}
-    </span>
-  )
-}
-
 /**
  * Darker-toned vectorized 4-piece Naasmind mark inside the hanging black square.
  */
@@ -688,21 +650,6 @@ export function HeroSection() {
         />
       </div>
 
-      <div
-        className={`relative z-10 mx-auto mt-6 w-full max-w-7xl border-t px-6 pt-5 lg:px-10 ${
-          isHeroLight ? "border-black/[0.08]" : "border-white/15"
-        }`}
-      >
-        <div
-          className={`flex flex-wrap items-center justify-between gap-4 font-mono text-xs ${
-            isHeroLight ? "text-[#525860]" : "text-white/75"
-          }`}
-        >
-          <span>Dhaka, Bangladesh · Global Remote</span>
-          <StudioLiveClock isHeroLight={isHeroLight} />
-        </div>
-      </div>
-
       {/* ==================== SYNCED ACCENT TEXT-COLOR WIPE LAYER (SAME BG) ==================== */}
       <div
         ref={accentLayerRef}
@@ -729,21 +676,6 @@ export function HeroSection() {
             swingTextColor={swingTextColor}
             slideIndex={accentSlideIndex}
           />
-        </div>
-
-        <div
-          className={`relative z-10 mx-auto mt-6 w-full max-w-7xl border-t px-6 pt-5 lg:px-10 ${
-            isHeroLight ? "border-black/[0.08]" : "border-white/15"
-          }`}
-        >
-          <div
-            className={`flex flex-wrap items-center justify-between gap-4 font-mono text-xs ${
-              isHeroLight ? "text-[#525860]" : "text-white/75"
-            }`}
-          >
-            <span>Dhaka, Bangladesh · Global Remote</span>
-            <StudioLiveClock isHeroLight={isHeroLight} />
-          </div>
         </div>
       </div>
 
