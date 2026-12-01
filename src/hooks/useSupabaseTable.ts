@@ -23,11 +23,13 @@ export function useSupabaseTable<Row, Item>({
 }: UseSupabaseTableOptions<Row, Item>) {
   const [items, setItems] = useState<Item[]>(fallbackData)
   const [loading, setLoading] = useState<boolean>(Boolean(supabase))
+  const [isLive, setIsLive] = useState<boolean>(false)
 
   useEffect(() => {
     const client = supabase
     if (!client) {
       setLoading(false)
+      setIsLive(false)
       return
     }
 
@@ -43,6 +45,7 @@ export function useSupabaseTable<Row, Item>({
       const { data, error } = await query
       if (!cancelled && !error && Array.isArray(data)) {
         setItems((data as Row[]).map(mapRow))
+        setIsLive(true)
       }
       if (!cancelled) {
         setLoading(false)
@@ -68,5 +71,5 @@ export function useSupabaseTable<Row, Item>({
     }
   }, [table, orderBy, filterColumn])
 
-  return { items, loading }
+  return { items, loading, isLive }
 }

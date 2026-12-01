@@ -134,19 +134,53 @@ values
   (10, 'video-content-creator', 'Social Media & Video Content Creator', 'Content', 'Dhaka', 'Full-time', 'Junior – Mid (1+ yrs)', 'Competitive · Studio Equipment', 'Produce short-form product reels, studio culture stories, and visual launch teasers that showcase our craft across social channels.', array['Script, shoot, and edit short-form product demos and behind-the-scenes studio reels.','Manage publishing calendars and community engagement across LinkedIn, Instagram, and X.','Partner with designers to keep every visual frame on-brand.'], array['1+ years creating engaging tech, design, or brand video content.','Proficiency in Premiere Pro, CapCut, or DaVinci Resolve plus basic motion graphics.','Strong sense of visual storytelling, pacing, and social trends.'], '#0891B2', '#FFFFFF')
 on conflict (slug) do nothing;
 
--- 7. TEAM MEMBERS TABLE (OUR TEAMS PAGE)
+-- 7. TEAM DEPARTMENTS (OUR TEAMS FILTER BAR) & TEAM MEMBERS TABLES
+create table if not exists public.team_departments (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  slug text unique not null,
+  name text unique not null,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_team_departments_active_order
+  on public.team_departments (is_active, sort_order);
+
+alter table public.team_departments enable row level security;
+
+drop policy if exists "Public read team_departments" on public.team_departments;
+create policy "Public read team_departments"
+  on public.team_departments for select
+  using (is_active = true);
+
+alter publication supabase_realtime add table public.team_departments;
+
+insert into public.team_departments (sort_order, slug, name)
+values
+  (1, 'leadership', 'Leadership'),
+  (2, 'design', 'Design'),
+  (3, 'engineering', 'Engineering'),
+  (4, 'product', 'Product'),
+  (5, 'motion-3d', 'Motion & 3D')
+on conflict (slug) do nothing;
+
 create table if not exists public.team_members (
   id uuid primary key default gen_random_uuid(),
   sort_order int not null default 0,
   slug text unique not null,
   name text not null,
   role text not null,
-  department text not null check (department in ('Leadership', 'Design', 'Engineering', 'Product', 'Motion & 3D')),
+  department text not null,
+  badge_label text,
   location text not null default 'Dhaka',
+  experience_label text,
   bio text not null,
   skills text[] not null default '{}',
   avatar_url text,
   linkedin_url text,
+  portfolio_url text,
+  email text,
   accent text not null default '#00D664',
   accent_text text not null default '#111315',
   is_published boolean not null default true,
