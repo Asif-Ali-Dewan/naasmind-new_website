@@ -21,7 +21,8 @@ export function CapabilitiesMatrix() {
 
   return (
     <section
-      className="py-24 transition-colors duration-300 md:py-32"
+      id="services"
+      className="scroll-mt-20 py-24 transition-colors duration-300 md:py-32"
       style={{ backgroundColor: colors.capabilities }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">

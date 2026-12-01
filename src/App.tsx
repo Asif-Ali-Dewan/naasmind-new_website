@@ -48,6 +48,11 @@ function AppContent() {
       setActivePage(next)
       if (next !== "home") {
         window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
+      } else if (window.location.hash.length > 1) {
+        const targetId = window.location.hash.slice(1)
+        requestAnimationFrame(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" })
+        })
       }
     }
     window.addEventListener("hashchange", onHashChange)

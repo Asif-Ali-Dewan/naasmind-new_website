@@ -62,8 +62,8 @@ export function Navbar() {
           <a href="#projects" className="transition-colors hover:text-[#111315]">
             Products
           </a>
-          <a href="#bento" className="transition-colors hover:text-[#111315]">
-            Capabilities
+          <a href="#services" className="transition-colors hover:text-[#111315]">
+            Service
           </a>
           <a href="#contact" className="transition-colors hover:text-[#111315]">
             Contact
