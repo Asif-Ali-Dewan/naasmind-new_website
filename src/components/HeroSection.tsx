@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react"
 import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
+import { HERO_TOOLS, HeroToolIconSymbols } from "@/components/HeroToolIcons"
 
 function useLiveClock() {
   const [time, setTime] = useState(() =>
@@ -82,14 +83,16 @@ interface HeroServiceSlide {
 export const HERO_GLASS_BUBBLE_CONFIG = {
   desktopCount: 6,
   mobileCount: 4,
-  minRadius: 24,
+  minRadius: 28,
   maxRadius: 48,
-  mobileMinRadius: 18,
-  mobileMaxRadius: 32,
+  mobileMinRadius: 22,
+  mobileMaxRadius: 34,
   minSpeed: 20,
   maxSpeed: 38,
   popDurationSec: 0.42,
 } as const
+
+const FALLING_ICON_POOL_SIZE = 10
 
 interface VectorGlassBubble {
   x: number
@@ -101,6 +104,7 @@ interface VectorGlassBubble {
   swayFreq: number
   phase: number
   paletteIdx: number
+  toolId: string
   active: boolean
   popping: boolean
   popProgress: number
@@ -109,6 +113,25 @@ interface VectorGlassBubble {
     speed: number
     size: number
   }>
+}
+
+interface FallingToolIcon {
+  active: boolean
+  toolId: string
+  x: number
+  y: number
+  scale: number
+  vx: number
+  vy: number
+  rot: number
+  spin: number
+}
+
+function setSvgUseHref(el: SVGUseElement | null, toolId: string) {
+  if (!el) return
+  const ref = `#tool-icon-${toolId}`
+  el.setAttribute("href", ref)
+  el.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", ref)
 }
 
 const VECTOR_BUBBLE_PALETTES = [
@@ -145,7 +168,8 @@ function spawnVectorBubble(
   totalSlots: number,
   w: number,
   h: number,
-  spawnAtBottom: boolean
+  spawnAtBottom: boolean,
+  toolId: string
 ): VectorGlassBubble {
   const isCompact = w < 640
   const minR = isCompact
@@ -177,6 +201,7 @@ function spawnVectorBubble(
     swayFreq: 0.65 + Math.random() * 0.65,
     phase: Math.random() * Math.PI * 2,
     paletteIdx: slotIndex % VECTOR_BUBBLE_PALETTES.length,
+    toolId,
     active: true,
     popping: false,
     popProgress: 0,
@@ -286,10 +311,13 @@ export function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const bubblesSvgRef = useRef<SVGSVGElement>(null)
   const orbGroupRefs = useRef<(SVGGElement | null)[]>([])
+  const orbIconUseRefs = useRef<(SVGUseElement | null)[]>([])
   const popGroupRefs = useRef<(SVGGElement | null)[]>([])
   const popRingOuterRefs = useRef<(SVGCircleElement | null)[]>([])
   const popRingInnerRefs = useRef<(SVGCircleElement | null)[]>([])
   const dropletRefs = useRef<(SVGCircleElement | null)[][]>([])
+  const fallingGroupRefs = useRef<(SVGGElement | null)[]>([])
+  const fallingIconUseRefs = useRef<(SVGUseElement | null)[]>([])
   const accentLayerRef = useRef<HTMLDivElement>(null)
   const pendulumArmRef = useRef<HTMLDivElement>(null)
   const geomRef = useRef({
@@ -308,6 +336,26 @@ export function HeroSection() {
 
     const totalSlots = HERO_GLASS_BUBBLE_CONFIG.desktopCount
     const bubbles: VectorGlassBubble[] = []
+    const fallingIcons: FallingToolIcon[] = Array.from(
+      { length: FALLING_ICON_POOL_SIZE },
+      () => ({
+        active: false,
+        toolId: HERO_TOOLS[0].id,
+        x: 0,
+        y: 0,
+        scale: 1,
+        vx: 0,
+        vy: 0,
+        rot: 0,
+        spin: 0,
+      })
+    )
+    let toolCursor = 0
+    const nextToolId = () => {
+      const id = HERO_TOOLS[toolCursor % HERO_TOOLS.length].id
+      toolCursor += 1
+      return id
+    }
 
     const updateGeometry = () => {
       const rect = section.getBoundingClientRect()
@@ -340,7 +388,9 @@ export function HeroSection() {
 
       if (bubbles.length === 0) {
         for (let i = 0; i < totalSlots; i++) {
-          bubbles.push(spawnVectorBubble(i, totalSlots, w, h, false))
+          const toolId = nextToolId()
+          bubbles.push(spawnVectorBubble(i, totalSlots, w, h, false, toolId))
+          setSvgUseHref(orbIconUseRefs.current[i], toolId)
         }
       }
     }
@@ -427,7 +477,9 @@ export function HeroSection() {
           b.vy *= 0.94
 
           if (b.popProgress >= 1) {
-            bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true)
+            const toolId = nextToolId()
+            bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true, toolId)
+            setSvgUseHref(orbIconUseRefs.current[i], toolId)
             if (popEl) popEl.setAttribute("opacity", "0")
             continue
           }
@@ -473,7 +525,9 @@ export function HeroSection() {
         }
 
         if (b.y < -b.r - 24) {
-          bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true)
+          const toolId = nextToolId()
+          bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true, toolId)
+          setSvgUseHref(orbIconUseRefs.current[i], toolId)
           continue
         }
 
@@ -503,8 +557,25 @@ export function HeroSection() {
         if (hitsRope || hitsClasp || hitsLogoBox) {
           b.popping = true
           b.popProgress = 0
-          b.vx = Math.max(-130, Math.min(130, omega * along * 0.14))
+          const strikeVx = Math.max(-130, Math.min(130, omega * along * 0.14))
+          b.vx = strikeVx
           b.vy *= 0.45
+
+          // Release the tool icon from inside the popped bubble so it falls under gravity
+          const freeIdx = fallingIcons.findIndex((f) => !f.active)
+          if (freeIdx !== -1) {
+            const slot = fallingIcons[freeIdx]
+            slot.active = true
+            slot.toolId = b.toolId
+            slot.x = b.x
+            slot.y = b.y
+            slot.scale = (b.r / 100) * 1.05
+            slot.vx = strikeVx * 0.72 + (Math.random() - 0.5) * 28
+            slot.vy = -42
+            slot.rot = Math.sin(timeSec * b.swayFreq + b.phase) * 6
+            slot.spin = (strikeVx >= 0 ? 1 : -1) * (55 + Math.random() * 85)
+            setSvgUseHref(fallingIconUseRefs.current[freeIdx], b.toolId)
+          }
         }
 
         // Subtle 3D breathing & tilt deformation
@@ -521,6 +592,37 @@ export function HeroSection() {
           )
           orbEl.setAttribute("opacity", "1")
         }
+      }
+
+      // Gravity physics for icons released from popped bubbles
+      const GRAVITY = 560
+      for (let fIdx = 0; fIdx < fallingIcons.length; fIdx++) {
+        const f = fallingIcons[fIdx]
+        const fEl = fallingGroupRefs.current[fIdx]
+        if (!fEl) continue
+
+        if (!f.active) {
+          fEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        f.vy += GRAVITY * dt
+        f.x += f.vx * dt
+        f.y += f.vy * dt
+        f.rot += f.spin * dt
+
+        const fadeDist = Math.max(0, Math.min(1, (h + 20 - f.y) / 80))
+        if (f.y > h + 40 || fadeDist <= 0.01) {
+          f.active = false
+          fEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        fEl.setAttribute(
+          "transform",
+          `translate(${f.x.toFixed(2)} ${f.y.toFixed(2)}) rotate(${f.rot.toFixed(1)}) scale(${f.scale.toFixed(4)})`
+        )
+        fEl.setAttribute("opacity", fadeDist.toFixed(3))
       }
 
       rafId = requestAnimationFrame(tick)
@@ -695,6 +797,9 @@ export function HeroSection() {
               </linearGradient>
             </Fragment>
           ))}
+
+          {/* Customizable pure-vector tool/tech-stack icons */}
+          <HeroToolIconSymbols isLight={isHeroLight} />
         </defs>
 
         {Array.from({ length: HERO_GLASS_BUBBLE_CONFIG.desktopCount }, (_, idx) => {
@@ -737,6 +842,27 @@ export function HeroSection() {
                   strokeOpacity={isHeroLight ? "0.08" : "0.18"}
                   strokeWidth="1.5"
                 />
+
+                {/* Tech-Stack Tool Vector Icon Suspended Inside the 3D Glass Orb */}
+                <g opacity="0.94">
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="56"
+                    fill="#FFFFFF"
+                    fillOpacity={isHeroLight ? "0.42" : "0.14"}
+                  />
+                  <use
+                    ref={(el) => {
+                      orbIconUseRefs.current[idx] = el
+                    }}
+                    href={`#tool-icon-${HERO_TOOLS[idx % HERO_TOOLS.length].id}`}
+                    x="-44"
+                    y="-44"
+                    width="88"
+                    height="88"
+                  />
+                </g>
 
                 {/* Curved upper-left 3D glossy reflection crescent */}
                 <path
@@ -817,6 +943,38 @@ export function HeroSection() {
             </g>
           )
         })}
+
+        {/* Falling Tech-Stack Vector Icons Released When Bubbles Pop */}
+        {Array.from({ length: FALLING_ICON_POOL_SIZE }, (_, fIdx) => (
+          <g
+            key={`falling-icon-slot-${fIdx}`}
+            ref={(el) => {
+              fallingGroupRefs.current[fIdx] = el
+            }}
+            opacity="0"
+          >
+            <circle
+              cx="0"
+              cy="0"
+              r="54"
+              fill="#FFFFFF"
+              fillOpacity={isHeroLight ? "0.75" : "0.18"}
+              stroke={isHeroLight ? "#111315" : "#FFFFFF"}
+              strokeOpacity="0.08"
+              strokeWidth="2"
+            />
+            <use
+              ref={(el) => {
+                fallingIconUseRefs.current[fIdx] = el
+              }}
+              href={`#tool-icon-${HERO_TOOLS[0].id}`}
+              x="-42"
+              y="-42"
+              width="84"
+              height="84"
+            />
+          </g>
+        ))}
       </svg>
 
       {/* ==================== CONTINUOUS SLIM BRAIDED ROPE & BLACK LOGO BOX ==================== */}
