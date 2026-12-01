@@ -159,12 +159,12 @@ export function ImpactSection() {
               <motion.div
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
-                className="surface-card flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-left text-[#111315] transition-colors duration-200 hover:bg-[#FDE047]"
+                className="surface-card group flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-left text-[#111315] transition-colors duration-200 hover:bg-[#146EF5] hover:text-white"
               >
                 <p className="text-sm leading-relaxed font-medium">
                   &ldquo;{t.quote}&rdquo;
                 </p>
-                <div className="mt-6 border-t border-black/10 pt-4">
+                <div className="mt-6 border-t border-black/10 pt-4 transition-colors duration-200 group-hover:border-white/20">
                   <div className="text-sm font-semibold">{t.name}</div>
                   <div className="text-xs opacity-75">{t.role}</div>
                 </div>
