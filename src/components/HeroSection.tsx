@@ -710,63 +710,58 @@ export function HeroSection() {
       >
         <defs>
           <radialGradient id="glass-orb-depth-shadow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.14" : "0.38"} />
-            <stop offset="62%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.05" : "0.14"} />
+            <stop offset="0%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.05" : "0.18"} />
+            <stop offset="65%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.015" : "0.06"} />
             <stop offset="100%" stopColor="#0B0D0F" stopOpacity="0" />
           </radialGradient>
 
           <linearGradient id="glass-specular-fade" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
-            <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.48" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+            <stop offset="65%" stopColor="#FFFFFF" stopOpacity="0.35" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
 
-          {/* Realistic monochrome studio 3D glass sphere body shading */}
+          {/* Clean crystal-clear monochrome glass body */}
           <radialGradient
             id="glass-body-mono"
             cx="50%"
             cy="50%"
             r="50%"
-            fx="29%"
-            fy="25%"
+            fx="30%"
+            fy="24%"
           >
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
-            <stop offset="18%" stopColor="#FFFFFF" stopOpacity="0.32" />
-            <stop offset="54%" stopColor="#FFFFFF" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
+            <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.06" />
+            <stop offset="68%" stopColor="#FFFFFF" stopOpacity="0" />
             <stop
-              offset="79%"
-              stopColor={isHeroLight ? "#14161A" : "#E2E8F0"}
-              stopOpacity={isHeroLight ? "0.09" : "0.08"}
+              offset="90%"
+              stopColor={isHeroLight ? "#64748B" : "#CBD5E1"}
+              stopOpacity={isHeroLight ? "0.07" : "0.09"}
             />
-            <stop
-              offset="93%"
-              stopColor={isHeroLight ? "#111315" : "#FFFFFF"}
-              stopOpacity={isHeroLight ? "0.24" : "0.28"}
-            />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.86" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity={isHeroLight ? "0.42" : "0.34"} />
           </radialGradient>
 
-          {/* Monochrome Fresnel rim light & shadow transition */}
+          {/* Subtle clean monochrome glass contour rim */}
           <linearGradient id="glass-rim-mono" x1="14%" y1="10%" x2="86%" y2="90%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
             <stop
-              offset="38%"
-              stopColor={isHeroLight ? "#64748B" : "#CBD5E1"}
-              stopOpacity="0.44"
+              offset="40%"
+              stopColor={isHeroLight ? "#94A3B8" : "#CBD5E1"}
+              stopOpacity="0.38"
             />
             <stop
               offset="74%"
-              stopColor={isHeroLight ? "#111315" : "#64748B"}
-              stopOpacity={isHeroLight ? "0.34" : "0.38"}
+              stopColor={isHeroLight ? "#475569" : "#94A3B8"}
+              stopOpacity={isHeroLight ? "0.24" : "0.26"}
             />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.72" />
           </linearGradient>
 
-          {/* Subtle bottom-right studio bounce caustic */}
+          {/* Delicate bottom-right glass bounce */}
           <linearGradient id="glass-caustic-mono" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-            <stop offset="48%" stopColor="#E2E8F0" stopOpacity="0.58" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.72" />
           </linearGradient>
 
           {/* Customizable pure-vector tool/tech-stack icons */}
@@ -775,99 +770,60 @@ export function HeroSection() {
 
         {Array.from({ length: HERO_GLASS_BUBBLE_CONFIG.desktopCount }, (_, idx) => (
           <g key={`glass-slot-${idx}`}>
-            {/* Floating 3D Monochrome Glass Orb (100-unit local sphere space) */}
+            {/* Floating Clear Monochrome Glass Orb (100-unit local sphere space) */}
             <g
               ref={(el) => {
                 orbGroupRefs.current[idx] = el
               }}
               opacity="0"
             >
-              {/* Soft directional 3D studio drop shadow */}
+              {/* Whisper-soft depth shadow */}
               <ellipse
-                cx="15"
-                cy="27"
+                cx="10"
+                cy="18"
                 rx="98"
-                ry="90"
+                ry="92"
                 fill="url(#glass-orb-depth-shadow)"
               />
 
-              {/* Clear 3D refractive glass sphere body + Fresnel rim */}
+              {/* Clear glass sphere body + single crisp contour rim */}
               <circle
                 cx="0"
                 cy="0"
                 r="100"
                 fill="url(#glass-body-mono)"
                 stroke="url(#glass-rim-mono)"
-                strokeWidth="3.2"
+                strokeWidth="2"
               />
 
-              {/* Crisp inner edge thickness contour */}
-              <circle
-                cx="0"
-                cy="0"
-                r="95.5"
-                fill="none"
-                stroke={isHeroLight ? "#111315" : "#FFFFFF"}
-                strokeOpacity={isHeroLight ? "0.14" : "0.22"}
-                strokeWidth="1.4"
+              {/* Tech-Stack Tool Vector Icon Cleanly Suspended Inside */}
+              <use
+                ref={(el) => {
+                  orbIconUseRefs.current[idx] = el
+                }}
+                href={`#tool-icon-${HERO_TOOLS[idx % HERO_TOOLS.length].id}`}
+                x="-46"
+                y="-46"
+                width="92"
+                height="92"
               />
 
-              {/* Tech-Stack Tool Vector Icon Suspended Inside the 3D Glass Orb */}
-              <g opacity="0.92">
-                <circle
-                  cx="0"
-                  cy="0"
-                  r="55"
-                  fill="#FFFFFF"
-                  fillOpacity={isHeroLight ? "0.48" : "0.15"}
-                />
-                <use
-                  ref={(el) => {
-                    orbIconUseRefs.current[idx] = el
-                  }}
-                  href={`#tool-icon-${HERO_TOOLS[idx % HERO_TOOLS.length].id}`}
-                  x="-43"
-                  y="-43"
-                  width="86"
-                  height="86"
-                />
-              </g>
-
-              {/* Softbox curved studio light reflection crescent */}
+              {/* Delicate upper-left curved glass highlight + pinpoint glint */}
               <path
-                d="M -69 -23 C -63 -62, -26 -83, 18 -78 C -16 -64, -44 -42, -52 -9 Z"
-                fill="url(#glass-specular-fade)"
-              />
-
-              {/* Sharp glossy oval highlight + pinpoint studio glints */}
-              <ellipse
-                cx="-40"
-                cy="-46"
-                rx="24"
-                ry="10.5"
-                transform="rotate(-36 -40 -46)"
-                fill="#FFFFFF"
-                fillOpacity="0.95"
-              />
-              <circle cx="-58" cy="-14" r="6" fill="#FFFFFF" fillOpacity="0.84" />
-              <circle cx="48" cy="-58" r="4.5" fill="#FFFFFF" fillOpacity="0.6" />
-
-              {/* Subtle lower-left glass edge rim bounce */}
-              <path
-                d="M -82 14 A 84 84 0 0 0 -16 82"
+                d="M -64 -24 A 68 68 0 0 1 -16 -66"
                 fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity={isHeroLight ? "0.42" : "0.28"}
-                strokeWidth="3.5"
+                stroke="url(#glass-specular-fade)"
+                strokeWidth="5.5"
                 strokeLinecap="round"
               />
+              <circle cx="-67" cy="-10" r="3.2" fill="#FFFFFF" fillOpacity="0.78" />
 
-              {/* Bottom-right internal caustic light focus */}
+              {/* Subtle lower-right edge bounce */}
               <path
-                d="M 16 82 A 84 84 0 0 0 82 16"
+                d="M 28 84 A 88 88 0 0 0 84 28"
                 fill="none"
                 stroke="url(#glass-caustic-mono)"
-                strokeWidth="9"
+                strokeWidth="3.5"
                 strokeLinecap="round"
               />
             </g>
@@ -932,25 +888,15 @@ export function HeroSection() {
             }}
             opacity="0"
           >
-            <circle
-              cx="0"
-              cy="0"
-              r="54"
-              fill="#FFFFFF"
-              fillOpacity={isHeroLight ? "0.75" : "0.18"}
-              stroke={isHeroLight ? "#111315" : "#FFFFFF"}
-              strokeOpacity="0.08"
-              strokeWidth="2"
-            />
             <use
               ref={(el) => {
                 fallingIconUseRefs.current[fIdx] = el
               }}
               href={`#tool-icon-${HERO_TOOLS[0].id}`}
-              x="-42"
-              y="-42"
-              width="84"
-              height="84"
+              x="-46"
+              y="-46"
+              width="92"
+              height="92"
             />
           </g>
         ))}
