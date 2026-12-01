@@ -43,6 +43,9 @@ export function useSupabaseTable<Row, Item>({
       }
 
       const { data, error } = await query
+      if (error && !cancelled) {
+        console.warn(`[Supabase] Failed loading "${table}": ${error.message}`)
+      }
       if (!cancelled && !error && Array.isArray(data)) {
         setItems((data as Row[]).map(mapRow))
         setIsLive(true)
@@ -54,8 +57,9 @@ export function useSupabaseTable<Row, Item>({
 
     fetchRows()
 
+    const channelId = `realtime-${table}-${Math.random().toString(36).slice(2, 10)}`
     const channel = client
-      .channel(`realtime-${table}`)
+      .channel(channelId)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table },
@@ -63,10 +67,34 @@ export function useSupabaseTable<Row, Item>({
           fetchRows()
         }
       )
-      .subscribe()
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED" && !cancelled) {
+          fetchRows()
+        }
+      })
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        fetchRows()
+      }
+    }
+
+    window.addEventListener("focus", handleVisibilityOrFocus)
+    window.addEventListener("online", fetchRows)
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus)
+
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        fetchRows()
+      }
+    }, 15_000)
 
     return () => {
       cancelled = true
+      window.removeEventListener("focus", handleVisibilityOrFocus)
+      window.removeEventListener("online", fetchRows)
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus)
+      window.clearInterval(pollTimer)
       client.removeChannel(channel)
     }
   }, [table, orderBy, filterColumn])
