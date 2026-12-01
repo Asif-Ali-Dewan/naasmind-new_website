@@ -51,7 +51,7 @@ export function ScrollRevealStory() {
               <span key={i} className="inline-flex items-center">
                 <Word word={word} progress={scrollYProgress} range={[start, end]} />
                 {i === 6 && (
-                  <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#111315] text-white">
+                  <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#6366F1] text-white">
                     <Asterisk className="h-4 w-4" />
                   </span>
                 )}
