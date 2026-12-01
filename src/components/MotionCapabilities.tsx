@@ -35,11 +35,11 @@ const PILLARS: PillarCard[] = [
     description:
       "Every screen is shaped for fast comprehension across mobile, desktop, and interactive 3D moments.",
     capability: "Mobile & Web · Motion",
-    surface: "#00D664",
-    text: "#111315",
-    muted: "#0C3B24",
-    accent: "#111315",
-    border: "#00C25B",
+    surface: "#146EF5",
+    text: "#FFFFFF",
+    muted: "#DBEAFE",
+    accent: "#FFFFFF",
+    border: "#115CD0",
   },
   {
     label: "Growth",
