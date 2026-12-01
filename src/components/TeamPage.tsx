@@ -220,7 +220,11 @@ function mapTeamMemberRow(row: TeamMemberRow): TeamMember {
 }
 
 function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/)
+  const cleaned = name
+    .trim()
+    .split(/\s+/)
+    .filter((p) => !/^(md|dr|mr|ms|mrs)\.?$/i.test(p))
+  const parts = cleaned.length > 0 ? cleaned : name.trim().split(/\s+/)
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
   return `${parts[0][0] ?? ""}${parts[parts.length - 1][0] ?? ""}`.toUpperCase()
 }
@@ -626,66 +630,36 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
           })}
         </div>
 
-        {/* Clean Portrait-First Editorial Member Grid */}
+        {/* Aligned Uniform Team Member Grid */}
         {filteredMembers.length === 0 ? (
           <div className="surface-card rounded-3xl bg-white p-10 text-center text-sm text-[#525860]">
             No published team members match the{" "}
             <span className="font-semibold text-[#111315]">{selectedDept}</span> filter yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {filteredMembers.map((member, idx) => (
-              <BlurFade key={member.id} delay={(idx % 8) * 0.04}>
-                <article className="group flex h-full flex-col justify-between">
+              <BlurFade key={member.id} delay={(idx % 8) * 0.04} className="h-full">
+                <article className="surface-card group flex h-full flex-col justify-between rounded-3xl bg-white p-5 transition-transform duration-200 hover:-translate-y-1">
                   <div>
-                    {/* Top Identity Header */}
-                    <div className="mb-3 flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-base font-semibold tracking-tight text-[#111315]">
-                          {member.name}
-                        </h3>
-                        <p className="text-xs font-medium text-[#525860]">{member.role}</p>
-                      </div>
-                      <span
-                        className="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase"
-                        style={{
-                          backgroundColor: member.accent,
-                          color: member.accentText,
-                        }}
-                      >
-                        {member.badgeLabel || member.department}
-                      </span>
-                    </div>
-
-                    {/* Portrait / Monolith Visual Frame */}
-                    <div className="surface-card relative aspect-[4/4.3] w-full overflow-hidden rounded-2xl bg-[#ECECE7]">
+                    {/* Uniform Top Visual Frame (aligned across every card in row) */}
+                    <div
+                      className="relative aspect-[4/3.1] w-full overflow-hidden rounded-2xl"
+                      style={{
+                        backgroundColor: member.avatarUrl ? "#F6F8F7" : `${member.accent}14`,
+                      }}
+                    >
                       {member.avatarUrl ? (
                         <img
                           src={member.avatarUrl}
                           alt={member.name}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <div className="relative flex h-full w-full flex-col items-center justify-between p-5 transition-transform duration-300 group-hover:scale-[1.02]">
-                          {/* Subtle Architectural Grid Backdrop */}
+                        <div className="relative flex h-full w-full items-center justify-center">
+                          {/* Subtle Editorial Center Portrait Emblem */}
                           <div
-                            className="pointer-events-none absolute inset-0 opacity-45"
-                            style={{
-                              backgroundImage:
-                                "linear-gradient(to right, rgba(17,19,21,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.05) 1px, transparent 1px)",
-                              backgroundSize: "24px 24px",
-                            }}
-                          />
-                          <div className="relative z-10 flex w-full items-center justify-between font-mono text-[10px] text-[#525860]">
-                            <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
-                              {member.location}
-                            </span>
-                            {member.experienceLabel && <span>{member.experienceLabel}</span>}
-                          </div>
-
-                          <div
-                            className="relative z-10 flex h-24 w-24 items-center justify-center rounded-3xl font-mono text-2xl font-bold tracking-tight shadow-sm transition-transform duration-300 group-hover:-translate-y-1"
+                            className="flex h-16 w-16 items-center justify-center rounded-2xl font-mono text-lg font-bold tracking-tight shadow-xs transition-transform duration-300 group-hover:scale-105"
                             style={{
                               backgroundColor: member.accent,
                               color: member.accentText,
@@ -693,25 +667,55 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                           >
                             {getInitials(member.name)}
                           </div>
-
-                          <div className="relative z-10 w-full text-center font-mono text-[10px] tracking-wider text-[#525860] uppercase">
-                            {member.role}
-                          </div>
                         </div>
                       )}
+
+                      {/* Aligned Top Corner Metadata Badges */}
+                      <div className="pointer-events-none absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                        <span
+                          className="rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide uppercase shadow-2xs"
+                          style={{
+                            backgroundColor: member.accent,
+                            color: member.accentText,
+                          }}
+                        >
+                          {member.badgeLabel || member.department}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315] backdrop-blur-xs">
+                          <MapPin className="h-2.5 w-2.5 shrink-0" />
+                          {member.location}
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Member Bio Controlled via Supabase */}
-                    <p className="mt-3.5 text-xs leading-relaxed text-[#525860]">{member.bio}</p>
+                    {/* Fixed-Rhythm Identity & Bio */}
+                    <div className="mt-4">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h3 className="truncate text-base font-semibold tracking-tight text-[#111315]">
+                          {member.name}
+                        </h3>
+                        {member.experienceLabel && (
+                          <span className="shrink-0 font-mono text-[10px] font-medium text-[#868E96]">
+                            {member.experienceLabel}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 min-h-[2.1rem] text-xs leading-snug font-medium text-[#525860]">
+                        {member.role}
+                      </p>
+                      <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#525860]">
+                        {member.bio}
+                      </p>
+                    </div>
                   </div>
 
-                  {/* Skills & Optional Social/Contact Row */}
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
-                    <div className="flex flex-wrap gap-1">
-                      {member.skills.map((skill) => (
+                  {/* Aligned Bottom Skills & Actions Footer */}
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {member.skills.slice(0, 3).map((skill) => (
                         <span
                           key={skill}
-                          className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111315] shadow-2xs ring-1 ring-black/[0.06]"
+                          className="rounded-full bg-[#F6F8F7] px-2.5 py-1 font-mono text-[10px] font-medium text-[#111315]"
                         >
                           {skill}
                         </span>
@@ -719,12 +723,12 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                     </div>
 
                     {(member.email || member.portfolioUrl || member.linkedinUrl) && (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex shrink-0 items-center gap-1">
                         {member.email && (
                           <a
                             href={`mailto:${member.email}`}
                             aria-label={`Email ${member.name}`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#111315] ring-1 ring-black/10 transition-colors hover:bg-[#111315] hover:text-white"
+                            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
                           >
                             <Mail className="h-3 w-3" />
                           </a>
@@ -735,7 +739,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                             target="_blank"
                             rel="noreferrer"
                             aria-label={`${member.name} portfolio`}
-                            className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#111315] ring-1 ring-black/10 transition-colors hover:bg-[#111315] hover:text-white"
+                            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F6F8F7] text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
                           >
                             <Globe className="h-3 w-3" />
                           </a>
