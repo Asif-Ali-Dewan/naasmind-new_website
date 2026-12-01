@@ -7,29 +7,32 @@ export interface HeroToolDefinition {
 }
 
 export const HERO_TOOLS: readonly HeroToolDefinition[] = [
+  { id: "docker", name: "Docker", accent: "#2496ED" },
+  { id: "gemini", name: "Gemini", accent: "#4285F4" },
+  { id: "claude", name: "Claude AI", accent: "#D97757" },
+  { id: "kubernetes", name: "Kubernetes", accent: "#326CE5" },
+  { id: "chatgpt", name: "ChatGPT", accent: "#10A37F" },
+  { id: "figma", name: "Figma", accent: "#A259FF" },
   { id: "zapier", name: "Zapier", accent: "#FF4F00" },
   { id: "make", name: "Make", accent: "#8B5CF6" },
-  { id: "kintone", name: "Kintone", accent: "#F59E0B" },
-  { id: "albato", name: "Albato", accent: "#6366F1" },
+  { id: "n8n", name: "n8n", accent: "#EA4B71" },
+  { id: "webflow", name: "Webflow", accent: "#146EF5" },
   { id: "gitlab", name: "GitLab", accent: "#FC6D26" },
   { id: "jenkins", name: "Jenkins", accent: "#D33833" },
-  { id: "bolt", name: "Bolt", accent: "#146EF5" },
+  { id: "blender", name: "Blender", accent: "#EA7600" },
+  { id: "laravel", name: "Laravel", accent: "#FF2D20" },
   { id: "aws-cloud9", name: "AWS Cloud9", accent: "#2563EB" },
-  { id: "webflow", name: "Webflow", accent: "#146EF5" },
-  { id: "figma", name: "Figma", accent: "#A259FF" },
+  { id: "kintone", name: "Kintone", accent: "#F59E0B" },
+  { id: "albato", name: "Albato", accent: "#6366F1" },
+  { id: "bolt", name: "Bolt", accent: "#146EF5" },
   { id: "bubble", name: "Bubble", accent: "#1D4ED8" },
   { id: "php", name: "PHP", accent: "#777BB4" },
-  { id: "claude", name: "Claude", accent: "#D97757" },
-  { id: "chatgpt", name: "ChatGPT", accent: "#10A37F" },
   { id: "ruby", name: "Ruby", accent: "#CC342D" },
   { id: "unity", name: "Unity", accent: "#111315" },
-  { id: "laravel", name: "Laravel", accent: "#FF2D20" },
-  { id: "n8n", name: "n8n", accent: "#EA4B71" },
-  { id: "blender", name: "Blender", accent: "#EA7600" },
 ] as const
 
 /**
- * Pure customizable SVG <symbol> definitions for all 19 Hero bubble tools.
+ * Pure customizable SVG <symbol> definitions for all Hero bubble tools.
  * Each symbol uses a normalized 64x64 viewBox so it scales cleanly inside the
  * 3D glass orbs and while falling after a bubble pop.
  */
@@ -258,6 +261,54 @@ export function HeroToolIconSymbols({ isLight }: { isLight: boolean }) {
         />
         <circle cx="36" cy="33" r="10.5" fill="#FFFFFF" />
         <circle cx="36" cy="33" r="6.5" fill="#265787" />
+      </symbol>
+
+      {/* Docker */}
+      <symbol id="tool-icon-docker" viewBox="0 0 64 64">
+        <g fill="#2496ED">
+          <rect x="27" y="13" width="6.5" height="6" rx="1" />
+          <rect x="12" y="20.5" width="6.5" height="6" rx="1" />
+          <rect x="19.5" y="20.5" width="6.5" height="6" rx="1" />
+          <rect x="27" y="20.5" width="6.5" height="6" rx="1" />
+          <rect x="34.5" y="20.5" width="6.5" height="6" rx="1" />
+          <rect x="19.5" y="28" width="6.5" height="6" rx="1" />
+          <rect x="27" y="28" width="6.5" height="6" rx="1" />
+          <rect x="34.5" y="28" width="6.5" height="6" rx="1" />
+          <path d="M8 36h36.5c1.5-4 5.5-5.5 9-4-1.2 4-4.5 6-7 6.8C44 47.2 35.5 52 25 52 13.5 52 7 45.2 8 36Z" />
+        </g>
+        <circle cx="16.5" cy="41.5" r="1.8" fill="#FFFFFF" />
+      </symbol>
+
+      {/* Kubernetes */}
+      <symbol id="tool-icon-kubernetes" viewBox="0 0 64 64">
+        <polygon
+          points="32,8 50.8,17 55.4,37.3 42.4,53.6 21.6,53.6 8.6,37.3 13.2,17"
+          fill="#326CE5"
+        />
+        <g fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round">
+          <circle cx="32" cy="32" r="10.5" />
+          <circle cx="32" cy="32" r="3.6" fill="#FFFFFF" />
+          <line x1="32" y1="15.5" x2="32" y2="28" />
+          <line x1="44.8" y1="21.8" x2="35.1" y2="29.5" />
+          <line x1="48" y1="35.6" x2="35.8" y2="32.9" />
+          <line x1="39.2" y1="46.8" x2="33.7" y2="35.6" />
+          <line x1="24.8" y1="46.8" x2="30.3" y2="35.6" />
+          <line x1="16" y1="35.6" x2="28.2" y2="32.9" />
+          <line x1="19.2" y1="21.8" x2="28.9" y2="29.5" />
+        </g>
+      </symbol>
+
+      {/* Gemini */}
+      <linearGradient id="gemini-star-grad" x1="12%" y1="10%" x2="88%" y2="90%">
+        <stop offset="0%" stopColor="#38BDF8" />
+        <stop offset="48%" stopColor="#4285F4" />
+        <stop offset="100%" stopColor="#8B5CF6" />
+      </linearGradient>
+      <symbol id="tool-icon-gemini" viewBox="0 0 64 64">
+        <path
+          d="M32 7C33.6 22.8 41.2 30.4 57 32C41.2 33.6 33.6 41.2 32 57C30.4 41.2 22.8 33.6 7 32C22.8 30.4 30.4 22.8 32 7Z"
+          fill="url(#gemini-star-grad)"
+        />
       </symbol>
     </Fragment>
   )
