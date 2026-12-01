@@ -140,8 +140,8 @@ export const PALETTE_PRESETS: PalettePreset[] = [
     },
   },
   {
-    id: "tokyo-slate",
-    name: "Tokyo Slate",
+    id: "emerald-slate",
+    name: "Emerald Slate",
     preview: ["#F3F6F4", "#064E3B", "#0F172A"],
     colors: {
       hero: "#F3F6F4",

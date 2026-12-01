@@ -41,8 +41,8 @@ const EXPERTISE_COLUMNS = [
 
 const TESTIMONIALS = [
   {
-    name: "Kenji Takahashi",
-    role: "Product Lead, Tokyo",
+    name: "Marcus Chen",
+    role: "Product Lead, Singapore",
     quote:
       "Naasmind turned a complex EV charging workflow into a fast, intuitive mobile experience our drivers love.",
   },

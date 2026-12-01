@@ -76,7 +76,7 @@ export function FooterSection() {
               </h2>
               <p className="mt-5 max-w-md text-base leading-relaxed text-[#0B1215]/80">
                 Tell us what you&apos;re building. Our engineering, design, and 3D motion teams
-                in Dhaka and Tokyo are ready to ship.
+                in Dhaka and remote hubs are ready to ship.
               </p>
             </div>
 
@@ -131,7 +131,7 @@ export function FooterSection() {
           {/* Studio Locations */}
           <div className="space-y-6 md:col-span-5">
             <div className="font-mono text-xs font-semibold tracking-wider text-[#0B1215]/70 uppercase">
-              Global Studios
+              Studio Location
             </div>
 
             <div className="rounded-2xl bg-white/25 p-5 backdrop-blur-xs">
@@ -151,9 +151,9 @@ export function FooterSection() {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0B1215]" />
                 <div>
-                  <div className="text-sm font-semibold text-[#0B1215]">Japan Studio</div>
+                  <div className="text-sm font-semibold text-[#0B1215]">Global Remote Hub</div>
                   <div className="mt-1 text-xs leading-relaxed text-[#0B1215]/85">
-                    11-2-905 Hikonari Sanchomu, Misato-shi, Saitama, Japan
+                    Collaborating asynchronously across Asia, Europe, and North America
                   </div>
                 </div>
               </div>

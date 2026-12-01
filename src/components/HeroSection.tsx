@@ -318,7 +318,7 @@ export function HeroSection() {
             isHeroLight ? "text-[#525860]" : "text-white/75"
           }`}
         >
-          <span>Dhaka, Bangladesh · Saitama, Japan</span>
+          <span>Dhaka, Bangladesh · Global Remote</span>
           <span className={`tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}>
             {liveTime}
           </span>
@@ -363,7 +363,7 @@ export function HeroSection() {
               isHeroLight ? "text-[#525860]" : "text-white/75"
             }`}
           >
-            <span>Dhaka, Bangladesh · Saitama, Japan</span>
+            <span>Dhaka, Bangladesh · Global Remote</span>
             <span className={`tabular-nums ${isHeroLight ? "text-[#111315]" : "text-white"}`}>
               {liveTime}
             </span>

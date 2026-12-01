@@ -104,7 +104,7 @@ const JOB_OPENINGS: JobOpening[] = [
     id: "fullstack-engineer",
     title: "Full-Stack React & TypeScript Engineer",
     category: "Development",
-    location: "Dhaka / Saitama",
+    location: "Dhaka / Remote",
     jobType: "Full-time",
     level: "Mid – Senior (2+ yrs)",
     compensation: "Competitive · Remote Flexibility",
@@ -201,7 +201,7 @@ const JOB_OPENINGS: JobOpening[] = [
     level: "Mid-Level (2+ yrs)",
     compensation: "Base + Commission",
     about:
-      "Connect with global founders and enterprise teams across Japan, Europe, and North America to grow Naasmind studio partnerships.",
+      "Connect with global founders and enterprise teams across Asia, Europe, and North America to grow Naasmind studio partnerships.",
     responsibilities: [
       "Identify and qualify high-fit product and engineering partnership opportunities.",
       "Craft tailored outreach sequences, pitch decks, and capability proposals.",
@@ -384,7 +384,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
               with <span className="text-[#00D664]">Naasmind.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-[#525860]">
-              We&apos;re a multidisciplinary team across Dhaka, Saitama, and remote hubs—hiring
+              We&apos;re a multidisciplinary team based in Dhaka and remote hubs—hiring
               curious builders across design, engineering, product, marketing, and content.
             </p>
           </motion.div>

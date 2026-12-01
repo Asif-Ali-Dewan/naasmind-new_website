@@ -87,9 +87,9 @@ export function StudioCulture() {
               <Layers className="h-6 w-6" />
               <div>
                 <div className="text-4xl font-bold tracking-tight md:text-5xl">
-                  <NumberTicker value={2} />
+                  <NumberTicker value={100} />%
                 </div>
-                <div className="mt-1 text-xs font-semibold">Dhaka &amp; Tokyo Studios</div>
+                <div className="mt-1 text-xs font-semibold">Dhaka Studio &amp; Remote</div>
               </div>
             </motion.div>
             </BlurFade>
