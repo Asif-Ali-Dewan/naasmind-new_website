@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
-import { motion } from "motion/react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
@@ -319,12 +319,14 @@ function MemberPortraitCard({
   )
 }
 
+const MEMBERS_PER_PAGE = 5
+
 interface TeamPageProps {
   onBackHome: () => void
 }
 
 export function TeamPage({ onBackHome }: TeamPageProps) {
-  const { items: supabaseDepartments, isLive: isDeptLive } = useSupabaseTable<
+  const { items: supabaseDepartments } = useSupabaseTable<
     TeamDepartmentRow,
     TeamDepartmentItem
   >({
@@ -345,6 +347,9 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
 
   const [selectedDept, setSelectedDept] = useState<string>("All")
   const [activeMemberId, setActiveMemberId] = useState<string>(TEAM_MEMBERS[0].id)
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1)
+  const swipeStartXRef = useRef<number | null>(null)
+  const lastWheelNavRef = useRef<number>(0)
   const { colors } = useThemeColors()
 
   const filterOptions = useMemo(() => {
@@ -359,18 +364,16 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
       }
     }
 
-    if (!isDeptLive) {
-      for (const m of members) {
-        const trimmed = m.department.trim()
-        if (trimmed && !seen.has(trimmed.toLowerCase())) {
-          seen.add(trimmed.toLowerCase())
-          ordered.push(trimmed)
-        }
+    for (const m of members) {
+      const trimmed = m.department.trim()
+      if (trimmed && !seen.has(trimmed.toLowerCase())) {
+        seen.add(trimmed.toLowerCase())
+        ordered.push(trimmed)
       }
     }
 
     return ordered
-  }, [supabaseDepartments, members, isDeptLive])
+  }, [supabaseDepartments, members])
 
   useEffect(() => {
     if (selectedDept !== "All" && !filterOptions.includes(selectedDept)) {
@@ -390,6 +393,26 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
     filteredMembers.findIndex((m) => m.id === activeMemberId)
   )
   const activeMember = filteredMembers[activeMemberIndex] ?? filteredMembers[0] ?? null
+  const pageCount = Math.max(1, Math.ceil(filteredMembers.length / MEMBERS_PER_PAGE))
+  const pageIndex = Math.floor(activeMemberIndex / MEMBERS_PER_PAGE)
+  const pageStart = pageIndex * MEMBERS_PER_PAGE
+  const visibleMembers = filteredMembers.slice(pageStart, pageStart + MEMBERS_PER_PAGE)
+
+  const goToPage = (targetPage: number) => {
+    if (pageCount <= 1) return
+    const wrappedPage = ((targetPage % pageCount) + pageCount) % pageCount
+    if (wrappedPage === pageIndex) return
+    setSlideDirection(wrappedPage > pageIndex ? 1 : -1)
+    const targetMember = filteredMembers[wrappedPage * MEMBERS_PER_PAGE]
+    if (targetMember) setActiveMemberId(targetMember.id)
+  }
+
+  const stepMember = (delta: 1 | -1) => {
+    if (filteredMembers.length <= 1) return
+    setSlideDirection(delta)
+    const nextIdx = (activeMemberIndex + delta + filteredMembers.length) % filteredMembers.length
+    setActiveMemberId(filteredMembers[nextIdx].id)
+  }
 
   useEffect(() => {
     if (filteredMembers.length > 0 && !filteredMembers.some((m) => m.id === activeMemberId)) {
@@ -686,44 +709,97 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
             </div>
           ) : (
             <BlurFade delay={0.1} className="mt-10">
-              {/* Desktop: Smooth Hover- & Click-Expandable Portrait Row */}
+              {/* Desktop: 5-Card Smooth Hover- & Swipe/Button-Paged Portrait Row */}
               <div
-                className={`hidden h-[360px] gap-3 overflow-x-auto pb-1 md:flex lg:h-[440px] lg:gap-4 ${
-                  filteredMembers.length === 1
-                    ? "max-w-[420px]"
-                    : filteredMembers.length === 2
-                      ? "max-w-[680px]"
-                      : filteredMembers.length === 3
-                        ? "max-w-[900px]"
-                        : "w-full"
-                }`}
+                onPointerDown={(e) => {
+                  swipeStartXRef.current = e.clientX
+                }}
+                onPointerUp={(e) => {
+                  if (swipeStartXRef.current === null || pageCount <= 1) return
+                  const diff = e.clientX - swipeStartXRef.current
+                  swipeStartXRef.current = null
+                  if (Math.abs(diff) >= 48) {
+                    goToPage(pageIndex + (diff < 0 ? 1 : -1))
+                  }
+                }}
+                onWheel={(e) => {
+                  if (pageCount <= 1) return
+                  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 28) {
+                    const now = Date.now()
+                    if (now - lastWheelNavRef.current > 450) {
+                      lastWheelNavRef.current = now
+                      goToPage(pageIndex + (e.deltaX > 0 ? 1 : -1))
+                    }
+                  }
+                }}
+                className="hidden md:block"
               >
-                {filteredMembers.map((member, idx) => {
-                  const isActive = activeMember?.id === member.id
-                  return (
-                    <button
-                      key={member.id}
-                      type="button"
-                      onMouseEnter={() => setActiveMemberId(member.id)}
-                      onFocus={() => setActiveMemberId(member.id)}
-                      onClick={() => setActiveMemberId(member.id)}
-                      aria-pressed={isActive}
-                      aria-label={`${member.name} — ${member.role}`}
-                      style={{ flexGrow: isActive ? 3.5 : 1 }}
-                      className={`group relative h-full min-w-[52px] flex-1 basis-0 cursor-pointer overflow-hidden rounded-2xl text-left will-change-[flex-grow] transition-[flex-grow,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none ${
-                        isActive
-                          ? "ring-1 ring-black/15"
-                          : "ring-1 ring-black/[0.06] hover:ring-black/15"
-                      }`}
-                    >
-                      <MemberPortraitCard member={member} index={idx} isActive={isActive} />
-                    </button>
-                  )
-                })}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`${selectedDept}-page-${pageIndex}`}
+                    initial={{ opacity: 0, x: slideDirection * 28 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: slideDirection * -28 }}
+                    transition={{ duration: 0.34, ease: [0.16, 1, 0.3, 1] }}
+                    className={`flex h-[360px] gap-3 lg:h-[440px] lg:gap-4 ${
+                      visibleMembers.length === 1
+                        ? "max-w-[420px]"
+                        : visibleMembers.length === 2
+                          ? "max-w-[680px]"
+                          : visibleMembers.length === 3
+                            ? "max-w-[900px]"
+                            : visibleMembers.length === 4
+                              ? "max-w-[1080px]"
+                              : "w-full"
+                    }`}
+                  >
+                    {visibleMembers.map((member, idx) => {
+                      const isActive = activeMember?.id === member.id
+                      return (
+                        <button
+                          key={member.id}
+                          type="button"
+                          onMouseEnter={() => setActiveMemberId(member.id)}
+                          onFocus={() => setActiveMemberId(member.id)}
+                          onClick={() => setActiveMemberId(member.id)}
+                          aria-pressed={isActive}
+                          aria-label={`${member.name} — ${member.role}`}
+                          style={{ flexGrow: isActive ? 3.5 : 1 }}
+                          className={`group relative h-full min-w-[52px] flex-1 basis-0 cursor-pointer overflow-hidden rounded-2xl text-left will-change-[flex-grow] transition-[flex-grow,box-shadow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none ${
+                            isActive
+                              ? "ring-1 ring-black/15"
+                              : "ring-1 ring-black/[0.06] hover:ring-black/15"
+                          }`}
+                        >
+                          <MemberPortraitCard
+                            member={member}
+                            index={pageStart + idx}
+                            isActive={isActive}
+                          />
+                        </button>
+                      )
+                    })}
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
-              {/* Mobile: Responsive Portrait Frame + Smooth Thumbnail Switcher */}
-              <div className="md:hidden">
+              {/* Mobile: Swipeable Portrait Frame + 5-Card Batch Thumbnail Switcher */}
+              <div
+                className="md:hidden"
+                onTouchStart={(e) => {
+                  swipeStartXRef.current = e.touches[0]?.clientX ?? null
+                }}
+                onTouchEnd={(e) => {
+                  if (swipeStartXRef.current === null || filteredMembers.length <= 1) return
+                  const endX = e.changedTouches[0]?.clientX
+                  if (typeof endX !== "number") return
+                  const diff = endX - swipeStartXRef.current
+                  swipeStartXRef.current = null
+                  if (Math.abs(diff) >= 42) {
+                    stepMember(diff < 0 ? 1 : -1)
+                  }
+                }}
+              >
                 {activeMember && (
                   <motion.div
                     key={activeMember.id}
@@ -740,9 +816,9 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                   </motion.div>
                 )}
 
-                {filteredMembers.length > 1 && (
+                {visibleMembers.length > 1 && (
                   <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
-                    {filteredMembers.map((member, idx) => {
+                    {visibleMembers.map((member, idx) => {
                       const isActive = activeMember?.id === member.id
                       return (
                         <button
@@ -756,7 +832,11 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                               : "scale-[0.97] opacity-70 ring-1 ring-black/10 hover:opacity-100"
                           }`}
                         >
-                          <MemberPortraitCard member={member} index={idx} isActive={isActive} />
+                          <MemberPortraitCard
+                            member={member}
+                            index={pageStart + idx}
+                            isActive={isActive}
+                          />
                         </button>
                       )
                     })}
@@ -764,7 +844,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                 )}
               </div>
 
-              {/* Responsive Active Member Caption Below Gallery (No Social Media Links) */}
+              {/* Responsive Active Member Caption + 5-Card Batch Paging Below Gallery (No Social Media Links) */}
               {activeMember && (
                 <div className="mt-7 grid grid-cols-1 gap-6 border-b border-black/[0.08] pb-8 md:min-h-[132px] md:grid-cols-12 md:items-start">
                   <motion.div
@@ -772,7 +852,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                    className="grid grid-cols-1 gap-5 md:col-span-10 md:grid-cols-10 md:gap-8"
+                    className="grid grid-cols-1 gap-5 md:col-span-9 md:grid-cols-10 md:gap-8"
                   >
                     {/* Name, Role & Metadata */}
                     <div className="min-w-0 md:col-span-4">
@@ -817,37 +897,58 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                     </div>
                   </motion.div>
 
-                  {/* Minimal Step Navigation */}
+                  {/* 5-Card Batch Switcher + Member Step Controls */}
                   {filteredMembers.length > 1 && (
-                    <div className="flex shrink-0 items-center justify-start gap-2.5 md:col-span-2 md:justify-end md:pt-1">
-                      <span className="mr-1 font-mono text-xs text-[#525860]">
-                        {String(activeMemberIndex + 1).padStart(2, "0")} /{" "}
-                        {String(filteredMembers.length).padStart(2, "0")}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label="Previous team member"
-                        onClick={() => {
-                          const prevIdx =
-                            (activeMemberIndex - 1 + filteredMembers.length) %
-                            filteredMembers.length
-                          setActiveMemberId(filteredMembers[prevIdx].id)
-                        }}
-                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#111315] transition-colors hover:border-[#111315] hover:bg-[#111315] hover:text-white"
-                      >
-                        <ArrowLeft className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Next team member"
-                        onClick={() => {
-                          const nextIdx = (activeMemberIndex + 1) % filteredMembers.length
-                          setActiveMemberId(filteredMembers[nextIdx].id)
-                        }}
-                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#111315] transition-colors hover:border-[#111315] hover:bg-[#111315] hover:text-[#00EA6A]"
-                      >
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
+                    <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-3 md:flex-col md:items-end md:justify-start md:pt-1">
+                      <div className="flex items-center gap-2.5">
+                        <span className="mr-1 font-mono text-xs text-[#525860]">
+                          {String(activeMemberIndex + 1).padStart(2, "0")} /{" "}
+                          {String(filteredMembers.length).padStart(2, "0")}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Previous team member"
+                          onClick={() => stepMember(-1)}
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#111315] transition-colors hover:border-[#111315] hover:bg-[#111315] hover:text-white"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next team member"
+                          onClick={() => stepMember(1)}
+                          className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/10 text-[#111315] transition-colors hover:border-[#111315] hover:bg-[#111315] hover:text-[#00EA6A]"
+                        >
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      {pageCount > 1 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {Array.from({ length: pageCount }, (_, p) => {
+                            const startNum = String(p * MEMBERS_PER_PAGE + 1).padStart(2, "0")
+                            const endNum = String(
+                              Math.min((p + 1) * MEMBERS_PER_PAGE, filteredMembers.length)
+                            ).padStart(2, "0")
+                            const isCurrentPage = p === pageIndex
+                            return (
+                              <button
+                                key={`batch-${p}`}
+                                type="button"
+                                onClick={() => goToPage(p)}
+                                aria-label={`Show team members ${startNum} to ${endNum}`}
+                                className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                                  isCurrentPage
+                                    ? "bg-[#111315] text-[#00EA6A]"
+                                    : "border border-black/10 text-[#525860] hover:border-black/25 hover:text-[#111315]"
+                                }`}
+                              >
+                                {startNum}–{endNum}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
