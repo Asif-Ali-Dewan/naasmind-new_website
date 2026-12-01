@@ -60,7 +60,7 @@ export const PALETTE_PRESETS: PalettePreset[] = [
       capabilities: "#F7F8F6",
       story: "#EBE8E1",
       culture: "#F7F8F6",
-      footer: "#E6EAEF",
+      footer: "#F5F3EE",
     },
   },
   {
