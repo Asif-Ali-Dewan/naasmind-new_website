@@ -14,7 +14,7 @@ interface PirateCaptainWheelProps {
 const SPOKE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
 
 /**
- * Compact vectorized Pirate Captain (with blue cap) standing behind the helm
+ * Compact vectorized Pirate Captain (with black cap) standing behind the helm
  * on a wooden pirate ship. The wheel rotates with scroll progress, and the
  * captain & ship lean smoothly toward whichever direction the user scrolls.
  */
@@ -60,17 +60,17 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
         xmlns="http://www.w3.org/2000/svg"
         className="h-auto w-[140px] drop-shadow-[0_8px_18px_rgba(17,19,21,0.10)] sm:w-[160px] md:w-[180px]"
         role="img"
-        aria-label="Vectorized pirate captain with a blue cap steering a ship wheel on a pirate ship"
+        aria-label="Vectorized pirate captain with a black cap steering a ship wheel on a pirate ship"
       >
         <defs>
-          <linearGradient id="blueHatMain" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#2563EB" />
-            <stop offset="55%" stopColor="#1D4ED8" />
-            <stop offset="100%" stopColor="#1E3A8A" />
+          <linearGradient id="blackHatMain" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#3F3F46" />
+            <stop offset="55%" stopColor="#18181B" />
+            <stop offset="100%" stopColor="#09090B" />
           </linearGradient>
-          <linearGradient id="blueHatBrim" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3B82F6" />
-            <stop offset="100%" stopColor="#1E40AF" />
+          <linearGradient id="blackHatBrim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#52525B" />
+            <stop offset="100%" stopColor="#18181B" />
           </linearGradient>
           <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#FCD34D" />
@@ -118,7 +118,7 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
           fillOpacity="0.9"
         />
         {/* Small Mast Pennant */}
-        <path d="M72 64 L92 69 L72 74 Z" fill="#2563EB" />
+        <path d="M72 64 L92 69 L72 74 Z" fill="#18181B" />
 
         {/* Ship Quarterdeck Wooden Railing Behind Pirate */}
         <path
@@ -256,7 +256,7 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
             fill="none"
           />
 
-          {/* BLUE PIRATE TRICORNE CAP */}
+          {/* BLACK PIRATE TRICORNE CAP */}
           {/* Red Feather */}
           <path
             d="M120 67 C106 54 88 53 81 61 C84 70 102 75 119 74 Z"
@@ -264,17 +264,17 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
             stroke="#7F1D1D"
             strokeWidth="1.5"
           />
-          {/* Blue Hat Body */}
+          {/* Black Hat Body */}
           <path
             d="M115 82 C99 76 94 61 105 53 C118 44 133 56 139 48 C149 35 172 35 182 48 C188 56 204 44 215 53 C226 62 220 77 203 83 C182 90 137 90 115 82 Z"
-            fill="url(#blueHatMain)"
-            stroke="#172554"
+            fill="url(#blackHatMain)"
+            stroke="#09090B"
             strokeWidth="1.8"
           />
           <path
             d="M117 80 C139 69 182 69 203 80 C184 91 137 91 117 80 Z"
-            fill="url(#blueHatBrim)"
-            stroke="#172554"
+            fill="url(#blackHatBrim)"
+            stroke="#09090B"
             strokeWidth="1.5"
           />
           {/* Gold Trim */}
@@ -290,8 +290,8 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
             <path d="M-7 5 L7 11 M7 5 L-7 11" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
             <circle cx="0" cy="0" r="5" fill="#FFFFFF" />
             <rect x="-2.8" y="3" width="5.6" height="3" rx="1.2" fill="#FFFFFF" />
-            <circle cx="-1.8" cy="0" r="1.1" fill="#1E3A8A" />
-            <circle cx="1.8" cy="0" r="1.1" fill="#1E3A8A" />
+            <circle cx="-1.8" cy="0" r="1.1" fill="#18181B" />
+            <circle cx="1.8" cy="0" r="1.1" fill="#18181B" />
           </g>
         </motion.g>
 

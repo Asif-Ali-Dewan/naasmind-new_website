@@ -96,7 +96,7 @@ export function HeroLogo3D() {
         bevelThickness: 0.045,
       }
 
-      // Two-tone materials (face + deeper 3D bevel/side) so white pieces pop on light bg
+      // Two-tone materials (face + deeper 3D bevel/side)
       const whiteFaceMat = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         roughness: 0.2,

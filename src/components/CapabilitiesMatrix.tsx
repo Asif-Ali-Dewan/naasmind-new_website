@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { motion } from "motion/react"
 import { Asterisk, Code2, Cog, Triangle } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
+import { useThemeColors } from "@/context/ThemeColorContext"
 
 const CAPABILITIES = [
   { num: "01", title: "Software Engineering", color: "#00D664" },
@@ -11,18 +13,25 @@ const CAPABILITIES = [
   { num: "06", title: "Artificial Intelligence (AI)", color: "#6366F1" },
   { num: "07", title: "SaaS & WordPress", color: "#059669" },
   { num: "08", title: "Digital Growth", color: "#00D664" },
+  { num: "09", title: "Web Development", color: "#146EF5" },
 ]
 
 export function CapabilitiesMatrix() {
   const [hovered, setHovered] = useState<string | null>(null)
+  const { colors } = useThemeColors()
 
   return (
-    <section className="bg-white py-24 md:py-32">
+    <section
+      id="services"
+      className="scroll-mt-20 py-24 transition-colors duration-300 md:py-32"
+      style={{ backgroundColor: colors.capabilities }}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Ollyo ref_3 Bold Solid Geometric Art Bento + Inline Superscript Capabilities */}
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           {/* Left: Solid Bold Geometric Art Blocks */}
           <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+            <BlurFade delay={0}>
             <motion.div
               whileHover={{ scale: 1.03, rotate: -1 }}
               transition={{ duration: 0.2 }}
@@ -35,7 +44,9 @@ export function CapabilitiesMatrix() {
                 <Cog className="h-20 w-20 text-[#111315]" strokeWidth={2.2} />
               </motion.div>
             </motion.div>
+            </BlurFade>
 
+            <BlurFade delay={0.07}>
             <motion.div
               whileHover={{ scale: 1.03, rotate: 1 }}
               transition={{ duration: 0.2 }}
@@ -43,7 +54,9 @@ export function CapabilitiesMatrix() {
             >
               <Code2 className="h-20 w-20 text-[#A3E635]" strokeWidth={2.2} />
             </motion.div>
+            </BlurFade>
 
+            <BlurFade delay={0.14}>
             <motion.div
               whileHover={{ scale: 1.03, rotate: 1 }}
               transition={{ duration: 0.2 }}
@@ -51,7 +64,9 @@ export function CapabilitiesMatrix() {
             >
               <Asterisk className="h-20 w-20 text-white" strokeWidth={2.4} />
             </motion.div>
+            </BlurFade>
 
+            <BlurFade delay={0.21}>
             <motion.div
               whileHover={{ scale: 1.03, rotate: -1 }}
               transition={{ duration: 0.2 }}
@@ -59,10 +74,11 @@ export function CapabilitiesMatrix() {
             >
               <Triangle className="h-18 w-18 fill-[#FDE047] text-[#FDE047]" />
             </motion.div>
+            </BlurFade>
           </div>
 
           {/* Right: Ollyo-Style Inline Superscript Capabilities */}
-          <div className="lg:col-span-7">
+          <BlurFade delay={0.1} className="lg:col-span-7">
             <span className="font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
               / Core Capabilities
             </span>
@@ -96,7 +112,7 @@ export function CapabilitiesMatrix() {
                 )
               })}
             </div>
-          </div>
+          </BlurFade>
         </div>
       </div>
     </section>

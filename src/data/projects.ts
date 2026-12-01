@@ -12,6 +12,7 @@ export interface ProjectItem {
   stack: string[]
   deliverables: string[]
   previewType: "laundry" | "fintech" | "ev" | "fitness" | "logistics" | "travel"
+  imageUrl?: string | null
 }
 
 export const NAASMIND_PROJECTS: ProjectItem[] = [

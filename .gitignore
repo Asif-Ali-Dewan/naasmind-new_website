@@ -2,5 +2,10 @@ node_modules
 dist
 .vite
 *.local
+.env
+.env.*
+!.env.example
 *.tsbuildinfo
 .DS_Store
+supabase/.temp
+supabase/.branches

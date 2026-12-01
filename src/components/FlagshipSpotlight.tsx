@@ -1,7 +1,39 @@
 import { useRef } from "react"
 import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
+import { useThemeColors } from "@/context/ThemeColorContext"
+import { useSupabaseTable } from "@/hooks/useSupabaseTable"
+
+interface KeyBrandRow {
+  id: string
+  index_label: string
+  title: string
+  category: string
+  year: string
+  description: string
+  stat: string
+  bg: string
+  accent: string
+  accent_text: string
+  image_url: string
+}
+
+function mapKeyBrandRow(row: KeyBrandRow): WheelProject {
+  return {
+    index: row.index_label,
+    title: row.title,
+    category: row.category,
+    year: row.year,
+    description: row.description,
+    stat: row.stat,
+    bg: row.bg,
+    accent: row.accent,
+    accentText: row.accent_text,
+    image: row.image_url,
+  }
+}
 
 interface WheelProject {
   index: string
@@ -204,6 +236,14 @@ function WheelCard({
 
 export function FlagshipSpotlight() {
   const sectionRef = useRef<HTMLDivElement>(null)
+  const { colors } = useThemeColors()
+  const { items: brands } = useSupabaseTable<KeyBrandRow, WheelProject>({
+    table: "key_brands",
+    orderBy: "sort_order",
+    filterColumn: "is_published",
+    fallbackData: WHEEL_PROJECTS,
+    mapRow: mapKeyBrandRow,
+  })
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
@@ -215,18 +255,19 @@ export function FlagshipSpotlight() {
     mass: 0.45,
   })
 
-  const maxAngle = -((WHEEL_PROJECTS.length - 1) * ANGLE_STEP)
+  const maxAngle = -(Math.max(brands.length - 1, 0) * ANGLE_STEP)
   const wheelAngle = useTransform(smoothProgress, [0, 1], [0, maxAngle])
 
   return (
     <section
       id="flagship"
       ref={sectionRef}
-      className="relative h-[320vh] bg-white"
+      className="relative h-[320vh] transition-colors duration-300"
+      style={{ backgroundColor: colors.flagship }}
     >
       <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-[76px] pb-3">
         {/* Header */}
-        <div className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 lg:px-10">
+        <BlurFade className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 lg:px-10">
           <div>
             <span className="inline-block rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
               Portfolio
@@ -247,7 +288,7 @@ export function FlagshipSpotlight() {
               />
             </div>
           </div>
-        </div>
+        </BlurFade>
 
         {/* Half-Wheel Circular Stage */}
         <div className="relative mx-auto mt-3 w-full max-w-7xl flex-1">
@@ -260,9 +301,9 @@ export function FlagshipSpotlight() {
             }}
           />
 
-          {WHEEL_PROJECTS.map((item, idx) => (
+          {brands.map((item, idx) => (
             <WheelCard
-              key={item.index}
+              key={`${item.index}-${item.title}`}
               item={item}
               idx={idx}
               wheelAngle={wheelAngle}

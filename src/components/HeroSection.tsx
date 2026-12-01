@@ -1,189 +1,931 @@
-import { useEffect, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
-import { ArrowDownRight, ArrowUpRight, Star } from "lucide-react"
-import { HeroLogo3D } from "@/components/HeroLogo3D"
+import { useEffect, useRef, useState } from "react"
+import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
+import {
+  HERO_TOOLS,
+  HeroToolGradientDefs,
+  HeroToolVector,
+} from "@/components/HeroToolIcons"
 
-const ROTATING_FOCUS = ["Experiences", "Mobile Apps", "3D Motion", "SaaS Systems"]
-
-function useLiveClock() {
-  const [time, setTime] = useState(() =>
-    new Date().toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    })
+/**
+ * Darker-toned vectorized 4-piece Naasmind mark inside the hanging black square.
+ */
+function PendulumLogoMark() {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      className="h-full w-full"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <polygon
+        points="6,6.4 8.2,6.4 16.4,14.6 11.8,19.2 6,13.4"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="6,17.4 6,26 14.6,26"
+        fill="#22C55E"
+        stroke="#22C55E"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
+        fill="#00EA6A"
+        stroke="#00EA6A"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <polygon
+        points="16,26 26,26 26,16"
+        fill="#FFFFFF"
+        stroke="#FFFFFF"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
+}
 
-  useEffect(() => {
-    const id = setInterval(() => {
-      setTime(
-        new Date().toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false,
-        })
-      )
-    }, 1000)
-    return () => clearInterval(id)
-  }, [])
+interface HeroServiceSlide {
+  line1: string
+  line2: string
+  description: string
+  tags: string
+}
 
-  return time
+export const HERO_GLASS_BUBBLE_CONFIG = {
+  desktopCount: 7,
+  mobileCount: 4,
+  minRadius: 24,
+  maxRadius: 40,
+  mobileMinRadius: 19,
+  mobileMaxRadius: 29,
+  minSpeed: 28,
+  maxSpeed: 48,
+  popDurationSec: 0.4,
+} as const
+
+const FALLING_ICON_POOL_SIZE = 10
+
+interface VectorGlassBubble {
+  x: number
+  y: number
+  r: number
+  vy: number
+  vx: number
+  swayAmp: number
+  swayFreq: number
+  phase: number
+  toolId: string
+  active: boolean
+  popping: boolean
+  popProgress: number
+  droplets: Array<{
+    angle: number
+    speed: number
+    size: number
+  }>
+}
+
+interface FallingToolIcon {
+  active: boolean
+  toolId: string
+  x: number
+  y: number
+  scale: number
+  vx: number
+  vy: number
+  rot: number
+  spin: number
+}
+
+const DROPLET_ANGLES = [0, 0.78, 1.57, 2.36, 3.14, 3.93, 4.71, 5.5]
+
+function spawnVectorBubble(
+  slotIndex: number,
+  totalSlots: number,
+  w: number,
+  h: number,
+  spawnAtBottom: boolean,
+  toolId: string
+): VectorGlassBubble {
+  const isCompact = w < 640
+  const minR = isCompact
+    ? HERO_GLASS_BUBBLE_CONFIG.mobileMinRadius
+    : HERO_GLASS_BUBBLE_CONFIG.minRadius
+  const maxR = isCompact
+    ? HERO_GLASS_BUBBLE_CONFIG.mobileMaxRadius
+    : HERO_GLASS_BUBBLE_CONFIG.maxRadius
+  const r = minR + Math.random() * (maxR - minR)
+
+  // Spread horizontally across evenly spaced lanes so the few bubbles never clump
+  const laneWidth = Math.max(60, (w - r * 2 - 48) / Math.max(1, totalSlots))
+  const laneX = 24 + r + laneWidth * slotIndex + laneWidth * (0.2 + Math.random() * 0.6)
+  const x = Math.max(r + 16, Math.min(w - r - 16, laneX))
+  const y = spawnAtBottom
+    ? h + r + 24 + Math.random() * 140
+    : h * 0.2 + ((slotIndex + Math.random() * 0.65) / Math.max(1, totalSlots)) * (h * 0.78)
+
+  return {
+    x,
+    y,
+    r,
+    vy: -(
+      HERO_GLASS_BUBBLE_CONFIG.minSpeed +
+      Math.random() * (HERO_GLASS_BUBBLE_CONFIG.maxSpeed - HERO_GLASS_BUBBLE_CONFIG.minSpeed)
+    ),
+    vx: (Math.random() - 0.5) * 10,
+    swayAmp: 10 + Math.random() * 14,
+    swayFreq: 0.65 + Math.random() * 0.65,
+    phase: Math.random() * Math.PI * 2,
+    toolId,
+    active: true,
+    popping: false,
+    popProgress: 0,
+    droplets: DROPLET_ANGLES.map((baseAngle) => ({
+      angle: baseAngle + (Math.random() - 0.5) * 0.35,
+      speed: 52 + Math.random() * 68,
+      size: 4 + Math.random() * 4.5,
+    })),
+  }
+}
+
+const HERO_SERVICE_SLIDES: HeroServiceSlide[] = [
+  {
+    line1: "Software",
+    line2: "Engineering.",
+    description:
+      "Clean, scalable web platforms and SaaS architectures built with React, Next.js, and modern cloud stacks.",
+    tags: "Software Engineering · SaaS · Cloud Architecture",
+  },
+  {
+    line1: "UI/UX &",
+    line2: "Product Design.",
+    description:
+      "UX research, intuitive user flows, wireframes, and Figma design systems crafted for effortless clarity.",
+    tags: "UI/UX Design · User Flows · Figma Design Systems",
+  },
+  {
+    line1: "Mobile App",
+    line2: "Development.",
+    description:
+      "Fast cross-platform iOS and Android applications built with Flutter for fluid 60fps mobile experiences.",
+    tags: "Flutter · iOS & Android · Smart Mobility Apps",
+  },
+  {
+    line1: "3D Motion &",
+    line2: "Visual Craft.",
+    description:
+      "Expressive 2D & 3D animation, product modeling, and tactile micro-interactions that make brands memorable.",
+    tags: "Motion & 3D · Lottie UI · Brand Storytelling",
+  },
+  {
+    line1: "Applied AI &",
+    line2: "Digital Growth.",
+    description:
+      "AI-powered workflows, WordPress ecosystems, and product research engineered to accelerate business scale.",
+    tags: "Artificial Intelligence · WordPress · Digital Growth",
+  },
+]
+
+interface HeroTextBlockProps {
+  variant: "base" | "accent"
+  isHeroLight: boolean
+  swingTextColor: string
+  slideIndex: number
+}
+
+function HeroTextBlock({
+  variant,
+  isHeroLight,
+  swingTextColor,
+  slideIndex,
+}: HeroTextBlockProps) {
+  const isAccent = variant === "accent"
+  const headingColor = isAccent
+    ? swingTextColor
+    : isHeroLight
+      ? "#14161A"
+      : "#F3F1EC"
+  const subClass = isHeroLight ? "text-[#525860]" : "text-white/75"
+  const slide = HERO_SERVICE_SLIDES[slideIndex] ?? HERO_SERVICE_SLIDES[0]
+
+  return (
+    <div className="mx-auto max-w-6xl pb-24 text-center sm:pb-28">
+      <h1
+        className="text-[48px] leading-[0.92] font-extrabold tracking-[-0.05em] min-[400px]:text-[54px] sm:text-[78px] md:text-[98px] lg:text-[118px] xl:text-[134px]"
+        style={{ color: headingColor }}
+      >
+        {slide.line1}
+        <br />
+        {slide.line2}
+      </h1>
+
+      <p
+        className={`mx-auto mt-6 max-w-2xl text-base leading-relaxed font-medium sm:mt-7 sm:text-lg md:text-[20px] ${subClass}`}
+      >
+        {slide.description}
+      </p>
+    </div>
+  )
 }
 
 export function HeroSection() {
-  const [wordIdx, setWordIdx] = useState(0)
-  const liveTime = useLiveClock()
+  const { colors, accentColor } = useThemeColors()
+  const isHeroLight = isLightColor(colors.hero)
+  // Keep Hero background unified; swap text color between charcoal and vibrant logo green (or active preset accent).
+  const swingTextColor = isHeroLight
+    ? accentColor === "#14161A" || accentColor === "#00D664" || isLightColor(accentColor)
+      ? "#00D664"
+      : accentColor
+    : "#00EA6A"
+  // Left->Right reveals Accent (initially slide 1) over Base (initially slide 0);
+  // Each turnaround updates the covered layer so the next swing wipes in the next service.
+  const [lightSlideIndex, setLightSlideIndex] = useState(0)
+  const [accentSlideIndex, setAccentSlideIndex] = useState(1)
+  const [orbTools, setOrbTools] = useState<string[]>(() =>
+    Array.from(
+      { length: HERO_GLASS_BUBBLE_CONFIG.desktopCount },
+      (_, i) => HERO_TOOLS[i % HERO_TOOLS.length].id
+    )
+  )
+  const [fallingTools, setFallingTools] = useState<string[]>(() =>
+    Array.from({ length: FALLING_ICON_POOL_SIZE }, () => HERO_TOOLS[0].id)
+  )
+
+  const sectionRef = useRef<HTMLElement>(null)
+  const bubblesSvgRef = useRef<SVGSVGElement>(null)
+  const orbGroupRefs = useRef<(SVGGElement | null)[]>([])
+  const popGroupRefs = useRef<(SVGGElement | null)[]>([])
+  const popRingOuterRefs = useRef<(SVGCircleElement | null)[]>([])
+  const popRingInnerRefs = useRef<(SVGCircleElement | null)[]>([])
+  const dropletRefs = useRef<(SVGCircleElement | null)[][]>([])
+  const fallingGroupRefs = useRef<(SVGGElement | null)[]>([])
+  const committedOrbToolsRef = useRef<string[]>(orbTools)
+  const committedFallingToolsRef = useRef<string[]>(fallingTools)
+  const accentLayerRef = useRef<HTMLDivElement>(null)
+  const pendulumArmRef = useRef<HTMLDivElement>(null)
+  const geomRef = useRef({
+    w: 1440,
+    h: 760,
+    pivotY: -1254,
+    ropeLen: 1850,
+    maxAngle: 0.6,
+  })
+  const phaseStartRef = useRef<number | null>(null)
+  const halfSwingRef = useRef(0)
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setWordIdx((prev) => (prev + 1) % ROTATING_FOCUS.length)
-    }, 2600)
-    return () => clearInterval(id)
+    committedOrbToolsRef.current = orbTools
+  }, [orbTools])
+
+  useEffect(() => {
+    committedFallingToolsRef.current = fallingTools
+  }, [fallingTools])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const totalSlots = HERO_GLASS_BUBBLE_CONFIG.desktopCount
+    const bubbles: VectorGlassBubble[] = []
+    const fallingIcons: FallingToolIcon[] = Array.from(
+      { length: FALLING_ICON_POOL_SIZE },
+      () => ({
+        active: false,
+        toolId: HERO_TOOLS[0].id,
+        x: 0,
+        y: 0,
+        scale: 1,
+        vx: 0,
+        vy: 0,
+        rot: 0,
+        spin: 0,
+      })
+    )
+    let toolCursor = 0
+    const nextToolId = () => {
+      const id = HERO_TOOLS[toolCursor % HERO_TOOLS.length].id
+      toolCursor += 1
+      return id
+    }
+    const assignOrbTool = (slotIdx: number, toolId: string) => {
+      setOrbTools((prev) => {
+        if (prev[slotIdx] === toolId) return prev
+        const next = [...prev]
+        next[slotIdx] = toolId
+        return next
+      })
+    }
+    const assignFallingTool = (slotIdx: number, toolId: string) => {
+      setFallingTools((prev) => {
+        if (prev[slotIdx] === toolId) return prev
+        const next = [...prev]
+        next[slotIdx] = toolId
+        return next
+      })
+    }
+
+    const updateGeometry = () => {
+      const rect = section.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) return
+
+      const w = rect.width
+      const h = rect.height
+      const pivotY = -2.2 * h
+      const boxOffset = w < 640 ? 40 : 48
+      const boxFullDrop = w < 640 ? 72 : 88
+      // Shorten rope so the bottom edge of the logo square touches ~100px above the bottom divider (green-dot level)
+      const targetSquareBottomY = Math.max(h * 0.76, h - 168)
+      const ropeLen = Math.max(h * 2.4, -pivotY + targetSquareBottomY - boxFullDrop)
+      const boxCenterArm = ropeLen + boxOffset
+      const boxHalfExtent = w < 640 ? 46 : 58
+      // Keep the hanging logo square inside the screen while letting the wipe clear the centered text
+      const maxHorizontalOffset = Math.max(24, Math.min(0.36 * w, w / 2 - boxHalfExtent - 20))
+      const maxAngle = Math.asin(Math.min(0.45, maxHorizontalOffset / boxCenterArm))
+
+      geomRef.current = { w, h, pivotY, ropeLen, maxAngle }
+
+      if (pendulumArmRef.current) {
+        pendulumArmRef.current.style.top = `${pivotY.toFixed(1)}px`
+        pendulumArmRef.current.style.height = `${ropeLen.toFixed(1)}px`
+      }
+
+      if (bubblesSvgRef.current) {
+        bubblesSvgRef.current.setAttribute("viewBox", `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`)
+      }
+
+      if (bubbles.length === 0) {
+        for (let i = 0; i < totalSlots; i++) {
+          const toolId = nextToolId()
+          bubbles.push(spawnVectorBubble(i, totalSlots, w, h, false, toolId))
+          assignOrbTool(i, toolId)
+        }
+      }
+    }
+
+    updateGeometry()
+    const ro = new ResizeObserver(updateGeometry)
+    ro.observe(section)
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+    let rafId = 0
+    let lastFrameTime: number | null = null
+    const CYCLE_MS = 4600
+    const HALF_CYCLE_MS = CYCLE_MS / 2
+
+    const tick = (now: number) => {
+      if (phaseStartRef.current === null) {
+        phaseStartRef.current = now
+      }
+      const dt = lastFrameTime === null ? 0.016 : Math.min(0.05, (now - lastFrameTime) / 1000)
+      lastFrameTime = now
+
+      const elapsed = now - phaseStartRef.current
+      const halfIndex = Math.floor(elapsed / HALF_CYCLE_MS)
+      if (halfIndex !== halfSwingRef.current) {
+        halfSwingRef.current = halfIndex
+        const count = HERO_SERVICE_SLIDES.length
+        const nextRevealed = (halfIndex + 1) % count
+        if (halfIndex % 2 === 1) {
+          // Swinging Right -> Left: Accent covers text, so prepare Light behind it
+          setLightSlideIndex(nextRevealed)
+        } else {
+          // Swinging Left -> Right: Light covers text, so prepare Accent behind it
+          setAccentSlideIndex(nextRevealed)
+        }
+      }
+
+      const phase = ((elapsed % CYCLE_MS) / CYCLE_MS) * Math.PI * 2
+      const { w, h, pivotY, ropeLen, maxAngle } = geomRef.current
+      // Continuous smooth harmonic pendulum motion with zero pause at turnarounds
+      const theta = -maxAngle * Math.cos(phase)
+      const omega = maxAngle * ((Math.PI * 2) / (CYCLE_MS / 1000)) * Math.sin(phase)
+
+      const tanTheta = Math.tan(theta)
+      const xTopPct = 50 + ((-pivotY * tanTheta) / w) * 100
+      const xBottomPct = 50 + (((h - pivotY) * tanTheta) / w) * 100
+
+      if (accentLayerRef.current) {
+        accentLayerRef.current.style.clipPath = `polygon(0% 0%, ${xTopPct.toFixed(3)}% 0%, ${xBottomPct.toFixed(3)}% 100%, 0% 100%)`
+      }
+
+      if (pendulumArmRef.current) {
+        const deg = (-theta * 180) / Math.PI
+        pendulumArmRef.current.style.transform = `translateX(-50%) rotate(${deg.toFixed(3)}deg)`
+      }
+
+      // Pure vector 3D glass bubbles physics + exact collision against rope & logo box
+      const sinT = Math.sin(theta)
+      const cosT = Math.cos(theta)
+      const halfBox = w < 640 ? 32 : 40
+      const boxDropEnd = ropeLen + (w < 640 ? 72 : 88)
+      const timeSec = now / 1000
+      const visibleLimit =
+        w < 640 ? HERO_GLASS_BUBBLE_CONFIG.mobileCount : HERO_GLASS_BUBBLE_CONFIG.desktopCount
+
+      for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i]
+        const orbEl = orbGroupRefs.current[i]
+        const popEl = popGroupRefs.current[i]
+
+        if (i >= visibleLimit) {
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          if (popEl) popEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        if (b.popping) {
+          b.popProgress += dt / HERO_GLASS_BUBBLE_CONFIG.popDurationSec
+          b.x += b.vx * dt
+          b.y += b.vy * dt
+          b.vx *= 0.94
+          b.vy *= 0.94
+
+          if (b.popProgress >= 1) {
+            const toolId = nextToolId()
+            bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true, toolId)
+            assignOrbTool(i, toolId)
+            if (popEl) popEl.setAttribute("opacity", "0")
+            continue
+          }
+
+          const p = Math.min(1, b.popProgress)
+          const easeOut = 1 - Math.pow(1 - p, 3)
+          const fade = Math.max(0, 1 - p)
+          const scale = b.r / 100
+
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          if (popEl) {
+            popEl.setAttribute(
+              "transform",
+              `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) scale(${scale.toFixed(4)})`
+            )
+            popEl.setAttribute("opacity", fade.toFixed(3))
+          }
+          const outerRing = popRingOuterRefs.current[i]
+          const innerRing = popRingInnerRefs.current[i]
+          if (outerRing) outerRing.setAttribute("r", (100 + easeOut * 68).toFixed(1))
+          if (innerRing) innerRing.setAttribute("r", (86 + easeOut * 50).toFixed(1))
+
+          const slotDroplets = dropletRefs.current[i]
+          if (slotDroplets) {
+            for (let dIdx = 0; dIdx < b.droplets.length; dIdx++) {
+              const d = b.droplets[dIdx]
+              const dotEl = slotDroplets[dIdx]
+              if (!dotEl) continue
+              const dist = 78 + easeOut * d.speed * 1.4
+              const dx = Math.cos(d.angle) * dist
+              const dy = Math.sin(d.angle) * dist + easeOut * 28
+              dotEl.setAttribute("cx", dx.toFixed(1))
+              dotEl.setAttribute("cy", dy.toFixed(1))
+              dotEl.setAttribute("r", Math.max(1.2, d.size * (1 - p * 0.55)).toFixed(2))
+            }
+          }
+          continue
+        }
+
+        if (!prefersReducedMotion) {
+          b.y += b.vy * dt
+          b.x += (b.vx + Math.sin(timeSec * b.swayFreq + b.phase) * b.swayAmp) * dt
+        }
+
+        if (b.y < -b.r - 24) {
+          const toolId = nextToolId()
+          bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true, toolId)
+          assignOrbTool(i, toolId)
+          continue
+        }
+
+        // Exact collision check in rotated pendulum arm space
+        const dx = b.x - w / 2
+        const dy = b.y - pivotY
+        const along = dx * sinT + dy * cosT
+        const perp = dx * cosT - dy * sinT
+
+        const hitsRope =
+          along >= 0 &&
+          along <= ropeLen &&
+          Math.abs(perp) <= b.r + 3
+
+        const hitsClasp =
+          along >= ropeLen - 6 &&
+          along <= ropeLen + 10 &&
+          Math.abs(perp) <= b.r + 7
+
+        const clampedPerp = Math.max(-halfBox, Math.min(halfBox, perp))
+        const clampedAlong = Math.max(ropeLen + 6, Math.min(boxDropEnd, along))
+        const boxDistSq =
+          (perp - clampedPerp) * (perp - clampedPerp) +
+          (along - clampedAlong) * (along - clampedAlong)
+        const hitsLogoBox = boxDistSq <= b.r * b.r
+
+        if (hitsRope || hitsClasp || hitsLogoBox) {
+          b.popping = true
+          b.popProgress = 0
+          const strikeVx = Math.max(-130, Math.min(130, omega * along * 0.14))
+          b.vx = strikeVx
+          b.vy *= 0.45
+
+          // Release the exact matching tool icon from inside the popped bubble
+          const freeIdx = fallingIcons.findIndex((f) => !f.active)
+          if (freeIdx !== -1) {
+            const slot = fallingIcons[freeIdx]
+            slot.active = true
+            slot.toolId = b.toolId
+            slot.x = b.x
+            slot.y = b.y
+            slot.scale = (b.r / 100) * 1.05
+            slot.vx = strikeVx * 0.72 + (Math.random() - 0.5) * 28
+            slot.vy = -42
+            slot.rot = Math.sin(timeSec * b.swayFreq + b.phase) * 6
+            slot.spin = (strikeVx >= 0 ? 1 : -1) * (55 + Math.random() * 85)
+            assignFallingTool(freeIdx, b.toolId)
+          }
+
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        if (committedOrbToolsRef.current[i] !== b.toolId) {
+          if (orbEl) orbEl.setAttribute("opacity", "0")
+          if (popEl) popEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        // Subtle 3D breathing & tilt deformation
+        const pulse = 1 + Math.sin(timeSec * 1.9 + b.phase) * 0.024
+        const tiltDeg = Math.sin(timeSec * b.swayFreq + b.phase) * 6
+        const sx = (b.r / 100) * pulse
+        const sy = (b.r / 100) * (2 - pulse)
+
+        if (popEl) popEl.setAttribute("opacity", "0")
+        if (orbEl) {
+          orbEl.setAttribute(
+            "transform",
+            `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) rotate(${tiltDeg.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`
+          )
+          orbEl.setAttribute("opacity", "1")
+        }
+      }
+
+      // Gravity physics for icons released from popped bubbles
+      const GRAVITY = 560
+      for (let fIdx = 0; fIdx < fallingIcons.length; fIdx++) {
+        const f = fallingIcons[fIdx]
+        const fEl = fallingGroupRefs.current[fIdx]
+        if (!fEl) continue
+
+        if (!f.active) {
+          fEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        f.vy += GRAVITY * dt
+        f.x += f.vx * dt
+        f.y += f.vy * dt
+        f.rot += f.spin * dt
+
+        const fadeDist = Math.max(0, Math.min(1, (h + 20 - f.y) / 80))
+        if (f.y > h + 40 || fadeDist <= 0.01) {
+          f.active = false
+          fEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        // Wait until React commits the matching vector tool icon to DOM so wrong icons never appear
+        if (committedFallingToolsRef.current[fIdx] !== f.toolId) {
+          fEl.setAttribute("opacity", "0")
+          continue
+        }
+
+        fEl.setAttribute(
+          "transform",
+          `translate(${f.x.toFixed(2)} ${f.y.toFixed(2)}) rotate(${f.rot.toFixed(1)}) scale(${f.scale.toFixed(4)})`
+        )
+        fEl.setAttribute("opacity", fadeDist.toFixed(3))
+      }
+
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      ro.disconnect()
+    }
   }, [])
 
   return (
-    <section className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden bg-[#F7F8F6] pt-10 pb-8 md:pt-16">
-      {/* Subtle Architectural Grid */}
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden pt-14 pb-8 transition-colors duration-300 md:pt-16"
+      style={{ backgroundColor: colors.hero }}
+    >
+      {/* ==================== BASE TEXT LAYER ==================== */}
       <div
         className="pointer-events-none absolute inset-0 opacity-40"
         style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(17,19,21,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.04) 1px, transparent 1px)",
+          backgroundImage: isHeroLight
+            ? "linear-gradient(to right, rgba(17,19,21,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.04) 1px, transparent 1px)"
+            : "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)",
           backgroundSize: "64px 64px",
         }}
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          {/* Left: Dynamic Kinetic Headline + Multi-Tone Content */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{ visible: { transition: { staggerChildren: 0.08 } } }}
-            className="lg:col-span-6"
-          >
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              className="mb-6 inline-flex items-center gap-2.5 rounded-full bg-white px-4 py-1.5 shadow-xs"
-            >
-              <span className="h-2 w-2 rounded-full bg-[#00D664]" />
-              <span className="font-mono text-xs font-medium text-[#111315]">
-                Connecting Tech &amp; People
-              </span>
-            </motion.div>
+        <HeroTextBlock
+          variant="base"
+          isHeroLight={isHeroLight}
+          swingTextColor={swingTextColor}
+          slideIndex={lightSlideIndex}
+        />
+      </div>
 
-            <motion.h1
-              variants={{
-                hidden: { opacity: 0, y: 18, filter: "blur(4px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              className="text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[74px]"
-            >
-              Crafting Bold
-              <br />
-              <span className="relative inline-block min-w-[8ch] text-[#2563EB]">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={ROTATING_FOCUS[wordIdx]}
-                    initial={{ y: 18, opacity: 0, filter: "blur(4px)" }}
-                    animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                    exit={{ y: -16, opacity: 0, filter: "blur(4px)" }}
-                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                    className="inline-block"
-                  >
-                    {ROTATING_FOCUS[wordIdx]}
-                  </motion.span>
-                </AnimatePresence>
-              </span>
-              <br />
-              That Scale
-            </motion.h1>
+      {/* ==================== SYNCED ACCENT TEXT-COLOR WIPE LAYER (SAME BG) ==================== */}
+      <div
+        ref={accentLayerRef}
+        className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between pt-14 pb-8 transition-colors duration-300 md:pt-16"
+        style={{
+          backgroundColor: colors.hero,
+          clipPath: "polygon(0% 0%, 23% 0%, 6% 100%, 0% 100%)",
+        }}
+      >
+        <div
+          className="pointer-events-none absolute inset-0 opacity-40"
+          style={{
+            backgroundImage: isHeroLight
+              ? "linear-gradient(to right, rgba(17,19,21,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(17,19,21,0.04) 1px, transparent 1px)"
+              : "linear-gradient(to right, rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.07) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+          }}
+        />
 
-            <motion.p
-              variants={{
-                hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              className="mt-6 max-w-md text-base leading-relaxed text-[#525860]"
-            >
-              A multidisciplinary product studio turning complex ideas into fast mobile apps,
-              human-centered UI, and tactile 3D motion.
-            </motion.p>
-
-            {/* Trust Stack + Dual CTAs */}
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 12, filter: "blur(4px)" },
-                visible: { opacity: 1, y: 0, filter: "blur(0px)" },
-              }}
-              className="mt-8 flex flex-wrap items-center gap-3.5"
-            >
-              <a
-                href="#contact"
-                data-cursor="Start"
-                className="group inline-flex h-13 items-center gap-2 rounded-full bg-[#00D664] pl-6 pr-5 text-sm font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#00EA6A] active:scale-[0.96]"
-              >
-                <span>Start a Project</span>
-                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-
-              <a
-                href="#flagship"
-                data-cursor="Scroll"
-                className="surface-card group inline-flex h-13 items-center gap-2 rounded-full bg-white pl-6 pr-5 text-sm font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#111315] hover:text-white active:scale-[0.96]"
-              >
-                <span>Explore Key Brands</span>
-                <ArrowDownRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-              </a>
-            </motion.div>
-
-            <motion.div
-              variants={{
-                hidden: { opacity: 0, y: 10 },
-                visible: { opacity: 1, y: 0 },
-              }}
-              className="mt-8 flex items-center gap-3"
-            >
-              <div className="flex -space-x-2">
-                {["#00D664", "#2563EB", "#6366F1", "#F43F5E"].map((bg, i) => (
-                  <span
-                    key={i}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#F7F8F6] font-mono text-[10px] font-bold text-white"
-                    style={{ backgroundColor: bg }}
-                  >
-                    {["K", "S", "D", "A"][i]}
-                  </span>
-                ))}
-              </div>
-              <div className="flex items-center gap-1.5 text-xs font-medium text-[#525860]">
-                <Star className="h-3.5 w-3.5 fill-[#F97316] text-[#F97316]" />
-                <span>4.9/5 across 60+ shipped products</span>
-              </div>
-            </motion.div>
-          </motion.div>
-
-          {/* Right: Interactive 3D Assembling Logo */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
-          >
-            <HeroLogo3D />
-          </motion.div>
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 lg:px-10">
+          <HeroTextBlock
+            variant="accent"
+            isHeroLight={isHeroLight}
+            swingTextColor={swingTextColor}
+            slideIndex={accentSlideIndex}
+          />
         </div>
       </div>
 
-      {/* Bottom Studio Info Strip */}
-      <div className="relative z-10 mx-auto mt-10 w-full max-w-7xl border-t border-black/[0.08] px-6 pt-5 lg:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-xs text-[#525860]">
-          <span>Dhaka, Bangladesh · Saitama, Japan</span>
-          <span className="tabular-nums text-[#111315]">{liveTime}</span>
+      {/* ==================== VECTOR 3D GLOSSY GLASS BUBBLES OVERLAY ==================== */}
+      <svg
+        ref={bubblesSvgRef}
+        aria-hidden="true"
+        viewBox="0 0 1440 760"
+        preserveAspectRatio="xMidYMid meet"
+        className="pointer-events-none absolute inset-0 z-20 h-full w-full overflow-visible"
+      >
+        <defs>
+          <radialGradient id="glass-orb-depth-shadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.05" : "0.18"} />
+            <stop offset="65%" stopColor="#0B0D0F" stopOpacity={isHeroLight ? "0.015" : "0.06"} />
+            <stop offset="100%" stopColor="#0B0D0F" stopOpacity="0" />
+          </radialGradient>
+
+          <linearGradient id="glass-specular-fade" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+            <stop offset="65%" stopColor="#FFFFFF" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+
+          {/* Clean crystal-clear monochrome glass body */}
+          <radialGradient
+            id="glass-body-mono"
+            cx="50%"
+            cy="50%"
+            r="50%"
+            fx="30%"
+            fy="24%"
+          >
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.42" />
+            <stop offset="28%" stopColor="#FFFFFF" stopOpacity="0.06" />
+            <stop offset="68%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop
+              offset="90%"
+              stopColor={isHeroLight ? "#64748B" : "#CBD5E1"}
+              stopOpacity={isHeroLight ? "0.07" : "0.09"}
+            />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity={isHeroLight ? "0.42" : "0.34"} />
+          </radialGradient>
+
+          {/* Subtle clean monochrome glass contour rim */}
+          <linearGradient id="glass-rim-mono" x1="14%" y1="10%" x2="86%" y2="90%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+            <stop
+              offset="40%"
+              stopColor={isHeroLight ? "#94A3B8" : "#CBD5E1"}
+              stopOpacity="0.38"
+            />
+            <stop
+              offset="74%"
+              stopColor={isHeroLight ? "#475569" : "#94A3B8"}
+              stopOpacity={isHeroLight ? "0.24" : "0.26"}
+            />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.72" />
+          </linearGradient>
+
+          {/* Delicate bottom-right glass bounce */}
+          <linearGradient id="glass-caustic-mono" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.72" />
+          </linearGradient>
+
+          {/* Gradient defs used by vector tool icons */}
+          <HeroToolGradientDefs />
+        </defs>
+
+        {Array.from({ length: HERO_GLASS_BUBBLE_CONFIG.desktopCount }, (_, idx) => (
+          <g key={`glass-slot-${idx}`}>
+            {/* Floating Clear Monochrome Glass Orb (100-unit local sphere space) */}
+            <g
+              ref={(el) => {
+                orbGroupRefs.current[idx] = el
+              }}
+              opacity="0"
+            >
+              {/* Whisper-soft depth shadow */}
+              <ellipse
+                cx="10"
+                cy="18"
+                rx="98"
+                ry="92"
+                fill="url(#glass-orb-depth-shadow)"
+              />
+
+              {/* Clear glass sphere body + single crisp contour rim */}
+              <circle
+                cx="0"
+                cy="0"
+                r="100"
+                fill="url(#glass-body-mono)"
+                stroke="url(#glass-rim-mono)"
+                strokeWidth="2"
+              />
+
+              {/* Tech-Stack Tool Vector Icon Cleanly Suspended Inside */}
+              <HeroToolVector
+                toolId={orbTools[idx] ?? HERO_TOOLS[0].id}
+                isLight={isHeroLight}
+              />
+
+              {/* Delicate upper-left curved glass highlight + pinpoint glint */}
+              <path
+                d="M -64 -24 A 68 68 0 0 1 -16 -66"
+                fill="none"
+                stroke="url(#glass-specular-fade)"
+                strokeWidth="5.5"
+                strokeLinecap="round"
+              />
+              <circle cx="-67" cy="-10" r="3.2" fill="#FFFFFF" fillOpacity="0.78" />
+
+              {/* Subtle lower-right edge bounce */}
+              <path
+                d="M 28 84 A 88 88 0 0 0 84 28"
+                fill="none"
+                stroke="url(#glass-caustic-mono)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+              />
+            </g>
+
+            {/* Vector Pop Burst (monochrome expanding rings + 8 clear glass droplets) */}
+            <g
+              ref={(el) => {
+                popGroupRefs.current[idx] = el
+              }}
+              opacity="0"
+            >
+              <circle
+                ref={(el) => {
+                  popRingOuterRefs.current[idx] = el
+                }}
+                cx="0"
+                cy="0"
+                r="100"
+                fill="none"
+                stroke="url(#glass-rim-mono)"
+                strokeWidth="3.2"
+              />
+              <circle
+                ref={(el) => {
+                  popRingInnerRefs.current[idx] = el
+                }}
+                cx="0"
+                cy="0"
+                r="86"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeOpacity="0.82"
+                strokeWidth="2"
+              />
+              {DROPLET_ANGLES.map((_, dIdx) => (
+                <circle
+                  key={`drop-${idx}-${dIdx}`}
+                  ref={(el) => {
+                    if (!dropletRefs.current[idx]) dropletRefs.current[idx] = []
+                    dropletRefs.current[idx][dIdx] = el
+                  }}
+                  cx="0"
+                  cy="0"
+                  r="5"
+                  fill="#FFFFFF"
+                  fillOpacity="0.94"
+                  stroke={isHeroLight ? "#111315" : "#CBD5E1"}
+                  strokeOpacity={isHeroLight ? "0.35" : "0.75"}
+                  strokeWidth="1.5"
+                />
+              ))}
+            </g>
+          </g>
+        ))}
+
+        {/* Falling Tech-Stack Vector Icons Released When Bubbles Pop */}
+        {Array.from({ length: FALLING_ICON_POOL_SIZE }, (_, fIdx) => (
+          <g
+            key={`falling-icon-slot-${fIdx}`}
+            ref={(el) => {
+              fallingGroupRefs.current[fIdx] = el
+            }}
+            opacity="0"
+          >
+            <HeroToolVector
+              toolId={fallingTools[fIdx] ?? HERO_TOOLS[0].id}
+              isLight={isHeroLight}
+            />
+          </g>
+        ))}
+      </svg>
+
+      {/* ==================== CONTINUOUS SLIM BRAIDED ROPE & BLACK LOGO BOX ==================== */}
+      <div
+        ref={pendulumArmRef}
+        className="pointer-events-none absolute left-1/2 z-30 origin-top"
+        style={{
+          top: "-220%",
+          width: "4px",
+          height: "305%",
+          transform: "translateX(-50%) rotate(11deg)",
+        }}
+      >
+        {/* Slim High-Contrast Vectorized Braided Rope */}
+        <svg
+          width="4"
+          height="100%"
+          className="mx-auto block h-full w-[4px]"
+          aria-hidden="true"
+        >
+          <defs>
+            <pattern
+              id="hero-rope-weave"
+              width="4"
+              height="8"
+              patternUnits="userSpaceOnUse"
+            >
+              <rect width="4" height="8" fill="#1E293B" />
+              <path
+                d="M0 0 L4 4 M0 4 L4 8"
+                stroke="#64748B"
+                strokeWidth="1"
+                strokeLinecap="round"
+              />
+              <path
+                d="M0 2 L4 6"
+                stroke="#E2E8F0"
+                strokeWidth="0.6"
+                strokeOpacity="0.65"
+              />
+            </pattern>
+          </defs>
+          <rect
+            x="0.75"
+            y="0"
+            width="2.5"
+            height="100%"
+            rx="1.25"
+            fill="url(#hero-rope-weave)"
+          />
+        </svg>
+
+        {/* Slim Clasp + Ring + Black Square Box with Vectorized Logo */}
+        <div className="absolute top-full left-1/2 -mt-1.5 flex -translate-x-1/2 flex-col items-center">
+          <div className="h-2 w-2.5 rounded-sm bg-[#1E293B]" />
+          <div className="-my-1 h-3 w-3 rounded-full border-[1.5px] border-[#64748B] bg-[#F8FAFC]" />
+          <div className="mt-0.5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 shadow-lg sm:h-20 sm:w-20 sm:p-4">
+            <PendulumLogoMark />
+          </div>
         </div>
       </div>
     </section>

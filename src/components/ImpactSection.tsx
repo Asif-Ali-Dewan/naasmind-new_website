@@ -1,6 +1,7 @@
 import { motion } from "motion/react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { Marquee } from "@/components/ui/marquee"
+import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
 const EXPERTISE_COLUMNS = [
   {
@@ -40,8 +41,8 @@ const EXPERTISE_COLUMNS = [
 
 const TESTIMONIALS = [
   {
-    name: "Kenji Takahashi",
-    role: "Product Lead, Tokyo",
+    name: "Marcus Chen",
+    role: "Product Lead, Singapore",
     quote:
       "Naasmind turned a complex EV charging workflow into a fast, intuitive mobile experience our drivers love.",
   },
@@ -78,33 +79,51 @@ const TECH_TAGS = [
 ]
 
 export function ImpactSection() {
+  const { colors } = useThemeColors()
+  const isLight = isLightColor(colors.impact)
+
   return (
     <section
       id="impact"
-      data-cursor-color="#FDE047"
-      className="bg-[#F43F5E] py-24 text-white md:py-32"
+      data-cursor-color={isLight ? "#111315" : "#FDE047"}
+      className={`py-24 transition-colors duration-300 md:py-32 ${isLight ? "text-[#111315]" : "text-white"
+        }`}
+      style={{ backgroundColor: colors.impact }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* 3-Column Areas of Expertise */}
         <BlurFade className="mb-24">
-          <span className="font-mono text-xs font-semibold tracking-wider text-white/80 uppercase">
+          <span
+            className={`font-mono text-xs font-semibold tracking-wider uppercase ${isLight ? "text-[#525860]" : "text-white/80"
+              }`}
+          >
             Areas of Expertise
           </span>
-          <h2 className="mt-2 text-4xl font-semibold tracking-tight text-white md:text-5xl">
+          <h2
+            className={`mt-2 text-4xl font-semibold tracking-tight md:text-5xl ${isLight ? "text-[#111315]" : "text-white"
+              }`}
+          >
             Full-spectrum craft.
           </h2>
 
-          <div className="mt-12 grid grid-cols-1 gap-10 border-t border-white/25 pt-10 md:grid-cols-3">
+          <div
+            className={`mt-12 grid grid-cols-1 gap-10 border-t pt-10 md:grid-cols-3 ${isLight ? "border-black/10" : "border-white/25"
+              }`}
+          >
             {EXPERTISE_COLUMNS.map((col) => (
               <div key={col.label}>
-                <div className="mb-5 font-mono text-xs font-semibold tracking-wider text-[#FDE047]">
+                <div
+                  className={`mb-5 font-mono text-xs font-semibold tracking-wider ${isLight ? "text-[#2563EB]" : "text-[#FDE047]"
+                    }`}
+                >
                   {col.label}
                 </div>
                 <ul className="space-y-3">
                   {col.items.map((item) => (
                     <li
                       key={item}
-                      className="text-base font-medium text-white transition-transform duration-150 hover:translate-x-1"
+                      className={`text-base font-medium transition-transform duration-150 hover:translate-x-1 ${isLight ? "text-[#111315]" : "text-white"
+                        }`}
                     >
                       {item}
                     </li>
@@ -119,31 +138,38 @@ export function ImpactSection() {
         <BlurFade delay={0.08}>
           <div className="mb-8 flex items-end justify-between">
             <div>
-              <span className="font-mono text-xs font-semibold tracking-wider text-white/80 uppercase">
+              <span
+                className={`font-mono text-xs font-semibold tracking-wider uppercase ${isLight ? "text-[#525860]" : "text-white/80"
+                  }`}
+              >
                 Client Voices
               </span>
-              <h3 className="mt-1 text-3xl font-semibold tracking-tight text-white">
+              <h3
+                className={`mt-1 text-3xl font-semibold tracking-tight ${isLight ? "text-[#111315]" : "text-white"
+                  }`}
+              >
                 Trusted across borders.
               </h3>
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {TESTIMONIALS.map((t) => (
+            {TESTIMONIALS.map((t, i) => (
+              <BlurFade key={t.name} delay={i * 0.07} className="h-full">
               <motion.div
-                key={t.name}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
-                className="flex flex-col justify-between rounded-3xl bg-white p-6 text-left text-[#111315] transition-colors duration-200 hover:bg-[#FDE047]"
+                className="surface-card group flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-left text-[#111315] transition-colors duration-200 hover:bg-[#146EF5] hover:text-white"
               >
                 <p className="text-sm leading-relaxed font-medium">
                   &ldquo;{t.quote}&rdquo;
                 </p>
-                <div className="mt-6 border-t border-black/10 pt-4">
+                <div className="mt-6 border-t border-black/10 pt-4 transition-colors duration-200 group-hover:border-white/20">
                   <div className="text-sm font-semibold">{t.name}</div>
                   <div className="text-xs opacity-75">{t.role}</div>
                 </div>
               </motion.div>
+              </BlurFade>
             ))}
           </div>
         </BlurFade>
@@ -154,7 +180,10 @@ export function ImpactSection() {
           {TECH_TAGS.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-white/15 px-5 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-[#111315]"
+              className={`rounded-full px-5 py-2 text-xs font-semibold backdrop-blur-xs transition-colors ${isLight
+                ? "bg-black/[0.06] text-[#111315] hover:bg-[#111315] hover:text-white"
+                : "bg-white/15 text-white hover:bg-white hover:text-[#111315]"
+                }`}
             >
               {tag}
             </span>

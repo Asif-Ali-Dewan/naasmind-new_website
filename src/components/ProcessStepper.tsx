@@ -1,7 +1,9 @@
 import { useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
+import { BlurFade } from "@/components/ui/blur-fade"
 import { MAGIC_MOVE_SPRING } from "@/components/ui/magic-move"
+import { isLightColor, useThemeColors } from "@/context/ThemeColorContext"
 
 const STEPS = [
   {
@@ -42,22 +44,38 @@ const STEPS = [
 export function ProcessStepper() {
   const [activeId, setActiveId] = useState(1)
   const activeStep = STEPS.find((s) => s.id === activeId) ?? STEPS[0]
+  const { colors } = useThemeColors()
+  const isLight = isLightColor(colors.process)
 
   return (
-    <section data-cursor-color="#FFFFFF" className="bg-[#6366F1] py-24 text-white md:py-32">
+    <section
+      data-cursor-color={isLight ? "#111315" : "#FFFFFF"}
+      className={`py-24 transition-colors duration-300 md:py-32 ${isLight ? "text-[#111315]" : "text-white"
+        }`}
+      style={{ backgroundColor: colors.process }}
+    >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+        <BlurFade className="mb-14 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <span className="font-mono text-xs font-semibold tracking-wider text-white/80 uppercase">
+            <span
+              className={`font-mono text-xs font-semibold tracking-wider uppercase ${isLight ? "text-[#525860]" : "text-white/80"
+                }`}
+            >
               How a project moves
             </span>
-            <h2 className="mt-2 text-4xl font-semibold tracking-tight text-white md:text-5xl">
+            <h2
+              className={`mt-2 text-4xl font-semibold tracking-tight md:text-5xl ${isLight ? "text-[#111315]" : "text-white"
+                }`}
+            >
               Twelve weeks from workshop to launch.
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 lg:col-span-7 lg:justify-end">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 p-2 backdrop-blur-xs">
+            <div
+              className={`inline-flex items-center gap-2 rounded-full p-2 backdrop-blur-xs ${isLight ? "bg-black/[0.06]" : "bg-white/15"
+                }`}
+            >
               {STEPS.map((step) => {
                 const isSelected = step.id === activeId
                 return (
@@ -66,13 +84,22 @@ export function ProcessStepper() {
                     type="button"
                     onClick={() => setActiveId(step.id)}
                     className="relative flex h-11 items-center gap-2 rounded-full px-5 font-mono text-xs font-semibold transition-colors active:scale-[0.96]"
-                    style={{ color: isSelected ? "#111315" : "#FFFFFF" }}
+                    style={{
+                      color: isSelected
+                        ? isLight
+                          ? "#FFFFFF"
+                          : "#111315"
+                        : isLight
+                          ? "#111315"
+                          : "#FFFFFF",
+                    }}
                   >
                     {isSelected && (
                       <motion.span
                         layoutId="process-step-pill"
                         transition={MAGIC_MOVE_SPRING}
-                        className="absolute inset-0 rounded-full bg-white"
+                        className={`absolute inset-0 rounded-full ${isLight ? "bg-[#111315]" : "bg-white"
+                          }`}
                       />
                     )}
                     <span className="relative z-10">{step.num}</span>
@@ -82,9 +109,10 @@ export function ProcessStepper() {
               })}
             </div>
           </div>
-        </div>
+        </BlurFade>
 
         {/* Animated White Stage Card */}
+        <BlurFade delay={0.1}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeStep.id}
@@ -137,6 +165,7 @@ export function ProcessStepper() {
             </div>
           </motion.div>
         </AnimatePresence>
+        </BlurFade>
       </div>
     </section>
   )
