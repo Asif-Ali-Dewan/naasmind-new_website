@@ -184,13 +184,10 @@ export function ProjectShowcase() {
       style={{ backgroundColor: colors.projects }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <BlurFade className="mb-12 flex items-end justify-between border-b border-black/[0.08] pb-6">
+        <BlurFade className="mb-12 border-b border-black/[0.08] pb-6">
           <h2 className="text-4xl font-semibold tracking-tight text-[#111315] md:text-6xl">
             Selected work
           </h2>
-          <span className="font-mono text-xs font-medium text-[#525860]">
-            — {String(projects.length).padStart(2, "0")} Projects
-          </span>
         </BlurFade>
 
         <MagicMoveProvider>
