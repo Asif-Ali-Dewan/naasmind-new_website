@@ -42,7 +42,7 @@ export function StudioCulture() {
               <Users className="h-6 w-6" />
               <div>
                 <div className="text-4xl font-bold tracking-tight md:text-5xl">
-                  <NumberTicker value={15} />+
+                  <NumberTicker value={17} />+
                 </div>
                 <div className="mt-1 text-xs font-semibold text-white/85">Products Shipped</div>
               </div>

@@ -443,7 +443,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
           >
             <div>
               <div className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
-                <NumberTicker value={15} />+
+                <NumberTicker value={17} />+
               </div>
               <div className="mt-1 font-mono text-[11px] text-white/60">Products Shipped</div>
             </div>
