@@ -379,38 +379,24 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Studio</span>
             </button>
-
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#111315] px-4 py-1.5 font-mono text-xs font-semibold text-[#00EA6A]">
-              <span className="h-2 w-2 rounded-full bg-[#00EA6A]" />
-              {members.length} Studio Builders
-            </span>
           </div>
 
-          {/* Asymmetric 12-Col Editorial Headline + Concise Intro */}
+          {/* Editorial Headline */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-12 grid grid-cols-1 items-end gap-8 lg:grid-cols-12"
+            className="mt-12 max-w-4xl"
           >
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
-                <span className="h-2 w-2 rounded-full bg-[#00D664]" />
-                <span>About Naasmind Team</span>
-              </div>
-              <h1 className="mt-3 text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[72px]">
-                Good products start
-                <br />
-                with good people.
-              </h1>
+            <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
+              <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+              <span>About Naasmind Team</span>
             </div>
-
-            <div className="lg:col-span-5 lg:pb-2">
-              <p className="max-w-md text-sm leading-relaxed text-[#525860] sm:text-base">
-                We&apos;re a team of curious builders in Dhaka and remote hubs bringing software
-                engineering, Flutter mobile craft, UI/UX systems, and 3D motion together.
-              </p>
-            </div>
+            <h1 className="mt-3 text-5xl leading-[0.98] font-semibold tracking-[-0.045em] text-[#111315] sm:text-6xl lg:text-[72px]">
+              Good products start
+              <br />
+              with good people.
+            </h1>
           </motion.div>
 
           {/* Wide Hero Studio Showcase Photo */}
@@ -559,7 +545,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
       >
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           {/* Editorial Heading */}
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
             <BlurFade>
               <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#525860] uppercase">
                 <span className="h-2 w-2 rounded-full bg-[#00D664]" />
@@ -570,13 +556,6 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                 <br />
                 Shared commitment.
               </h2>
-            </BlurFade>
-
-            <BlurFade delay={0.05} className="max-w-sm lg:pb-1">
-              <p className="text-sm leading-relaxed text-[#525860]">
-                One multidisciplinary crew across product strategy, interface design, mobile apps,
-                cloud systems, and 3D craft.
-              </p>
             </BlurFade>
           </div>
 
