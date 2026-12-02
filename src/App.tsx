@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 import Lenis from "lenis"
-import { motion } from "motion/react"
 import { SmoothCursor } from "@/components/ui/smooth-cursor"
 import { ScrollProgress } from "@/components/ui/scroll-progress"
 import { ScrollPercentageRing } from "@/components/ui/scroll-percentage-ring"
@@ -32,17 +31,9 @@ function getPageFromHash(): ActivePage {
   return "home"
 }
 
-const THEME_SWITCH_OPTIONS = [
-  { id: null, label: "Default", dot: "#00D664" },
-  { id: "charcoal-ash-cream", label: "Charcoal", dot: "#14161A" },
-  { id: "charcoal-cobalt-blue", label: "Blue", dot: "#2563EB" },
-  { id: "indigo-lavender", label: "Indigo", dot: "#6366F1" },
-  { id: "coral-rose", label: "Coral Rose", dot: "#F43F5E" },
-] as const
-
 function AppContent() {
   const [activePage, setActivePage] = useState<ActivePage>(() => getPageFromHash())
-  const { colors, activePresetId, applyPalettePreset, resetColors } = useThemeColors()
+  const { colors } = useThemeColors()
 
   useEffect(() => {
     const onHashChange = () => {
@@ -87,40 +78,6 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-white text-[#111315]">
-      {/* Top-Left Small Minimal Theme Switcher */}
-      <div
-        role="group"
-        aria-label="Theme color switcher"
-        className="fixed top-[88px] left-4 z-50 inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/85 px-2 py-1.5 shadow-xs backdrop-blur-md xl:top-7 xl:left-5"
-      >
-        {THEME_SWITCH_OPTIONS.map((opt) => {
-          const isActive = activePresetId === opt.id
-          return (
-            <button
-              key={opt.label}
-              type="button"
-              onClick={() => (opt.id ? applyPalettePreset(opt.id) : resetColors())}
-              aria-pressed={isActive}
-              aria-label={`Switch to ${opt.label} theme`}
-              title={opt.label}
-              className="relative flex h-4 w-4 cursor-pointer items-center justify-center rounded-full transition-transform duration-150 hover:scale-115 active:scale-95"
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="top-left-theme-pill"
-                  transition={{ type: "spring", stiffness: 450, damping: 30 }}
-                  className="absolute -inset-0.5 rounded-full ring-[1.5px] ring-[#111315]"
-                />
-              )}
-              <span
-                className="relative z-10 h-3 w-3 rounded-full border border-black/10"
-                style={{ backgroundColor: opt.dot }}
-              />
-            </button>
-          )
-        })}
-      </div>
-
       <SmoothCursor />
       <ScrollProgress />
       <ScrollPercentageRing />
