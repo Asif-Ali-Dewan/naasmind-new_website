@@ -415,28 +415,25 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
       {/* 2. HIGH-CONTRAST DARK CONTRAST BAND + STUDIO PROOF + HORIZONTAL GALLERY */}
       <section className="bg-[#111315] py-20 text-white md:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <BlurFade className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <h2 className="text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-white sm:text-5xl">
-                Build useful products.
-                <br />
-                Create room for people to grow.
-              </h2>
-            </div>
+          <BlurFade className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <h2 className="max-w-3xl text-3xl leading-[1.08] font-semibold tracking-[-0.035em] text-white sm:text-5xl">
+              Build useful products.
+              <br />
+              Create room for people to grow.
+            </h2>
 
-            <div className="space-y-6 lg:col-span-6 lg:pl-8">
-              <p className="max-w-md text-sm leading-relaxed text-white/75 sm:text-base">
-                Our part is to bring thoughtful engineers and designers together, understand the
-                problems worth solving, and keep raising the bar on everything we ship.
-              </p>
-              <a
-                href="#team-directory"
-                className="inline-flex items-center gap-2 rounded-full bg-[#00D664] px-5 py-2.5 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:scale-[1.03] hover:bg-[#00EA6A] active:scale-[0.97]"
-              >
-                <span>Meet the team</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                document
+                  .getElementById("team-directory")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-2 self-start rounded-full bg-[#00D664] px-6 py-3 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:scale-[1.03] hover:bg-[#00EA6A] active:scale-[0.97] lg:self-auto"
+            >
+              <span>Meet the team</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
           </BlurFade>
 
           {/* Proof Metrics Strip */}
