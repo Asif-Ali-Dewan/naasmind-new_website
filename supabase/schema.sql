@@ -112,12 +112,29 @@ create index if not exists idx_careers_active_order
 create index if not exists idx_careers_department_id
   on public.careers (department_id);
 
+-- 5B. SOCIAL LINKS TABLE (Editable links bar in footer)
+create table if not exists public.social_links (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  slug text unique not null,
+  label text not null,
+  href text not null,
+  icon_key text not null default 'globe',
+  icon_path text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_social_links_active_order
+  on public.social_links (is_active, sort_order);
+
 -- 6. ENABLE ROW LEVEL SECURITY & READ-ONLY DATA API ACCESS
 alter table public.key_brands enable row level security;
 alter table public.selected_works enable row level security;
 alter table public.departments enable row level security;
 alter table public.employees enable row level security;
 alter table public.careers enable row level security;
+alter table public.social_links enable row level security;
 
 grant usage on schema public to anon, authenticated;
 grant select on
@@ -125,7 +142,8 @@ grant select on
   public.selected_works,
   public.departments,
   public.employees,
-  public.careers
+  public.careers,
+  public.social_links
 to anon, authenticated;
 
 drop policy if exists "Public read key_brands" on public.key_brands;
@@ -158,18 +176,26 @@ create policy "Public read careers"
   to anon, authenticated
   using (is_active = true);
 
+drop policy if exists "Public read social_links" on public.social_links;
+create policy "Public read social_links"
+  on public.social_links for select
+  to anon, authenticated
+  using (is_active = true);
+
 -- 7. ENABLE REALTIME UPDATES
 alter table public.key_brands replica identity full;
 alter table public.selected_works replica identity full;
 alter table public.departments replica identity full;
 alter table public.employees replica identity full;
 alter table public.careers replica identity full;
+alter table public.social_links replica identity full;
 
 alter publication supabase_realtime add table public.key_brands;
 alter publication supabase_realtime add table public.selected_works;
 alter publication supabase_realtime add table public.departments;
 alter publication supabase_realtime add table public.employees;
 alter publication supabase_realtime add table public.careers;
+alter publication supabase_realtime add table public.social_links;
 
 -- 8. PUBLIC STORAGE BUCKET FOR IMAGES
 insert into storage.buckets (id, name, public)
@@ -246,4 +272,13 @@ from (values
   (10, 'video-content-creator', 'Social Media & Video Content Creator', 'Content', 'Dhaka', 'Full-time', 'Junior – Mid (1+ yrs)', 'Competitive · Studio Equipment', 'Produce short-form product reels, studio culture stories, and visual launch teasers that showcase our craft across social channels.', array['Script, shoot, and edit short-form product demos and behind-the-scenes studio reels.','Manage publishing calendars and community engagement across LinkedIn, Instagram, and X.','Partner with designers to keep every visual frame on-brand.'], array['1+ years creating engaging tech, design, or brand video content.','Proficiency in Premiere Pro, CapCut, or DaVinci Resolve plus basic motion graphics.','Strong sense of visual storytelling, pacing, and social trends.'], '#0891B2', '#FFFFFF')
 ) as v(sort_order, slug, title, dept_name, location, job_type, level, compensation, about, responsibilities, qualifications, accent, accent_text)
 join public.departments d on d.name = v.dept_name
+on conflict (slug) do nothing;
+
+insert into public.social_links (sort_order, slug, label, href, icon_key)
+values
+  (1, 'linkedin', 'LinkedIn', 'https://www.linkedin.com/company/naasmind', 'linkedin'),
+  (2, 'instagram', 'Instagram', 'https://www.instagram.com/naasmind', 'instagram'),
+  (3, 'facebook', 'Facebook', 'https://www.facebook.com/naasmind', 'facebook'),
+  (4, 'x', 'X', 'https://x.com/naasmind', 'x'),
+  (5, 'dribbble', 'Dribbble', 'https://dribbble.com/naasmind', 'dribbble')
 on conflict (slug) do nothing;
