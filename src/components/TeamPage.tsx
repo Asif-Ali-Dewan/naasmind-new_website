@@ -580,12 +580,12 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
             </BlurFade>
           </div>
 
-          {/* Single-Row Architectural Underline Filter Tabs (Controlled via Supabase) */}
+          {/* Wrapping Architectural Underline Filter Tabs (Controlled via Supabase) */}
           <BlurFade delay={0.08}>
-            <div className="mt-10 flex items-center justify-between gap-6 border-b border-black/[0.08]">
+            <div className="mt-10 flex items-end justify-between gap-6 border-b border-black/[0.08] pb-3">
               <nav
                 aria-label="Team departments"
-                className="-mb-px flex items-center gap-6 overflow-x-auto sm:gap-8"
+                className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:gap-x-8"
               >
                 {filterOptions.map((dept) => {
                   const active = selectedDept === dept
@@ -594,7 +594,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                       key={dept}
                       type="button"
                       onClick={() => setSelectedDept(dept)}
-                      className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 pb-3.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                      className={`relative inline-flex shrink-0 cursor-pointer items-center gap-2 pb-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
                         active
                           ? "text-[#111315]"
                           : "text-[#525860] hover:text-[#111315]"
@@ -620,7 +620,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
                 })}
               </nav>
 
-              <span className="hidden shrink-0 pb-3.5 font-mono text-[11px] tracking-wider text-[#868E96] uppercase lg:inline-block">
+              <span className="hidden shrink-0 pb-1.5 font-mono text-[11px] tracking-wider text-[#868E96] uppercase lg:inline-block">
                 {String(filteredMembers.length).padStart(2, "0")} Members
               </span>
             </div>
