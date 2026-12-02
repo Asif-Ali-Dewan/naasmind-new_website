@@ -5,17 +5,21 @@ import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
-
-export interface TeamDepartmentItem {
-  id: string
-  name: string
-  sortOrder: number
-}
+import {
+  buildDepartmentTabs,
+  DEFAULT_DEPARTMENTS,
+  mapDepartmentRow,
+  resolveDepartmentName,
+  type DepartmentOption,
+  type DepartmentRow,
+  type EmbeddedDepartment,
+} from "@/lib/departments"
 
 export interface TeamMember {
   id: string
   name: string
   role: string
+  departmentId?: string | null
   department: string
   badgeLabel?: string | null
   location: string
@@ -29,14 +33,6 @@ export interface TeamMember {
   accent: string
   accentText: string
 }
-
-const DEFAULT_DEPARTMENTS: TeamDepartmentItem[] = [
-  { id: "leadership", name: "Leadership", sortOrder: 1 },
-  { id: "design", name: "Design", sortOrder: 2 },
-  { id: "engineering", name: "Engineering", sortOrder: 3 },
-  { id: "product", name: "Product", sortOrder: 4 },
-  { id: "motion-3d", name: "Motion & 3D", sortOrder: 5 },
-]
 
 const TEAM_MEMBERS: TeamMember[] = [
   {
@@ -169,19 +165,13 @@ const STUDIO_GALLERY = [
   { src: "/images/project-mobile.jpg", alt: "Mobile product testing and motion UI" },
 ]
 
-interface TeamDepartmentRow {
-  id: string
-  slug: string
-  name: string
-  sort_order: number
-}
-
-interface TeamMemberRow {
+interface EmployeeRow {
   id: string
   slug: string
   name: string
   role: string
-  department: string
+  department_id: string
+  department?: EmbeddedDepartment | EmbeddedDepartment[] | null
   badge_label: string | null
   location: string
   experience_label: string | null
@@ -195,20 +185,14 @@ interface TeamMemberRow {
   accent_text: string
 }
 
-function mapTeamDepartmentRow(row: TeamDepartmentRow): TeamDepartmentItem {
-  return {
-    id: row.slug || row.id,
-    name: row.name,
-    sortOrder: row.sort_order ?? 0,
-  }
-}
-
-function mapTeamMemberRow(row: TeamMemberRow): TeamMember {
+function mapEmployeeRow(row: EmployeeRow): TeamMember {
+  const rel = Array.isArray(row.department) ? row.department[0] : row.department
   return {
     id: row.slug || row.id,
     name: row.name,
     role: row.role,
-    department: row.department,
+    departmentId: row.department_id,
+    department: rel?.name?.trim() || "Studio",
     badgeLabel: row.badge_label,
     location: row.location,
     experienceLabel: row.experience_label,
@@ -302,50 +286,51 @@ interface TeamPageProps {
 
 export function TeamPage({ onBackHome }: TeamPageProps) {
   const { items: supabaseDepartments } = useSupabaseTable<
-    TeamDepartmentRow,
-    TeamDepartmentItem
+    DepartmentRow,
+    DepartmentOption
   >({
-    table: "team_departments",
+    table: "departments",
     orderBy: "sort_order",
     filterColumn: "is_active",
     fallbackData: DEFAULT_DEPARTMENTS,
-    mapRow: mapTeamDepartmentRow,
+    mapRow: mapDepartmentRow,
   })
 
-  const { items: members } = useSupabaseTable<TeamMemberRow, TeamMember>({
-    table: "team_members",
+  const { items: rawMembers } = useSupabaseTable<EmployeeRow, TeamMember>({
+    table: "employees",
+    select: "*, department:departments(id, slug, name)",
     orderBy: "sort_order",
     filterColumn: "is_published",
     fallbackData: TEAM_MEMBERS,
-    mapRow: mapTeamMemberRow,
+    mapRow: mapEmployeeRow,
   })
+
+  const departmentsById = useMemo(
+    () => new Map(supabaseDepartments.map((d) => [d.id, d.name])),
+    [supabaseDepartments]
+  )
+
+  const members = useMemo(
+    () =>
+      rawMembers.map((m) => ({
+        ...m,
+        department: resolveDepartmentName(undefined, departmentsById, m.departmentId, m.department),
+      })),
+    [rawMembers, departmentsById]
+  )
 
   const [selectedDept, setSelectedDept] = useState<string>("All")
   const [focusedMemberId, setFocusedMemberId] = useState<string | null>(null)
   const { colors } = useThemeColors()
 
-  const filterOptions = useMemo(() => {
-    const seen = new Set<string>()
-    const ordered: string[] = ["All"]
-
-    for (const dept of supabaseDepartments) {
-      const trimmed = dept.name.trim()
-      if (trimmed && !seen.has(trimmed.toLowerCase())) {
-        seen.add(trimmed.toLowerCase())
-        ordered.push(trimmed)
-      }
-    }
-
-    for (const m of members) {
-      const trimmed = m.department.trim()
-      if (trimmed && !seen.has(trimmed.toLowerCase())) {
-        seen.add(trimmed.toLowerCase())
-        ordered.push(trimmed)
-      }
-    }
-
-    return ordered
-  }, [supabaseDepartments, members])
+  const filterOptions = useMemo(
+    () =>
+      buildDepartmentTabs(
+        supabaseDepartments,
+        members.map((m) => m.department)
+      ),
+    [supabaseDepartments, members]
+  )
 
   useEffect(() => {
     if (selectedDept !== "All" && !filterOptions.includes(selectedDept)) {

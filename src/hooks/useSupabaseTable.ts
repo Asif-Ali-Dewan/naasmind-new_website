@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase"
 
 interface UseSupabaseTableOptions<Row, Item> {
   table: string
+  select?: string
   orderBy?: string
   filterColumn?: string
   fallbackData: Item[]
@@ -16,6 +17,7 @@ interface UseSupabaseTableOptions<Row, Item> {
  */
 export function useSupabaseTable<Row, Item>({
   table,
+  select = "*",
   orderBy = "sort_order",
   filterColumn,
   fallbackData,
@@ -37,7 +39,7 @@ export function useSupabaseTable<Row, Item>({
 
     async function fetchRows() {
       if (!client) return
-      let query = client.from(table).select("*").order(orderBy, { ascending: true })
+      let query = client.from(table).select(select).order(orderBy, { ascending: true })
       if (filterColumn) {
         query = query.eq(filterColumn, true)
       }
@@ -97,7 +99,7 @@ export function useSupabaseTable<Row, Item>({
       window.clearInterval(pollTimer)
       client.removeChannel(channel)
     }
-  }, [table, orderBy, filterColumn])
+  }, [table, select, orderBy, filterColumn])
 
   return { items, loading, isLive }
 }

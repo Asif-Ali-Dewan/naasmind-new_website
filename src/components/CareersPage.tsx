@@ -1,15 +1,25 @@
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowUpRight, Minus, Plus } from "lucide-react"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
+import {
+  buildDepartmentTabs,
+  DEFAULT_DEPARTMENTS,
+  mapDepartmentRow,
+  resolveDepartmentName,
+  type DepartmentOption,
+  type DepartmentRow,
+  type EmbeddedDepartment,
+} from "@/lib/departments"
 
-export type JobCategory = "All" | "Design" | "Development" | "Product" | "Marketing" | "Content"
+export type JobCategory = string
 
 interface JobOpening {
   id: string
   title: string
-  category: Exclude<JobCategory, "All">
+  departmentId?: string | null
+  category: string
   location: string
   jobType: string
   level: string
@@ -20,15 +30,6 @@ interface JobOpening {
   accent: string
   accentText: string
 }
-
-const CATEGORIES: JobCategory[] = [
-  "All",
-  "Design",
-  "Development",
-  "Product",
-  "Marketing",
-  "Content",
-]
 
 const JOB_OPENINGS: JobOpening[] = [
   {
@@ -267,11 +268,12 @@ interface CareersPageProps {
   onBackHome: () => void
 }
 
-interface JobOpeningRow {
+interface CareerRow {
   id: string
   slug: string
   title: string
-  category: Exclude<JobCategory, "All">
+  department_id: string
+  department?: EmbeddedDepartment | EmbeddedDepartment[] | null
   location: string
   job_type: string
   level: string
@@ -283,11 +285,13 @@ interface JobOpeningRow {
   accent_text: string
 }
 
-function mapJobOpeningRow(row: JobOpeningRow): JobOpening {
+function mapCareerRow(row: CareerRow): JobOpening {
+  const rel = Array.isArray(row.department) ? row.department[0] : row.department
   return {
     id: row.slug || row.id,
     title: row.title,
-    category: row.category,
+    departmentId: row.department_id,
+    category: rel?.name?.trim() || "General",
     location: row.location,
     jobType: row.job_type,
     level: row.level,
@@ -301,21 +305,68 @@ function mapJobOpeningRow(row: JobOpeningRow): JobOpening {
 }
 
 export function CareersPage({ onBackHome }: CareersPageProps) {
-  const { items: jobs } = useSupabaseTable<JobOpeningRow, JobOpening>({
-    table: "job_openings",
+  const { items: supabaseDepartments } = useSupabaseTable<
+    DepartmentRow,
+    DepartmentOption
+  >({
+    table: "departments",
+    orderBy: "sort_order",
+    filterColumn: "is_active",
+    fallbackData: DEFAULT_DEPARTMENTS,
+    mapRow: mapDepartmentRow,
+  })
+
+  const { items: rawJobs } = useSupabaseTable<CareerRow, JobOpening>({
+    table: "careers",
+    select: "*, department:departments(id, slug, name)",
     orderBy: "sort_order",
     filterColumn: "is_active",
     fallbackData: JOB_OPENINGS,
-    mapRow: mapJobOpeningRow,
+    mapRow: mapCareerRow,
   })
+
+  const departmentsById = useMemo(
+    () => new Map(supabaseDepartments.map((d) => [d.id, d.name])),
+    [supabaseDepartments]
+  )
+
+  const jobs = useMemo(
+    () =>
+      rawJobs.map((job) => ({
+        ...job,
+        category: resolveDepartmentName(undefined, departmentsById, job.departmentId, job.category),
+      })),
+    [rawJobs, departmentsById]
+  )
+
+  const categories = useMemo(() => {
+    const activeJobDepts = new Set(jobs.map((j) => j.category.trim().toLowerCase()))
+    const allTabs = buildDepartmentTabs(
+      supabaseDepartments.filter((d) => activeJobDepts.has(d.name.trim().toLowerCase())),
+      jobs.map((j) => j.category)
+    )
+    return allTabs
+  }, [supabaseDepartments, jobs])
+
   const [selectedCategory, setSelectedCategory] = useState<JobCategory>("All")
   const [openJobId, setOpenJobId] = useState<string>("")
   const { colors } = useThemeColors()
 
+  useEffect(() => {
+    if (
+      selectedCategory !== "All" &&
+      !categories.some((c) => c.toLowerCase() === selectedCategory.toLowerCase())
+    ) {
+      setSelectedCategory("All")
+    }
+  }, [categories, selectedCategory])
+
   const filteredJobs =
     selectedCategory === "All"
       ? jobs
-      : jobs.filter((job) => job.category === selectedCategory)
+      : jobs.filter(
+          (job) => job.category.trim().toLowerCase() === selectedCategory.trim().toLowerCase()
+        )
 
   useEffect(() => {
     if (openJobId && !filteredJobs.some((j) => j.id === openJobId)) {
@@ -326,14 +377,14 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
   const getCount = (cat: JobCategory) =>
     cat === "All"
       ? jobs.length
-      : jobs.filter((job) => job.category === cat).length
+      : jobs.filter((job) => job.category.trim().toLowerCase() === cat.trim().toLowerCase()).length
 
   const handleSelectCategory = (category: JobCategory) => {
     setSelectedCategory(category)
     const nextList =
       category === "All"
         ? jobs
-        : jobs.filter((job) => job.category === category)
+        : jobs.filter((job) => job.category.trim().toLowerCase() === category.trim().toLowerCase())
     if (openJobId && !nextList.some((j) => j.id === openJobId)) {
       setOpenJobId("")
     }
@@ -396,7 +447,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
         {/* Category Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-10">
           <div className="flex flex-wrap items-center gap-2.5">
-            {CATEGORIES.map((category) => {
+            {categories.map((category) => {
               const active = selectedCategory === category
               return (
                 <button

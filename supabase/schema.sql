@@ -43,13 +43,56 @@ create table if not exists public.selected_works (
   created_at timestamptz not null default now()
 );
 
--- 3. JOB OPENINGS (CAREERS) TABLE
-create table if not exists public.job_openings (
+-- 3. MASTER DEPARTMENTS TABLE (Required parent for both employees and careers)
+create table if not exists public.departments (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  slug text unique not null,
+  name text unique not null,
+  description text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_departments_active_order
+  on public.departments (is_active, sort_order);
+
+-- 4. EMPLOYEES TABLE (Each employee must belong to an existing department)
+create table if not exists public.employees (
+  id uuid primary key default gen_random_uuid(),
+  sort_order int not null default 0,
+  slug text unique not null,
+  name text not null,
+  role text not null,
+  department_id uuid not null references public.departments(id) on update cascade on delete restrict,
+  badge_label text,
+  location text not null default 'Dhaka',
+  experience_label text,
+  bio text not null,
+  skills text[] not null default '{}',
+  avatar_url text,
+  linkedin_url text,
+  portfolio_url text,
+  email text,
+  accent text not null default '#00D664',
+  accent_text text not null default '#111315',
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_employees_published_order
+  on public.employees (is_published, sort_order);
+
+create index if not exists idx_employees_department_id
+  on public.employees (department_id);
+
+-- 5. CAREERS TABLE (Each job opening must belong to an existing department)
+create table if not exists public.careers (
   id uuid primary key default gen_random_uuid(),
   sort_order int not null default 0,
   slug text unique not null,
   title text not null,
-  category text not null check (category in ('Design', 'Development', 'Product', 'Marketing', 'Content')),
+  department_id uuid not null references public.departments(id) on update cascade on delete restrict,
   location text not null,
   job_type text not null default 'Full-time',
   level text not null,
@@ -63,32 +106,72 @@ create table if not exists public.job_openings (
   created_at timestamptz not null default now()
 );
 
--- 4. ENABLE ROW LEVEL SECURITY (Public Read Access)
+create index if not exists idx_careers_active_order
+  on public.careers (is_active, sort_order);
+
+create index if not exists idx_careers_department_id
+  on public.careers (department_id);
+
+-- 6. ENABLE ROW LEVEL SECURITY & READ-ONLY DATA API ACCESS
 alter table public.key_brands enable row level security;
 alter table public.selected_works enable row level security;
-alter table public.job_openings enable row level security;
+alter table public.departments enable row level security;
+alter table public.employees enable row level security;
+alter table public.careers enable row level security;
+
+grant usage on schema public to anon, authenticated;
+grant select on
+  public.key_brands,
+  public.selected_works,
+  public.departments,
+  public.employees,
+  public.careers
+to anon, authenticated;
 
 drop policy if exists "Public read key_brands" on public.key_brands;
 create policy "Public read key_brands"
   on public.key_brands for select
+  to anon, authenticated
   using (is_published = true);
 
 drop policy if exists "Public read selected_works" on public.selected_works;
 create policy "Public read selected_works"
   on public.selected_works for select
+  to anon, authenticated
   using (is_published = true);
 
-drop policy if exists "Public read job_openings" on public.job_openings;
-create policy "Public read job_openings"
-  on public.job_openings for select
+drop policy if exists "Public read departments" on public.departments;
+create policy "Public read departments"
+  on public.departments for select
+  to anon, authenticated
   using (is_active = true);
 
--- 5. ENABLE REALTIME UPDATES (Auto-sync when you edit in Supabase)
+drop policy if exists "Public read employees" on public.employees;
+create policy "Public read employees"
+  on public.employees for select
+  to anon, authenticated
+  using (is_published = true);
+
+drop policy if exists "Public read careers" on public.careers;
+create policy "Public read careers"
+  on public.careers for select
+  to anon, authenticated
+  using (is_active = true);
+
+-- 7. ENABLE REALTIME UPDATES
+alter table public.key_brands replica identity full;
+alter table public.selected_works replica identity full;
+alter table public.departments replica identity full;
+alter table public.employees replica identity full;
+alter table public.careers replica identity full;
+
 alter publication supabase_realtime add table public.key_brands;
 alter publication supabase_realtime add table public.selected_works;
-alter publication supabase_realtime add table public.job_openings;
+alter publication supabase_realtime add table public.departments;
+alter publication supabase_realtime add table public.employees;
+alter publication supabase_realtime add table public.careers;
 
--- 6. PUBLIC STORAGE BUCKET FOR IMAGES
+-- 8. PUBLIC STORAGE BUCKET FOR IMAGES
 insert into storage.buckets (id, name, public)
 values ('website-media', 'website-media', true)
 on conflict (id) do nothing;
@@ -98,7 +181,7 @@ create policy "Public read website-media"
   on storage.objects for select
   using (bucket_id = 'website-media');
 
--- 7. SEED INITIAL DATA (Safe to re-run)
+-- 9. SEED INITIAL DATA (Safe to re-run)
 insert into public.key_brands (sort_order, index_label, title, category, year, description, stat, bg, accent, accent_text, image_url)
 select * from (values
   (1, '01', 'UltraWash', 'On-Demand App', '2026', 'Multi-store laundry pickup, live rider tracking & vendor suite.', '140+ Stores', '#DCFCE7', '#00D664', '#111315', '/images/project-mobile.jpg'),
@@ -120,8 +203,37 @@ values
   (6, 'travelmate', '06', 'TravelMate', 'Travel Experience', 'Visual itinerary builder with one-tap stays and flight sync.', '2024', '60fps', 'Fluid Transitions', '#0284C7', '#F0F9FF', array['Flutter','GraphQL','Motion','Figma'], array['Product Design','Mobile App','Brand Identity'], 'travel', null)
 on conflict (slug) do nothing;
 
-insert into public.job_openings (sort_order, slug, title, category, location, job_type, level, compensation, about, responsibilities, qualifications, accent, accent_text)
+insert into public.departments (sort_order, slug, name)
 values
+  (1, 'leadership', 'Leadership'),
+  (2, 'design', 'Design'),
+  (3, 'engineering', 'Engineering'),
+  (4, 'product', 'Product'),
+  (5, 'motion-3d', 'Motion & 3D'),
+  (6, 'game', 'Game'),
+  (7, 'development', 'Development'),
+  (8, 'marketing', 'Marketing'),
+  (9, 'content', 'Content')
+on conflict (slug) do nothing;
+
+insert into public.employees (sort_order, slug, name, role, department_id, location, bio, skills, accent, accent_text)
+select v.sort_order, v.slug, v.name, v.role, d.id, v.location, v.bio, v.skills, v.accent, v.accent_text
+from (values
+  (1, 'zahin-mahmud', 'Zahin Mahmud', 'Founder & Managing Director', 'Leadership', 'Dhaka', 'Guides product strategy, studio vision, and multi-market client partnerships across mobile apps, SaaS platforms, and digital brands.', array['Product Vision','Client Strategy','Venture Building'], '#00D664', '#111315'),
+  (2, 'nayeem-ahmed', 'Md. Nayeem Ahmed', 'Lead Product & Interactive Engineer', 'Engineering', 'Dhaka', 'Architects high-speed React, TypeScript, and motion-driven web platforms with sharp attention to interaction craft and performance.', array['React & Next.js','TypeScript','Motion UI'], '#2563EB', '#FFFFFF'),
+  (3, 'tanvir-hasan', 'Tanvir Hasan', 'Head of Mobile & Flutter', 'Engineering', 'Dhaka / Hybrid', 'Leads cross-platform iOS and Android development in Flutter, shipping resilient real-time consumer and mobility apps at 60fps.', array['Flutter & Dart','Realtime APIs','Mobile Architecture'], '#00D664', '#111315'),
+  (4, 'farhana-rahman', 'Farhana Rahman', 'Principal UI/UX Designer', 'Design', 'Dhaka / Hybrid', 'Crafts intuitive user journeys, scalable Figma design systems, and clear interfaces for fintech, logistics, and SaaS teams.', array['Design Systems','Figma','UX Research'], '#2563EB', '#FFFFFF'),
+  (5, 'rafiul-karim', 'Rafiul Karim', '3D & Motion Creative Lead', 'Motion & 3D', 'Dhaka / Remote', 'Directs tactile 3D product modeling, cinema-grade renders, and interactive Lottie micro-animations that make launches stand out.', array['Blender 3D','Motion Craft','Lottie UI'], '#F43F5E', '#FFFFFF'),
+  (6, 'nadia-islam', 'Nadia Islam', 'Technical Product Manager', 'Product', 'Dhaka / Remote', 'Translates complex founder goals into structured roadmaps, crisp sprint cadences, and calm end-to-end product delivery.', array['Product Roadmaps','PRDs','Agile Delivery'], '#6366F1', '#FFFFFF'),
+  (7, 'sabbir-hossain', 'Sabbir Hossain', 'Senior Backend & Cloud Engineer', 'Engineering', 'Remote', 'Builds reliable Postgres schemas, payment workflows, and low-latency API infrastructure engineered to scale cleanly.', array['Postgres & Supabase','Node.js','Cloud Ops'], '#0891B2', '#FFFFFF'),
+  (8, 'tania-sultana', 'Tania Sultana', 'Senior Product Designer', 'Design', 'Dhaka', 'Shapes responsive web apps, mobile booking flows, and editorial visual systems balanced for speed and everyday readability.', array['UI Design','Prototyping','Design Tokens'], '#6366F1', '#FFFFFF')
+) as v(sort_order, slug, name, role, dept_name, location, bio, skills, accent, accent_text)
+join public.departments d on d.name = v.dept_name
+on conflict (slug) do nothing;
+
+insert into public.careers (sort_order, slug, title, department_id, location, job_type, level, compensation, about, responsibilities, qualifications, accent, accent_text)
+select v.sort_order, v.slug, v.title, d.id, v.location, v.job_type, v.level, v.compensation, v.about, v.responsibilities, v.qualifications, v.accent, v.accent_text
+from (values
   (1, 'ui-ux-designer', 'Senior UI/UX & Product Designer', 'Design', 'Dhaka / Hybrid', 'Full-time', 'Senior (3+ yrs)', 'Competitive · Performance Bonus', 'Lead end-to-end product design across mobile apps, SaaS dashboards, and scalable Figma design systems for global clients.', array['Own user flows, wireframes, high-fidelity UI, and interactive prototypes from concept to launch.','Maintain and evolve multi-brand component libraries and design tokens in Figma.','Collaborate directly with Flutter, React, and 3D motion engineers during sprint handoffs.'], array['3+ years designing shipped mobile or SaaS web products with a strong portfolio.','Deep mastery of Figma, auto-layout systems, typography, and micro-interaction specs.','Clear communication skills and comfort presenting design rationale to stakeholders.'], '#2563EB', '#FFFFFF'),
   (2, '3d-motion-designer', '3D Motion & Visual Designer', 'Design', 'Dhaka / Remote', 'Full-time', 'Mid – Senior (2+ yrs)', 'Competitive · Gear Allowance', 'Craft tactile 3D product renders, brand motion identities, and 60fps launch visuals that give digital products a distinct edge.', array['Design and animate 3D assets, hero scenes, and product launch films.','Partner with frontend engineers to translate motion concepts into lightweight web animations.','Establish motion guidelines and visual language across client brand identities.'], array['2+ years in Blender, Cinema 4D, or After Effects with a reel of shipped work.','Understanding of real-time web 3D constraints (Three.js / WebGL / Lottie).','Strong eye for lighting, materials, pacing, and editorial composition.'], '#2563EB', '#FFFFFF'),
   (3, 'flutter-engineer', 'Senior Flutter & Mobile Engineer', 'Development', 'Dhaka / Hybrid', 'Full-time', 'Senior (3+ yrs)', 'Competitive · Annual Review', 'Architect native-feel iOS and Android applications with real-time tracking, smooth 60fps animations, and resilient state management.', array['Build and ship production Flutter apps with clean architecture and modular packages.','Integrate real-time APIs, maps, push notifications, and payment gateways.','Optimize app startup, frame rendering, and handle App Store & Play Store releases.'], array['3+ years building production mobile apps in Flutter & Dart.','Solid experience with state management (Riverpod/Bloc), REST/GraphQL, and native bridges.','Track record of shipping polished, high-retention consumer or on-demand apps.'], '#00D664', '#111315'),
@@ -132,81 +244,6 @@ values
   (8, 'brand-partnerships', 'Brand Partnerships & Outreach Specialist', 'Marketing', 'Remote', 'Full-time', 'Mid-Level (2+ yrs)', 'Base + Commission', 'Connect with global founders and enterprise teams across Asia, Europe, and North America to grow Naasmind studio partnerships.', array['Identify and qualify high-fit product and engineering partnership opportunities.','Craft tailored outreach sequences, pitch decks, and capability proposals.','Manage pipeline health and coordinate discovery calls with studio leads.'], array['2+ years in B2B partnerships, agency business development, or SaaS sales.','Excellent written and spoken English communication.','Self-starter who understands web, mobile, and product design value propositions.'], '#F43F5E', '#FFFFFF'),
   (9, 'product-copywriter', 'Technical & Product Copywriter', 'Content', 'Remote', 'Full-time', 'Mid-Level (2+ yrs)', 'Competitive · Flexible Hours', 'Write crisp UX microcopy, deep-dive case studies, launch narratives, and documentation that make complex technology feel human.', array['Author product case studies, landing page copy, and UX interface microcopy.','Interview engineers and designers to turn technical builds into clear stories.','Maintain consistent editorial tone across web, pitch decks, and product docs.'], array['2+ years writing for tech products, software studios, or SaaS brands.','Portfolio demonstrating clear, concise, jargon-free product storytelling.','Strong research habits and attention to rhythm and structure.'], '#0891B2', '#FFFFFF'),
   (10, 'video-content-creator', 'Social Media & Video Content Creator', 'Content', 'Dhaka', 'Full-time', 'Junior – Mid (1+ yrs)', 'Competitive · Studio Equipment', 'Produce short-form product reels, studio culture stories, and visual launch teasers that showcase our craft across social channels.', array['Script, shoot, and edit short-form product demos and behind-the-scenes studio reels.','Manage publishing calendars and community engagement across LinkedIn, Instagram, and X.','Partner with designers to keep every visual frame on-brand.'], array['1+ years creating engaging tech, design, or brand video content.','Proficiency in Premiere Pro, CapCut, or DaVinci Resolve plus basic motion graphics.','Strong sense of visual storytelling, pacing, and social trends.'], '#0891B2', '#FFFFFF')
-on conflict (slug) do nothing;
-
--- 7. TEAM DEPARTMENTS (OUR TEAMS FILTER BAR) & TEAM MEMBERS TABLES
-create table if not exists public.team_departments (
-  id uuid primary key default gen_random_uuid(),
-  sort_order int not null default 0,
-  slug text unique not null,
-  name text unique not null,
-  is_active boolean not null default true,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists idx_team_departments_active_order
-  on public.team_departments (is_active, sort_order);
-
-alter table public.team_departments enable row level security;
-
-drop policy if exists "Public read team_departments" on public.team_departments;
-create policy "Public read team_departments"
-  on public.team_departments for select
-  using (is_active = true);
-
-alter publication supabase_realtime add table public.team_departments;
-
-insert into public.team_departments (sort_order, slug, name)
-values
-  (1, 'leadership', 'Leadership'),
-  (2, 'design', 'Design'),
-  (3, 'engineering', 'Engineering'),
-  (4, 'product', 'Product'),
-  (5, 'motion-3d', 'Motion & 3D')
-on conflict (slug) do nothing;
-
-create table if not exists public.team_members (
-  id uuid primary key default gen_random_uuid(),
-  sort_order int not null default 0,
-  slug text unique not null,
-  name text not null,
-  role text not null,
-  department text not null,
-  badge_label text,
-  location text not null default 'Dhaka',
-  experience_label text,
-  bio text not null,
-  skills text[] not null default '{}',
-  avatar_url text,
-  linkedin_url text,
-  portfolio_url text,
-  email text,
-  accent text not null default '#00D664',
-  accent_text text not null default '#111315',
-  is_published boolean not null default true,
-  created_at timestamptz not null default now()
-);
-
-create index if not exists idx_team_members_published_order
-  on public.team_members (is_published, sort_order);
-
-alter table public.team_members enable row level security;
-
-drop policy if exists "Public read team_members" on public.team_members;
-create policy "Public read team_members"
-  on public.team_members for select
-  using (is_published = true);
-
-alter publication supabase_realtime add table public.team_members;
-
-insert into public.team_members (sort_order, slug, name, role, department, location, bio, skills, accent, accent_text)
-values
-  (1, 'zahin-mahmud', 'Zahin Mahmud', 'Founder & Managing Director', 'Leadership', 'Dhaka', 'Guides product strategy, studio vision, and multi-market client partnerships across mobile apps, SaaS platforms, and digital brands.', array['Product Vision','Client Strategy','Venture Building'], '#00D664', '#111315'),
-  (2, 'nayeem-ahmed', 'Md. Nayeem Ahmed', 'Lead Product & Interactive Engineer', 'Engineering', 'Dhaka', 'Architects high-speed React, TypeScript, and motion-driven web platforms with sharp attention to interaction craft and performance.', array['React & Next.js','TypeScript','Motion UI'], '#2563EB', '#FFFFFF'),
-  (3, 'tanvir-hasan', 'Tanvir Hasan', 'Head of Mobile & Flutter', 'Engineering', 'Dhaka / Hybrid', 'Leads cross-platform iOS and Android development in Flutter, shipping resilient real-time consumer and mobility apps at 60fps.', array['Flutter & Dart','Realtime APIs','Mobile Architecture'], '#00D664', '#111315'),
-  (4, 'farhana-rahman', 'Farhana Rahman', 'Principal UI/UX Designer', 'Design', 'Dhaka / Hybrid', 'Crafts intuitive user journeys, scalable Figma design systems, and clear interfaces for fintech, logistics, and SaaS teams.', array['Design Systems','Figma','UX Research'], '#2563EB', '#FFFFFF'),
-  (5, 'rafiul-karim', 'Rafiul Karim', '3D & Motion Creative Lead', 'Motion & 3D', 'Dhaka / Remote', 'Directs tactile 3D product modeling, cinema-grade renders, and interactive Lottie micro-animations that make launches stand out.', array['Blender 3D','Motion Craft','Lottie UI'], '#F43F5E', '#FFFFFF'),
-  (6, 'nadia-islam', 'Nadia Islam', 'Technical Product Manager', 'Product', 'Dhaka / Remote', 'Translates complex founder goals into structured roadmaps, crisp sprint cadences, and calm end-to-end product delivery.', array['Product Roadmaps','PRDs','Agile Delivery'], '#6366F1', '#FFFFFF'),
-  (7, 'sabbir-hossain', 'Sabbir Hossain', 'Senior Backend & Cloud Engineer', 'Engineering', 'Remote', 'Builds reliable Postgres schemas, payment workflows, and low-latency API infrastructure engineered to scale cleanly.', array['Postgres & Supabase','Node.js','Cloud Ops'], '#0891B2', '#FFFFFF'),
-  (8, 'tania-sultana', 'Tania Sultana', 'Senior Product Designer', 'Design', 'Dhaka', 'Shapes responsive web apps, mobile booking flows, and editorial visual systems balanced for speed and everyday readability.', array['UI Design','Prototyping','Design Tokens'], '#6366F1', '#FFFFFF')
+) as v(sort_order, slug, title, dept_name, location, job_type, level, compensation, about, responsibilities, qualifications, accent, accent_text)
+join public.departments d on d.name = v.dept_name
 on conflict (slug) do nothing;
