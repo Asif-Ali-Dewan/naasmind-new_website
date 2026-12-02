@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import Lenis from "lenis"
 import { SmoothCursor } from "@/components/ui/smooth-cursor"
-import { ScrollProgress } from "@/components/ui/scroll-progress"
 import { ScrollPercentageRing } from "@/components/ui/scroll-percentage-ring"
 import { ScrollVelocityStrip } from "@/components/ui/scroll-velocity"
 import { Navbar } from "@/components/Navbar"
@@ -79,7 +78,6 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-white text-[#111315]">
       <SmoothCursor />
-      <ScrollProgress />
       <ScrollPercentageRing />
       <Navbar />
 
