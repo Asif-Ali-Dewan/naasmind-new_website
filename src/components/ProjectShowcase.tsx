@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowUpRight, X } from "lucide-react"
+import { X } from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { BlurFade } from "@/components/ui/blur-fade"
@@ -138,12 +138,9 @@ export function ProjectShowcase() {
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                   className="surface-card group cursor-pointer overflow-hidden rounded-3xl bg-white p-6 sm:p-8 lg:p-9"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#868E96]">
-                      {project.index}
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 text-[#868E96] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111315]" />
-                  </div>
+                  <span className="block font-mono text-xs font-semibold text-[#868E96]">
+                    {project.index}
+                  </span>
 
                   <div className="mt-5 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                     <div className="lg:col-span-5">
@@ -204,12 +201,9 @@ export function ProjectShowcase() {
                       className="surface-card group flex h-full cursor-pointer flex-col justify-between rounded-3xl bg-white p-6 sm:p-8"
                     >
                       <div>
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs font-semibold text-[#868E96]">
-                            {project.index}
-                          </span>
-                          <ArrowUpRight className="h-4 w-4 text-[#868E96] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#111315]" />
-                        </div>
+                        <span className="block font-mono text-xs font-semibold text-[#868E96]">
+                          {project.index}
+                        </span>
 
                         <div className="mt-5 flex items-center gap-2.5">
                           <span
