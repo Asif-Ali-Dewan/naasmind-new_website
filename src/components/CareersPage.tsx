@@ -345,7 +345,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
       style={{ backgroundColor: colors.hero }}
     >
       {/* Architectural Hero Band */}
-      <section className="relative overflow-hidden border-b border-black/[0.06] pt-14 pb-16 md:pt-20 md:pb-20">
+      <section className="relative overflow-hidden border-b border-black/[0.06] pt-28 pb-16 md:pt-32 md:pb-20">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{

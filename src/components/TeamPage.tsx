@@ -373,7 +373,7 @@ export function TeamPage({ onBackHome }: TeamPageProps) {
       style={{ backgroundColor: colors.hero }}
     >
       {/* 1. EDITORIAL SPLIT HERO + FULL-WIDTH STUDIO PHOTO */}
-      <section className="relative overflow-hidden pt-10 pb-20 md:pt-14 md:pb-24">
+      <section className="relative overflow-hidden pt-28 pb-20 md:pt-32 md:pb-24">
         <div
           className="pointer-events-none absolute inset-0 opacity-40"
           style={{

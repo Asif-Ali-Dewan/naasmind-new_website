@@ -627,7 +627,7 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden pt-14 pb-8 transition-colors duration-300 md:pt-16"
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-28 pb-10 transition-colors duration-300 md:pt-32"
       style={{ backgroundColor: colors.hero }}
     >
       {/* ==================== BASE TEXT LAYER ==================== */}
@@ -653,7 +653,7 @@ export function HeroSection() {
       {/* ==================== SYNCED ACCENT TEXT-COLOR WIPE LAYER (SAME BG) ==================== */}
       <div
         ref={accentLayerRef}
-        className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between pt-14 pb-8 transition-colors duration-300 md:pt-16"
+        className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between pt-28 pb-10 transition-colors duration-300 md:pt-32"
         style={{
           backgroundColor: colors.hero,
           clipPath: "polygon(0% 0%, 23% 0%, 6% 100%, 0% 100%)",

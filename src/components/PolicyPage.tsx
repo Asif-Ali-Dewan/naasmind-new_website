@@ -36,7 +36,7 @@ export function PolicyPage({ onBackHome }: PolicyPageProps) {
       className="min-h-screen text-[#111315] transition-colors duration-300"
       style={{ backgroundColor: colors.hero }}
     >
-      <section className="mx-auto max-w-4xl px-6 py-16 md:py-24 lg:px-10">
+      <section className="mx-auto max-w-4xl px-6 pt-28 pb-16 md:pt-36 md:pb-24 lg:px-10">
         <button
           type="button"
           onClick={onBackHome}

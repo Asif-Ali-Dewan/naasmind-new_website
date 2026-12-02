@@ -2,8 +2,8 @@ import { ArrowUpRight } from "lucide-react"
 
 export function Navbar() {
   return (
-    <header className="sticky top-4 z-40 mx-auto max-w-6xl px-4">
-      <div className="surface-card flex h-16 items-center justify-between rounded-full bg-white/90 px-4 pl-5 backdrop-blur-md">
+    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto max-w-6xl px-4">
+      <div className="surface-card pointer-events-auto flex h-16 items-center justify-between rounded-full bg-white/90 px-4 pl-5 backdrop-blur-md">
         <a href="#" className="group flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#111315] p-1 transition-transform duration-200 group-hover:scale-105">
             <svg
