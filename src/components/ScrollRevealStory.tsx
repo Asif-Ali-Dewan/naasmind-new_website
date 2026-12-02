@@ -77,13 +77,13 @@ export function ScrollRevealStory() {
           <div className="flex flex-wrap gap-10">
             <div>
               <div className="text-3xl font-bold text-[#111315]">
-                <NumberTicker value={60} />+
+                <NumberTicker value={15} />+
               </div>
               <div className="text-xs font-semibold text-[#111315]/75">Projects</div>
             </div>
             <div>
               <div className="text-3xl font-bold text-[#111315]">
-                <NumberTicker value={15} />+
+                <NumberTicker value={4} />+
               </div>
               <div className="text-xs font-semibold text-[#111315]/75">Countries</div>
             </div>
