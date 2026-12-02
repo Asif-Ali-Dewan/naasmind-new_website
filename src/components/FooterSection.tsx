@@ -82,19 +82,19 @@ const DEFAULT_SOCIAL_LINKS: SocialLinkItem[] = [
   {
     id: "linkedin",
     label: "LinkedIn",
-    href: "https://www.linkedin.com/company/naasmind",
+    href: "https://www.linkedin.com/company/naasmindhq/",
     iconPath: SOCIAL_ICON_PATHS.linkedin,
   },
   {
     id: "instagram",
     label: "Instagram",
-    href: "https://www.instagram.com/naasmind",
+    href: "https://www.instagram.com/naasmind?lqvp=enNoaTZvNnE1MmNw",
     iconPath: SOCIAL_ICON_PATHS.instagram,
   },
   {
     id: "facebook",
     label: "Facebook",
-    href: "https://www.facebook.com/naasmind",
+    href: "https://www.facebook.com/share/1DnEfHRDcx/",
     iconPath: SOCIAL_ICON_PATHS.facebook,
   },
   {
@@ -106,7 +106,7 @@ const DEFAULT_SOCIAL_LINKS: SocialLinkItem[] = [
   {
     id: "dribbble",
     label: "Dribbble",
-    href: "https://dribbble.com/naasmind",
+    href: "https://dribbble.com/naasmind-ltd",
     iconPath: SOCIAL_ICON_PATHS.dribbble,
   },
 ]
@@ -225,8 +225,7 @@ export function FooterSection() {
                 <div>
                   <div className="text-sm font-semibold text-[#0B1215]">Dhaka Studio</div>
                   <div className="mt-1 text-xs leading-relaxed text-[#0B1215]/85">
-                    7th Floor, Flat 7/A (South), 1281 Begum Rokeya Avenue, Mirpur, Dhaka,
-                    Bangladesh
+                    2nd Floor, Jabbar Tower, Mirpur 13, Dhaka, Bangladesh
                   </div>
                 </div>
               </div>

@@ -276,9 +276,9 @@ on conflict (slug) do nothing;
 
 insert into public.social_links (sort_order, slug, label, href, icon_key)
 values
-  (1, 'linkedin', 'LinkedIn', 'https://www.linkedin.com/company/naasmind', 'linkedin'),
-  (2, 'instagram', 'Instagram', 'https://www.instagram.com/naasmind', 'instagram'),
-  (3, 'facebook', 'Facebook', 'https://www.facebook.com/naasmind', 'facebook'),
+  (1, 'linkedin', 'LinkedIn', 'https://www.linkedin.com/company/naasmindhq/', 'linkedin'),
+  (2, 'instagram', 'Instagram', 'https://www.instagram.com/naasmind?lqvp=enNoaTZvNnE1MmNw', 'instagram'),
+  (3, 'facebook', 'Facebook', 'https://www.facebook.com/share/1DnEfHRDcx/', 'facebook'),
   (4, 'x', 'X', 'https://x.com/naasmind', 'x'),
-  (5, 'dribbble', 'Dribbble', 'https://dribbble.com/naasmind', 'dribbble')
+  (5, 'dribbble', 'Dribbble', 'https://dribbble.com/naasmind-ltd', 'dribbble')
 on conflict (slug) do nothing;
