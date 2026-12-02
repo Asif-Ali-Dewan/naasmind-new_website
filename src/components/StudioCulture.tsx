@@ -37,14 +37,14 @@ export function StudioCulture() {
             <BlurFade delay={0.06} className="h-full">
             <motion.div
               whileHover={{ y: -4 }}
-              className="flex h-full flex-col justify-between rounded-3xl bg-[#A3E635] p-6 text-[#111315]"
+              className="flex h-full flex-col justify-between rounded-3xl bg-[#146EF5] p-6 text-white"
             >
               <Users className="h-6 w-6" />
               <div>
                 <div className="text-4xl font-bold tracking-tight md:text-5xl">
                   <NumberTicker value={60} />+
                 </div>
-                <div className="mt-1 text-xs font-semibold">Products Shipped</div>
+                <div className="mt-1 text-xs font-semibold text-white/85">Products Shipped</div>
               </div>
             </motion.div>
             </BlurFade>
@@ -54,7 +54,7 @@ export function StudioCulture() {
               whileHover={{ y: -4 }}
               className="surface-card flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-[#111315]"
             >
-              <Sparkles className="h-6 w-6 text-[#00D664]" />
+              <Sparkles className="h-6 w-6 text-[#14161A]" />
               <div>
                 <div className="text-4xl font-bold tracking-tight md:text-5xl">
                   <NumberTicker value={15} />+
@@ -69,7 +69,7 @@ export function StudioCulture() {
               whileHover={{ y: -4 }}
               className="surface-card flex h-full flex-col justify-between rounded-3xl bg-white p-6 text-[#111315]"
             >
-              <Globe2 className="h-6 w-6 text-[#2563EB]" />
+              <Globe2 className="h-6 w-6 text-[#146EF5]" />
               <div>
                 <div className="text-4xl font-bold tracking-tight md:text-5xl">
                   <NumberTicker value={98} />%
@@ -82,14 +82,14 @@ export function StudioCulture() {
             <BlurFade delay={0.24} className="h-full">
             <motion.div
               whileHover={{ y: -4 }}
-              className="flex h-full flex-col justify-between rounded-3xl bg-[#00D664] p-6 text-[#111315]"
+              className="flex h-full flex-col justify-between rounded-3xl bg-[#14161A] p-6 text-white"
             >
-              <Layers className="h-6 w-6" />
+              <Layers className="h-6 w-6 text-[#146EF5]" />
               <div>
                 <div className="text-4xl font-bold tracking-tight md:text-5xl">
                   <NumberTicker value={100} />%
                 </div>
-                <div className="mt-1 text-xs font-semibold">Dhaka Studio &amp; Remote</div>
+                <div className="mt-1 text-xs font-semibold text-white/80">Dhaka Studio &amp; Remote</div>
               </div>
             </motion.div>
             </BlurFade>
