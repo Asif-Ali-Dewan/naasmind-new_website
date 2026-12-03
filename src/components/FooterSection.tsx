@@ -145,7 +145,7 @@ export function FooterSection() {
   return (
     <footer
       id="contact"
-      className="w-full overflow-hidden text-[#0B1215] transition-colors duration-300"
+      className="w-full overflow-hidden border-t border-black/[0.06] text-[#0B1215] transition-colors duration-300"
       style={{ backgroundColor: colors.footer }}
     >
       <div className="mx-auto max-w-7xl px-6 pt-28 pb-10 lg:px-10">

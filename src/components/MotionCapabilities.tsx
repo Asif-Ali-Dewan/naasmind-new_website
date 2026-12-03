@@ -23,7 +23,7 @@ const PILLARS: PillarCard[] = [
     description:
       "Clear visual hierarchy, measured motion timing, and clean engineering without unnecessary noise.",
     capability: "UI Design · Engineering",
-    surface: "#F6F8F7",
+    surface: "#FFFFFF",
     text: "#111315",
     muted: "#525860",
     accent: "#00D664",
@@ -47,7 +47,7 @@ const PILLARS: PillarCard[] = [
     description:
       "Modular components and dependable pipelines so your team can ship faster after launch.",
     capability: "Architecture · Scale",
-    surface: "#111315",
+    surface: "#14161A",
     text: "#FFFFFF",
     muted: "#9CA3AF",
     accent: "#00D664",

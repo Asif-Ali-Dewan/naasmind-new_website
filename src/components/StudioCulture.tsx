@@ -15,7 +15,7 @@ export function StudioCulture() {
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {/* Ollyo ref_3 Photo-Backed Checkerboard Stats Bento */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <BlurFade className="relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-3xl bg-[#111315] p-8 text-white lg:col-span-6">
+          <BlurFade className="relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-3xl bg-[#14161A] p-8 text-white lg:col-span-6">
             <img
               src="/images/studio-culture.jpg"
               alt="Naasmind Studio"

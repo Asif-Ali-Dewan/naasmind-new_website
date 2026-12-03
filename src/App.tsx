@@ -18,7 +18,7 @@ import { FooterSection } from "@/components/FooterSection"
 import { CareersPage } from "@/components/CareersPage"
 import { PolicyPage } from "@/components/PolicyPage"
 import { TeamPage } from "@/components/TeamPage"
-import { ThemeColorProvider, useThemeColors } from "@/context/ThemeColorContext"
+import { isLightColor, ThemeColorProvider, useThemeColors } from "@/context/ThemeColorContext"
 
 type ActivePage = "home" | "career" | "policy" | "team" | "projects"
 
@@ -105,61 +105,77 @@ function AppContent() {
           <HeroSection />
         </div>
 
-        {/* 2. Ticker Strip */}
+        {/* 2. Ticker Strip — Midnight Charcoal (#14161A) */}
         <div
-          data-cursor-color="#111315"
+          data-cursor-color="#00D664"
           className="py-4 transition-colors duration-300"
           style={{ backgroundColor: colors.marquee }}
         >
           <ScrollVelocityStrip baseVelocity={2.4}>
-            <span className="mx-7 text-sm font-semibold tracking-wide text-[#111315] uppercase">
+            <span
+              className={`mx-7 text-sm font-semibold tracking-wide uppercase ${
+                isLightColor(colors.marquee) ? "text-[#111315]" : "text-white"
+              }`}
+            >
               Mobile Apps
             </span>
-            <span className="h-2 w-2 rounded-full bg-[#111315]" />
-            <span className="mx-7 text-sm font-semibold tracking-wide text-[#111315] uppercase">
+            <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+            <span
+              className={`mx-7 text-sm font-semibold tracking-wide uppercase ${
+                isLightColor(colors.marquee) ? "text-[#111315]" : "text-white"
+              }`}
+            >
               UI/UX Systems
             </span>
-            <span className="h-2 w-2 rounded-full bg-white" />
-            <span className="mx-7 text-sm font-semibold tracking-wide text-[#111315] uppercase">
+            <span className="h-2 w-2 rounded-full bg-[#146EF5]" />
+            <span
+              className={`mx-7 text-sm font-semibold tracking-wide uppercase ${
+                isLightColor(colors.marquee) ? "text-[#111315]" : "text-white"
+              }`}
+            >
               Motion &amp; 3D
             </span>
-            <span className="h-2 w-2 rounded-full bg-[#111315]" />
-            <span className="mx-7 text-sm font-semibold tracking-wide text-[#111315] uppercase">
+            <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+            <span
+              className={`mx-7 text-sm font-semibold tracking-wide uppercase ${
+                isLightColor(colors.marquee) ? "text-[#111315]" : "text-white"
+              }`}
+            >
               SaaS Platforms
             </span>
-            <span className="h-2 w-2 rounded-full bg-white" />
+            <span className="h-2 w-2 rounded-full bg-[#146EF5]" />
           </ScrollVelocityStrip>
         </div>
 
-        {/* 3. White (#FFFFFF) */}
-        <div data-cursor-color="#2563EB">
+        {/* 3. Light (#F7F8F6) */}
+        <div data-cursor-color="#146EF5">
           <FlagshipSpotlight />
         </div>
 
-        {/* 4. Dark Charcoal (#14161A) */}
+        {/* 4. Dark Midnight Charcoal (#14161A) */}
         <DisciplinesAccordion />
 
         {/* 5. Light (#F7F8F6) */}
-        <div data-cursor-color="#6366F1">
+        <div data-cursor-color="#146EF5">
           <MotionCapabilities />
         </div>
 
-        {/* 6. Dark Charcoal (#0F1115) */}
+        {/* 6. Dark Midnight Charcoal (#14161A) */}
         <ImpactSection />
 
         {/* 7. Light (#F7F8F6) */}
-        <div data-cursor-color="#EC4899">
+        <div data-cursor-color="#146EF5">
           <CapabilitiesMatrix />
         </div>
 
-        {/* 8. Dark Charcoal (#1A1D24) */}
-        <ProcessStepper />
-
-        {/* 10. Solid Emerald (#00D664) */}
+        {/* 8. Light Warm Off-White (#F5F3EE) */}
         <ScrollRevealStory />
 
-        {/* 11. Light Neutral (#F5F5F3) */}
-        <div data-cursor-color="#A3E635">
+        {/* 9. Dark Midnight Charcoal (#14161A) */}
+        <ProcessStepper />
+
+        {/* 10. Light (#F7F8F6) */}
+        <div data-cursor-color="#146EF5">
           <StudioCulture />
         </div>
         </main>

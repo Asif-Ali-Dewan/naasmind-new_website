@@ -18,13 +18,13 @@ export type SectionColors = Record<SectionKey, string>
 
 export const CHARCOAL_THEME_COLORS: SectionColors = {
   hero: "#F7F8F6",
-  marquee: "#EBE8E1",
+  marquee: "#14161A",
   flagship: "#F7F8F6",
   disciplines: "#14161A",
   projects: "#F7F8F6",
   impact: "#14161A",
   motion: "#F7F8F6",
-  process: "#1A1D24",
+  process: "#14161A",
   capabilities: "#F7F8F6",
   story: "#F5F3EE",
   culture: "#F7F8F6",

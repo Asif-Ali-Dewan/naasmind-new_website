@@ -147,7 +147,7 @@ export function ProcessStepper() {
 
               <a
                 href="#contact"
-                className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:bg-[#6366F1] active:scale-[0.96]"
+                className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:bg-[#146EF5] active:scale-[0.96]"
               >
                 <span>Start a sprint</span>
                 <ArrowUpRight className="h-4 w-4 text-[#00EA6A]" />

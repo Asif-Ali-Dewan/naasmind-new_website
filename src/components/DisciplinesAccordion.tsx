@@ -109,7 +109,7 @@ export function DisciplinesAccordion() {
                       aria-label={isOpen ? `Collapse ${item.title}` : `Expand ${item.title}`}
                       className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-colors ${isLight
                         ? "border-black/20 text-[#111315] hover:bg-[#111315] hover:text-white"
-                        : "border-white/30 text-white hover:bg-white hover:text-[#2563EB]"
+                        : "border-white/30 text-white hover:bg-white hover:text-[#14161A]"
                         }`}
                     >
                       {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}

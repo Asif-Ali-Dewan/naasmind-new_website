@@ -85,7 +85,7 @@ export function ImpactSection() {
   return (
     <section
       id="impact"
-      data-cursor-color={isLight ? "#111315" : "#FDE047"}
+      data-cursor-color={isLight ? "#111315" : "#146EF5"}
       className={`py-24 transition-colors duration-300 md:py-32 ${isLight ? "text-[#111315]" : "text-white"
         }`}
       style={{ backgroundColor: colors.impact }}
@@ -113,7 +113,7 @@ export function ImpactSection() {
             {EXPERTISE_COLUMNS.map((col) => (
               <div key={col.label}>
                 <div
-                  className={`mb-5 font-mono text-xs font-semibold tracking-wider ${isLight ? "text-[#2563EB]" : "text-[#FDE047]"
+                  className={`mb-5 font-mono text-xs font-semibold tracking-wider ${isLight ? "text-[#146EF5]" : "text-[#60A5FA]"
                     }`}
                 >
                   {col.label}
