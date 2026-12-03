@@ -1,5 +1,5 @@
 import { motion } from "motion/react"
-import { ArrowUpRight, Globe2, Layers, Sparkles, Users } from "lucide-react"
+import { Globe2, Layers, Sparkles, Users } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { useThemeColors } from "@/context/ThemeColorContext"
@@ -95,24 +95,6 @@ export function StudioCulture() {
             </BlurFade>
           </div>
         </div>
-
-        {/* Ollyo ref_3 Monumental "every day, for years." Band */}
-        <BlurFade delay={0.1} className="mt-20 rounded-3xl bg-white p-8 text-center md:p-14">
-          <h3 className="text-4xl font-bold tracking-[-0.04em] text-[#111315] md:text-6xl">
-            every day, for years.
-          </h3>
-          <p className="mx-auto mt-4 max-w-md text-sm text-[#525860]">
-            We don&apos;t build tools to impress. We build tools to perform. Reliable software
-            creates value quietly.
-          </p>
-          <a
-            href="#contact"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#111315] px-6 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:bg-[#047857] active:scale-[0.96]"
-          >
-            <span>Join or partner with us</span>
-            <ArrowUpRight className="h-4 w-4 text-[#00EA6A]" />
-          </a>
-        </BlurFade>
       </div>
     </section>
   )
