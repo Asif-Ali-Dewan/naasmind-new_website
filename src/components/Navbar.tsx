@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowUpRight, MoreVertical, X } from "lucide-react"
+import { ArrowUpRight, X } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
 const NAV_LINKS = [
@@ -9,6 +9,8 @@ const NAV_LINKS = [
   { label: "Service", href: "#services" },
   { label: "Contact", href: "#contact" },
 ] as const
+
+const MOBILE_NAV_LINKS = NAV_LINKS.filter((link) => link.label !== "Home")
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -117,7 +119,7 @@ export function Navbar() {
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
 
-        {/* Mobile 3-dot menu trigger */}
+        {/* Mobile rounded 3-bar hamburger menu trigger */}
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
@@ -126,11 +128,27 @@ export function Navbar() {
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F7F8F6] text-[#111315] ring-1 ring-black/[0.06] transition-transform duration-150 hover:bg-[#EFF1EE] active:scale-95 md:hidden"
         >
-          {menuOpen ? <X className="h-4.5 w-4.5" /> : <MoreVertical className="h-4.5 w-4.5" />}
+          {menuOpen ? (
+            <X className="h-4.5 w-4.5" />
+          ) : (
+            <svg
+              className="h-4.5 w-4.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          )}
         </button>
       </div>
 
-      {/* Mobile dropdown menu with desktop nav links + green Hire us button */}
+      {/* Mobile dropdown menu with nav links (excluding Home) + green Hire us button */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -142,7 +160,7 @@ export function Navbar() {
             className="surface-card pointer-events-auto mt-2.5 overflow-hidden rounded-3xl bg-white/95 p-3 backdrop-blur-md md:hidden"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {NAV_LINKS.map((link) => (
+              {MOBILE_NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
