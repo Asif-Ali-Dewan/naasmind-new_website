@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ChevronDown, X } from "lucide-react"
+import { ArrowLeft, ChevronDown, X } from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { BlurFade } from "@/components/ui/blur-fade"
@@ -155,7 +155,11 @@ function WideProjectCard({
   )
 }
 
-export function ProjectShowcase() {
+interface ProjectShowcaseProps {
+  onBackHome?: () => void
+}
+
+export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
   const { items: projects } = useSupabaseTable<SelectedWorkRow, ProjectItem>({
     table: "selected_works",
     orderBy: "sort_order",
@@ -180,10 +184,23 @@ export function ProjectShowcase() {
   return (
     <section
       id="projects"
-      className="py-24 transition-colors duration-300 md:py-32"
+      className="min-h-screen pt-28 pb-24 transition-colors duration-300 md:pt-32 md:pb-32"
       style={{ backgroundColor: colors.projects }}
     >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        {onBackHome && (
+          <div className="mb-10">
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="surface-card inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:-translate-x-0.5 active:scale-[0.97]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Studio</span>
+            </button>
+          </div>
+        )}
+
         <BlurFade className="mb-12 border-b border-black/[0.08] pb-6">
           <h2 className="text-4xl font-semibold tracking-tight text-[#111315] md:text-6xl">
             Selected work

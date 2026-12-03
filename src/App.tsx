@@ -20,13 +20,14 @@ import { PolicyPage } from "@/components/PolicyPage"
 import { TeamPage } from "@/components/TeamPage"
 import { ThemeColorProvider, useThemeColors } from "@/context/ThemeColorContext"
 
-type ActivePage = "home" | "career" | "policy" | "team"
+type ActivePage = "home" | "career" | "policy" | "team" | "projects"
 
 function getPageFromHash(): ActivePage {
   const hash = window.location.hash
   if (hash === "#career") return "career"
   if (hash === "#policy") return "policy"
   if (hash === "#team") return "team"
+  if (hash === "#projects") return "projects"
   return "home"
 }
 
@@ -93,6 +94,10 @@ function AppContent() {
         <main>
           <TeamPage onBackHome={handleBackHome} />
         </main>
+      ) : activePage === "projects" ? (
+        <main data-cursor-color="#0891B2">
+          <ProjectShowcase onBackHome={handleBackHome} />
+        </main>
       ) : (
         <main>
         {/* 1. Light (#F7F8F6) */}
@@ -134,12 +139,7 @@ function AppContent() {
         {/* 4. Solid Cobalt Blue (#2563EB) */}
         <DisciplinesAccordion />
 
-        {/* 5. White (#FFFFFF) */}
-        <div data-cursor-color="#0891B2">
-          <ProjectShowcase />
-        </div>
-
-        {/* 6. Solid Coral Pink (#F43F5E) */}
+        {/* 5. Solid Coral Pink (#F43F5E) */}
         <ImpactSection />
 
         {/* 7. White (#FFFFFF) */}
