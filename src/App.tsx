@@ -136,24 +136,24 @@ function AppContent() {
           <FlagshipSpotlight />
         </div>
 
-        {/* 4. Solid Cobalt Blue (#2563EB) */}
+        {/* 4. Dark Charcoal (#14161A) */}
         <DisciplinesAccordion />
 
-        {/* 5. Solid Coral Pink (#F43F5E) */}
-        <ImpactSection />
-
-        {/* 7. White (#FFFFFF) */}
+        {/* 5. Light (#F7F8F6) */}
         <div data-cursor-color="#6366F1">
           <MotionCapabilities />
         </div>
 
-        {/* 8. Solid Indigo / Purple (#6366F1) */}
-        <ProcessStepper />
+        {/* 6. Dark Charcoal (#0F1115) */}
+        <ImpactSection />
 
-        {/* 9. White (#FFFFFF) */}
+        {/* 7. Light (#F7F8F6) */}
         <div data-cursor-color="#EC4899">
           <CapabilitiesMatrix />
         </div>
+
+        {/* 8. Dark Charcoal (#1A1D24) */}
+        <ProcessStepper />
 
         {/* 10. Solid Emerald (#00D664) */}
         <ScrollRevealStory />
