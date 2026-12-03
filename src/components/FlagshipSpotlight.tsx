@@ -1,5 +1,5 @@
 import { useRef } from "react"
-import { motion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
+import { motion, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "motion/react"
 import { ArrowUpRight } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
@@ -249,7 +249,23 @@ export function FlagshipSpotlight() {
     offset: ["start start", "end end"],
   })
 
-  const smoothProgress = useSpring(scrollYProgress, {
+  // Horizontal touch swipe offset combined cleanly with vertical scroll progress
+  const swipeDelta = useMotionValue(0)
+  const swipeDeltaRef = useRef(0)
+  const touchStateRef = useRef<{
+    startX: number
+    startY: number
+    lastDx: number
+    startDelta: number
+    isHorizontal: boolean | null
+  } | null>(null)
+
+  const combinedProgress = useTransform(
+    [scrollYProgress, swipeDelta],
+    ([scrollVal, swipeVal]: number[]) => Math.max(0, Math.min(1, scrollVal + swipeVal))
+  )
+
+  const smoothProgress = useSpring(combinedProgress, {
     stiffness: 110,
     damping: 22,
     mass: 0.45,
@@ -258,6 +274,65 @@ export function FlagshipSpotlight() {
   const maxAngle = -(Math.max(brands.length - 1, 0) * ANGLE_STEP)
   const wheelAngle = useTransform(smoothProgress, [0, 1], [0, maxAngle])
 
+  const cardCount = brands.length
+  const step = cardCount > 1 ? 1 / (cardCount - 1) : 0
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1 || step === 0) return
+    const t = e.touches[0]
+    touchStateRef.current = {
+      startX: t.clientX,
+      startY: t.clientY,
+      lastDx: 0,
+      startDelta: swipeDeltaRef.current,
+      isHorizontal: null,
+    }
+  }
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const state = touchStateRef.current
+    if (!state || e.touches.length !== 1 || step === 0) return
+    const t = e.touches[0]
+    const dx = t.clientX - state.startX
+    const dy = t.clientY - state.startY
+    state.lastDx = dx
+
+    if (state.isHorizontal === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+      state.isHorizontal = Math.abs(dx) > Math.abs(dy)
+    }
+
+    if (!state.isHorizontal) return
+
+    const s = scrollYProgress.get()
+    const raw = state.startDelta + (-dx / 220) * step
+    const clamped = Math.max(-s, Math.min(1 - s, raw))
+    swipeDelta.set(clamped)
+  }
+
+  const handleTouchEnd = () => {
+    const state = touchStateRef.current
+    touchStateRef.current = null
+    if (!state || !state.isHorizontal || step === 0) return
+
+    const s = scrollYProgress.get()
+    const startCombined = Math.max(0, Math.min(1, s + state.startDelta))
+    const currentCombined = Math.max(0, Math.min(1, s + swipeDelta.get()))
+
+    let targetIndex: number
+    if (state.lastDx < -32) {
+      targetIndex = Math.min(cardCount - 1, Math.round(startCombined / step) + 1)
+    } else if (state.lastDx > 32) {
+      targetIndex = Math.max(0, Math.round(startCombined / step) - 1)
+    } else {
+      targetIndex = Math.round(currentCombined / step)
+    }
+
+    const snappedDelta = targetIndex * step - s
+    swipeDeltaRef.current = snappedDelta
+    swipeDelta.set(snappedDelta)
+  }
+
   return (
     <section
       id="flagship"
@@ -265,7 +340,7 @@ export function FlagshipSpotlight() {
       className="relative h-[320vh] transition-colors duration-300"
       style={{ backgroundColor: colors.flagship }}
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-[76px] pb-3">
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-[76px] pb-3">
         {/* Header */}
         <BlurFade className="mx-auto flex w-full max-w-7xl items-end justify-between px-6 lg:px-10">
           <div>
@@ -277,11 +352,12 @@ export function FlagshipSpotlight() {
             </h2>
           </div>
 
-          <div className="hidden items-center gap-3 sm:flex">
-            <span className="font-mono text-xs font-medium text-[#525860]">
-              Scroll to rotate wheel
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] font-medium text-[#525860] sm:text-xs">
+              <span className="sm:hidden">Swipe or scroll</span>
+              <span className="hidden sm:inline">Scroll to rotate wheel</span>
             </span>
-            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-black/10">
+            <div className="hidden h-1.5 w-28 overflow-hidden rounded-full bg-black/10 sm:block">
               <motion.div
                 style={{ scaleX: smoothProgress }}
                 className="h-full origin-left rounded-full bg-[#00D664]"
@@ -290,8 +366,14 @@ export function FlagshipSpotlight() {
           </div>
         </BlurFade>
 
-        {/* Half-Wheel Circular Stage */}
-        <div className="relative mx-auto mt-3 w-full max-w-7xl flex-1">
+        {/* Half-Wheel Circular Stage (supports vertical scroll + horizontal touch swipe) */}
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+          className="relative mx-auto mt-3 w-full max-w-7xl flex-1 touch-pan-y select-none"
+        >
           {/* Subtle Dashed Half-Wheel Arc Guide */}
           <div
             className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 rounded-full border border-dashed border-black/10"
