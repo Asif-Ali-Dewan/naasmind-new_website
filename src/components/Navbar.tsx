@@ -1,8 +1,50 @@
-import { ArrowUpRight } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowUpRight, MoreVertical, X } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
+
+const NAV_LINKS = [
+  { label: "Home", href: "#" },
+  { label: "Works", href: "#flagship" },
+  { label: "Products", href: "#projects" },
+  { label: "Service", href: "#services" },
+  { label: "Contact", href: "#contact" },
+] as const
 
 export function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const handlePointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMenuOpen(false)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false)
+    }
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setMenuOpen(false)
+    }
+
+    document.addEventListener("pointerdown", handlePointerDown)
+    document.addEventListener("keydown", handleKeyDown)
+    window.addEventListener("resize", handleResize)
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown)
+      document.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener("resize", handleResize)
+    }
+  }, [menuOpen])
+
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto max-w-6xl px-4">
+    <header
+      ref={headerRef}
+      className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto max-w-6xl px-4"
+    >
       <div className="surface-card pointer-events-auto flex h-16 items-center justify-between rounded-full bg-white/90 px-4 pl-5 backdrop-blur-md">
         <a href="#" className="group flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#111315] p-1 transition-transform duration-200 group-hover:scale-105">
@@ -52,33 +94,80 @@ export function Navbar() {
           </span>
         </a>
 
+        {/* Desktop navigation */}
         <nav className="hidden items-center gap-8 text-sm font-medium text-[#525860] md:flex">
-          <a href="#" className="transition-colors hover:text-[#111315]">
-            Home
-          </a>
-          <a href="#flagship" className="transition-colors hover:text-[#111315]">
-            Works
-          </a>
-          <a href="#projects" className="transition-colors hover:text-[#111315]">
-            Products
-          </a>
-          <a href="#services" className="transition-colors hover:text-[#111315]">
-            Service
-          </a>
-          <a href="#contact" className="transition-colors hover:text-[#111315]">
-            Contact
-          </a>
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="transition-colors hover:text-[#111315]"
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
 
+        {/* Desktop Hire us button */}
         <a
           href="#contact"
           data-cursor="Say Hi"
-          className="group inline-flex h-10 items-center gap-2 rounded-full bg-[#00D664] pl-5 pr-4 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#00EA6A] active:scale-[0.96]"
+          className="group hidden h-10 items-center gap-2 rounded-full bg-[#00D664] pl-5 pr-4 text-xs font-semibold text-[#111315] transition-transform duration-150 hover:bg-[#00EA6A] active:scale-[0.96] md:inline-flex"
         >
           <span>Hire us</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
+
+        {/* Mobile 3-dot menu trigger */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav-menu"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F7F8F6] text-[#111315] ring-1 ring-black/[0.06] transition-transform duration-150 hover:bg-[#EFF1EE] active:scale-95 md:hidden"
+        >
+          {menuOpen ? <X className="h-4.5 w-4.5" /> : <MoreVertical className="h-4.5 w-4.5" />}
+        </button>
       </div>
+
+      {/* Mobile dropdown menu with desktop nav links + green Hire us button */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="surface-card pointer-events-auto mt-2.5 overflow-hidden rounded-3xl bg-white/95 p-3 backdrop-blur-md md:hidden"
+          >
+            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-medium text-[#111315] transition-colors active:bg-[#F7F8F6] hover:bg-[#F7F8F6]"
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRight className="h-4 w-4 text-[#525860]" />
+                </a>
+              ))}
+            </nav>
+
+            <div className="mt-2 border-t border-black/[0.06] pt-3">
+              <a
+                href="#contact"
+                onClick={() => setMenuOpen(false)}
+                className="group flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#00D664] px-5 text-sm font-semibold text-[#111315] transition-colors duration-150 hover:bg-[#00EA6A] active:scale-[0.98]"
+              >
+                <span>Hire us</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }
