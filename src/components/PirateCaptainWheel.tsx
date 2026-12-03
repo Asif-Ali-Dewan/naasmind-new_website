@@ -298,13 +298,36 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
             strokeLinecap="round"
             fill="none"
           />
-          {/* Skull & Crossbones */}
-          <g transform="translate(160, 58)">
-            <path d="M-7 5 L7 11 M7 5 L-7 11" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" />
-            <circle cx="0" cy="0" r="5" fill="#FFFFFF" />
-            <rect x="-2.8" y="3" width="5.6" height="3" rx="1.2" fill="#FFFFFF" />
-            <circle cx="-1.8" cy="0" r="1.1" fill="#18181B" />
-            <circle cx="1.8" cy="0" r="1.1" fill="#18181B" />
+          {/* Naasmind Brand Mark on Hat */}
+          <g transform="translate(160, 57) scale(0.62) translate(-16, -16)">
+            <polygon
+              points="6,6.4 8.2,6.4 16.4,14.6 11.8,19.2 6,13.4"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="6,17.4 6,26 14.6,26"
+              fill="#22C55E"
+              stroke="#22C55E"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="25,6 26,6 26,13.2 15.8,23.4 12.2,19.8 25,7"
+              fill="#00EA6A"
+              stroke="#00EA6A"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <polygon
+              points="16,26 26,26 26,16"
+              fill="#FFFFFF"
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
           </g>
         </motion.g>
 
