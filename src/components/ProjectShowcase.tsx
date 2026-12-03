@@ -1,6 +1,31 @@
 import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
-import { ArrowLeft, ChevronDown, X } from "lucide-react"
+import {
+  ArrowLeft,
+  Box,
+  Briefcase,
+  Building,
+  Building2,
+  Camera,
+  Car,
+  ChevronDown,
+  Code2,
+  Dumbbell,
+  Gamepad2,
+  HeartHandshake,
+  HeartPulse,
+  Landmark,
+  Rocket,
+  Scale,
+  Shirt,
+  ShoppingCart,
+  Smartphone,
+  Sprout,
+  Truck,
+  X,
+  Zap,
+  type LucideIcon,
+} from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { BlurFade } from "@/components/ui/blur-fade"
@@ -155,6 +180,35 @@ function WideProjectCard({
   )
 }
 
+interface IndustryItem {
+  label: string
+  icon: LucideIcon
+  accent: string
+}
+
+const INDUSTRY_EXPERTISES: IndustryItem[] = [
+  { label: "Finance & Banking", icon: Landmark, accent: "#00D664" },
+  { label: "E-commerce", icon: ShoppingCart, accent: "#146EF5" },
+  { label: "Telecom", icon: Smartphone, accent: "#00D664" },
+  { label: "Real Estate", icon: Building2, accent: "#146EF5" },
+  { label: "Software", icon: Code2, accent: "#00D664" },
+  { label: "Health & Fitness", icon: HeartPulse, accent: "#146EF5" },
+  { label: "Automotive", icon: Car, accent: "#00D664" },
+  { label: "Photo & Video", icon: Camera, accent: "#146EF5" },
+  { label: "Business", icon: Briefcase, accent: "#00D664" },
+  { label: "Startup", icon: Rocket, accent: "#146EF5" },
+  { label: "AR / VR", icon: Box, accent: "#00D664" },
+  { label: "Legal Services", icon: Scale, accent: "#146EF5" },
+  { label: "Non-profit", icon: HeartHandshake, accent: "#00D664" },
+  { label: "Govt. & Public Sector", icon: Building, accent: "#146EF5" },
+  { label: "Sports & Fitness", icon: Dumbbell, accent: "#00D664" },
+  { label: "Gaming", icon: Gamepad2, accent: "#146EF5" },
+  { label: "Fashion & Apparel", icon: Shirt, accent: "#00D664" },
+  { label: "Energy & Utilities", icon: Zap, accent: "#146EF5" },
+  { label: "Agriculture", icon: Sprout, accent: "#00D664" },
+  { label: "Logistics", icon: Truck, accent: "#146EF5" },
+]
+
 interface ProjectShowcaseProps {
   onBackHome?: () => void
 }
@@ -182,11 +236,12 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
   const gridProjects = visibleProjects.slice(1)
 
   return (
-    <section
-      id="projects"
-      className="min-h-screen pt-28 pb-24 transition-colors duration-300 md:pt-32 md:pb-32"
-      style={{ backgroundColor: colors.projects }}
-    >
+    <div className="min-h-screen">
+      <section
+        id="projects"
+        className="pt-28 pb-24 transition-colors duration-300 md:pt-32 md:pb-28"
+        style={{ backgroundColor: colors.projects }}
+      >
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         {onBackHome && (
           <div className="mb-10">
@@ -409,6 +464,59 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
           </AnimatePresence>
         </MagicMoveProvider>
       </div>
-    </section>
+      </section>
+
+      {/* Industry Expertises Section (Midnight Charcoal + Electric Blue & Emerald System) */}
+      <section
+        data-cursor-color="#146EF5"
+        className="bg-[#14161A] py-24 text-white md:py-32"
+      >
+        <div className="mx-auto max-w-7xl px-6 lg:px-10">
+          <BlurFade className="mb-14 flex flex-col justify-between gap-6 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
+            <div>
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-white/70 uppercase">
+                <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+                <span>Industry Expertise</span>
+              </div>
+              <h2 className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-white sm:text-5xl">
+                Our Industry Expertises
+              </h2>
+            </div>
+
+            <p className="max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
+              Our deep understanding of diverse industries empowers us to design customized
+              software, mobile, and 3D solutions for your next launch.
+            </p>
+          </BlurFade>
+
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {INDUSTRY_EXPERTISES.map((item, idx) => {
+              const Icon = item.icon
+              return (
+                <BlurFade key={item.label} delay={(idx % 10) * 0.03} className="h-full">
+                  <motion.div
+                    whileHover={{ y: -3 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#1A1D24] p-5 transition-colors duration-200 hover:border-[#146EF5] hover:bg-[#146EF5]"
+                  >
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06] transition-colors duration-200 group-hover:bg-white/20">
+                      <Icon
+                        className="h-5 w-5 transition-colors duration-200 group-hover:text-white"
+                        style={{ color: item.accent }}
+                        strokeWidth={1.9}
+                      />
+                    </div>
+
+                    <div className="mt-6 text-sm font-medium tracking-tight text-white">
+                      {item.label}
+                    </div>
+                  </motion.div>
+                </BlurFade>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+    </div>
   )
 }
