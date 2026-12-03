@@ -215,9 +215,9 @@ function HeroTextBlock({
   const slide = HERO_SERVICE_SLIDES[slideIndex] ?? HERO_SERVICE_SLIDES[0]
 
   return (
-    <div className="mx-auto max-w-6xl pb-24 text-center sm:pb-28">
+    <div className="mx-auto max-w-[216px] min-[360px]:max-w-[244px] min-[390px]:max-w-[268px] min-[430px]:max-w-[296px] sm:max-w-6xl pb-24 text-center sm:pb-28">
       <h1
-        className="text-[48px] leading-[0.92] font-extrabold tracking-[-0.05em] min-[400px]:text-[54px] sm:text-[78px] md:text-[98px] lg:text-[118px] xl:text-[134px]"
+        className="text-[32px] leading-[0.95] font-extrabold tracking-[-0.05em] min-[360px]:text-[36px] min-[390px]:text-[40px] min-[430px]:text-[44px] sm:text-[78px] md:text-[98px] lg:text-[118px] xl:text-[134px]"
         style={{ color: headingColor }}
       >
         {slide.line1}
@@ -226,7 +226,7 @@ function HeroTextBlock({
       </h1>
 
       <p
-        className={`mx-auto mt-6 max-w-2xl text-base leading-relaxed font-medium sm:mt-7 sm:text-lg md:text-[20px] ${subClass}`}
+        className={`mx-auto mt-5 max-w-2xl text-[13px] leading-relaxed font-medium min-[375px]:text-[14px] sm:mt-7 sm:text-lg md:text-[20px] ${subClass}`}
       >
         {slide.description}
       </p>
@@ -336,16 +336,20 @@ export function HeroSection() {
 
       const w = rect.width
       const h = rect.height
-      const pivotY = -2.2 * h
-      const boxOffset = w < 640 ? 40 : 48
-      const boxFullDrop = w < 640 ? 72 : 88
+      const isMobile = w < 640
+      // Higher pivot on narrow mobile keeps the rope sweep nearly upright so both text edges clear cleanly at turnarounds
+      const pivotY = isMobile ? -3.0 * h : -2.2 * h
+      const boxOffset = isMobile ? 30 : 48
+      const boxFullDrop = isMobile ? 56 : 88
       // Shorten rope so the bottom edge of the logo square touches ~100px above the bottom divider (green-dot level)
       const targetSquareBottomY = Math.max(h * 0.76, h - 168)
       const ropeLen = Math.max(h * 2.4, -pivotY + targetSquareBottomY - boxFullDrop)
       const boxCenterArm = ropeLen + boxOffset
-      const boxHalfExtent = w < 640 ? 46 : 58
+      const boxHalfExtent = isMobile ? 24 : 58
       // Keep the hanging logo square inside the screen while letting the wipe clear the centered text
-      const maxHorizontalOffset = Math.max(24, Math.min(0.36 * w, w / 2 - boxHalfExtent - 20))
+      const maxHorizontalOffset = isMobile
+        ? Math.max(24, w / 2 - boxHalfExtent - 10)
+        : Math.max(24, Math.min(0.36 * w, w / 2 - boxHalfExtent - 20))
       const maxAngle = Math.asin(Math.min(0.45, maxHorizontalOffset / boxCenterArm))
 
       geomRef.current = { w, h, pivotY, ropeLen, maxAngle }
@@ -455,8 +459,8 @@ export function HeroSection() {
       // Pure vector 3D glass bubbles physics + exact collision against rope & logo box
       const sinT = Math.sin(theta)
       const cosT = Math.cos(theta)
-      const halfBox = w < 640 ? 32 : 40
-      const boxDropEnd = ropeLen + (w < 640 ? 72 : 88)
+      const halfBox = w < 640 ? 24 : 40
+      const boxDropEnd = ropeLen + (w < 640 ? 56 : 88)
       const timeSec = now / 1000
       const visibleLimit =
         w < 640 ? HERO_GLASS_BUBBLE_CONFIG.mobileCount : HERO_GLASS_BUBBLE_CONFIG.desktopCount
@@ -691,7 +695,7 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-screen flex-col justify-between overflow-hidden pt-28 pb-10 transition-colors duration-300 md:pt-32"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden pt-28 pb-10 transition-colors duration-300 md:pt-32"
       style={{ backgroundColor: colors.hero }}
     >
       {/* ==================== BASE TEXT LAYER ==================== */}
@@ -988,7 +992,7 @@ export function HeroSection() {
         <div className="absolute top-full left-1/2 -mt-1.5 flex -translate-x-1/2 flex-col items-center">
           <div className="h-2 w-2.5 rounded-sm bg-[#1E293B]" />
           <div className="-my-1 h-3 w-3 rounded-full border-[1.5px] border-[#64748B] bg-[#F8FAFC]" />
-          <div className="mt-0.5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-[#0B0D0F] p-3.5 shadow-lg sm:h-20 sm:w-20 sm:p-4">
+          <div className="mt-0.5 flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-[#0B0D0F] p-2.5 shadow-lg sm:h-20 sm:w-20 sm:rounded-2xl sm:p-4">
             <PendulumLogoMark />
           </div>
         </div>
