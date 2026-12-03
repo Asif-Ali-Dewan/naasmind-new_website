@@ -356,7 +356,7 @@ export function FlagshipSpotlight() {
     <section
       id="flagship"
       ref={sectionRef}
-      className="relative h-auto py-16 transition-colors duration-300 md:h-[320vh] md:py-0"
+      className="relative z-10 h-auto py-16 transition-colors duration-300 md:h-[320vh] md:py-0"
       style={{ backgroundColor: colors.flagship }}
     >
       <div className="flex flex-col justify-between overflow-hidden md:sticky md:top-0 md:h-screen md:pt-[76px] md:pb-3">

@@ -45,7 +45,7 @@ export function Navbar() {
   return (
     <header
       ref={headerRef}
-      className="pointer-events-none fixed inset-x-0 top-4 z-40 mx-auto max-w-6xl px-4"
+      className="pointer-events-none fixed inset-x-0 top-4 z-50 mx-auto max-w-6xl px-4"
     >
       <div className="surface-card pointer-events-auto flex h-16 items-center justify-between rounded-full bg-white/90 px-4 pl-5 backdrop-blur-md">
         <a href="#" className="group flex items-center gap-2.5">
