@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { useState } from "react"
+import { motion } from "motion/react"
 import {
   ArrowLeft,
   Briefcase,
@@ -13,13 +13,11 @@ import {
   Shirt,
   ShoppingCart,
   Truck,
-  X,
   type LucideIcon,
 } from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { BlurFade } from "@/components/ui/blur-fade"
-import { MAGIC_MOVE_SPRING, MagicMoveProvider } from "@/components/ui/magic-move"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 
@@ -90,19 +88,9 @@ function ProjectVisualStage({
   )
 }
 
-function WideProjectCard({
-  project,
-  onSelect,
-}: {
-  project: ProjectItem
-  onSelect: (project: ProjectItem) => void
-}) {
+function WideProjectCard({ project }: { project: ProjectItem }) {
   return (
-    <article
-      onClick={() => onSelect(project)}
-      data-cursor="Inspect"
-      className="cursor-pointer overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 lg:p-10"
-    >
+    <article className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 lg:p-10">
       <span className="block font-mono text-[11px] font-medium text-[#868E96]">
         {project.index}
       </span>
@@ -172,14 +160,7 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
     mapRow: mapSelectedWorkRow,
   })
   const [showAll, setShowAll] = useState(false)
-  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null)
   const { colors } = useThemeColors()
-
-  useEffect(() => {
-    if (!activeProject || projects.length === 0) return
-    const updatedActive = projects.find((p) => p.id === activeProject.id) ?? null
-    setActiveProject(updatedActive)
-  }, [projects])
 
   const visibleProjects = showAll ? projects : projects.slice(0, 3)
   const featuredProject = visibleProjects[0] ?? null
@@ -212,184 +193,74 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
           </h2>
         </BlurFade>
 
-        <MagicMoveProvider>
-          <div className="space-y-6">
-            {/* Full-Width Staggered Lead Card (01) */}
-            {featuredProject && (
-              <BlurFade delay={0}>
-                <WideProjectCard project={featuredProject} onSelect={setActiveProject} />
-              </BlurFade>
-            )}
+        <div className="space-y-6">
+          {/* Full-Width Staggered Lead Card (01) */}
+          {featuredProject && (
+            <BlurFade delay={0}>
+              <WideProjectCard project={featuredProject} />
+            </BlurFade>
+          )}
 
-            {/* 2-Column Editorial Project Cards (02 & 03 initially, 04+ on See more) */}
-            {gridProjects.length > 0 && (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {gridProjects.map((project, idx) => {
-                  const isOddTrailing =
-                    gridProjects.length % 2 === 1 && idx === gridProjects.length - 1
-                  return isOddTrailing ? (
-                    <BlurFade
-                      key={project.id}
-                      delay={0.08 + idx * 0.05}
-                      className="md:col-span-2"
-                    >
-                      <WideProjectCard project={project} onSelect={setActiveProject} />
-                    </BlurFade>
-                  ) : (
-                    <BlurFade key={project.id} delay={0.08 + idx * 0.05} className="h-full">
-                      <article
-                        onClick={() => setActiveProject(project)}
-                        data-cursor="Inspect"
-                        className="flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8"
-                      >
-                        <div>
-                          <span className="block font-mono text-[11px] font-medium text-[#868E96]">
-                            {project.index}
-                          </span>
+          {/* 2-Column Editorial Project Cards (02 & 03 initially, 04+ on See more) */}
+          {gridProjects.length > 0 && (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {gridProjects.map((project, idx) => {
+                const isOddTrailing =
+                  gridProjects.length % 2 === 1 && idx === gridProjects.length - 1
+                return isOddTrailing ? (
+                  <BlurFade
+                    key={project.id}
+                    delay={0.08 + idx * 0.05}
+                    className="md:col-span-2"
+                  >
+                    <WideProjectCard project={project} />
+                  </BlurFade>
+                ) : (
+                  <BlurFade key={project.id} delay={0.08 + idx * 0.05} className="h-full">
+                    <article className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8">
+                      <div>
+                        <span className="block font-mono text-[11px] font-medium text-[#868E96]">
+                          {project.index}
+                        </span>
 
-                          <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#111315]">
-                            {project.title}
-                          </h3>
+                        <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#111315]">
+                          {project.title}
+                        </h3>
 
-                          <p className="mt-2 max-w-md text-sm leading-relaxed text-[#525860]">
-                            {project.tagline}
-                          </p>
-                        </div>
+                        <p className="mt-2 max-w-md text-sm leading-relaxed text-[#525860]">
+                          {project.tagline}
+                        </p>
+                      </div>
 
-                        <div className="mt-6">
-                          <ProjectVisualStage project={project} />
-                        </div>
-                      </article>
-                    </BlurFade>
-                  )
-                })}
-              </div>
-            )}
+                      <div className="mt-6">
+                        <ProjectVisualStage project={project} />
+                      </div>
+                    </article>
+                  </BlurFade>
+                )
+              })}
+            </div>
+          )}
 
-            {projects.length > 3 && (
-              <div className="flex justify-center pt-4">
-                <button
-                  type="button"
-                  onClick={() => setShowAll((prev) => !prev)}
-                  className="surface-card inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#111315] px-7 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
-                >
-                  <span>
-                    {showAll ? "Show less" : `See more (${projects.length - 3})`}
-                  </span>
-                  <ChevronDown
-                    className={`h-4 w-4 text-[#00EA6A] transition-transform duration-200 ${
-                      showAll ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Magic Move Shared-Element Detail Modal */}
-          <AnimatePresence>
-            {activeProject && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8">
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setActiveProject(null)}
-                  className="absolute inset-0 bg-[#111315]/30 backdrop-blur-sm"
+          {projects.length > 3 && (
+            <div className="flex justify-center pt-4">
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="surface-card inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#111315] px-7 py-3 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
+              >
+                <span>
+                  {showAll ? "Show less" : `See more (${projects.length - 3})`}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 text-[#00EA6A] transition-transform duration-200 ${
+                    showAll ? "rotate-180" : ""
+                  }`}
                 />
-
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.94, y: 16 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.94, y: 16 }}
-                  transition={MAGIC_MOVE_SPRING}
-                  className="surface-card relative z-10 w-full max-w-2xl overflow-hidden rounded-3xl bg-white p-6 md:p-8"
-                >
-                  <div className="mb-6 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-sm font-semibold text-[#525860]">
-                        {activeProject.index} · {activeProject.year}
-                      </span>
-                      <span className="rounded-full bg-[#DCFCE7] px-3 py-1 text-xs font-medium text-[#047857]">
-                        {activeProject.category}
-                      </span>
-                    </div>
-
-                    <button
-                      onClick={() => setActiveProject(null)}
-                      aria-label="Close project details"
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F6F8F7] text-[#525860] transition-colors hover:text-[#111315] active:scale-[0.96]"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <div className="mb-6 h-60 w-full overflow-hidden rounded-2xl">
-                    {activeProject.imageUrl ? (
-                      <img
-                        src={activeProject.imageUrl}
-                        alt={activeProject.title}
-                        className="h-full w-full rounded-2xl object-cover"
-                      />
-                    ) : (
-                      <ProjectPreviewArt project={activeProject} expanded />
-                    )}
-                  </div>
-
-                  <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-                    <div>
-                      <h3 className="text-3xl font-semibold text-[#111315]">
-                        {activeProject.title}
-                      </h3>
-                      <p className="mt-2 max-w-md text-sm leading-relaxed text-[#525860]">
-                        {activeProject.tagline}
-                      </p>
-                    </div>
-
-                    <div className="rounded-2xl bg-[#F6F8F7] px-4 py-3 text-right">
-                      <div
-                        className="font-mono text-2xl font-semibold tabular-nums"
-                        style={{ color: activeProject.accent }}
-                      >
-                        {activeProject.metric}
-                      </div>
-                      <div className="text-xs text-[#525860]">{activeProject.metricLabel}</div>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 grid grid-cols-1 gap-4 border-t border-black/[0.06] pt-6 sm:grid-cols-2">
-                    <div>
-                      <div className="mb-2 text-xs font-medium text-[#868E96]">Deliverables</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {activeProject.deliverables.map((d) => (
-                          <span
-                            key={d}
-                            className="rounded-lg bg-[#F6F8F7] px-2.5 py-1 text-xs font-medium text-[#111315]"
-                          >
-                            {d}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="mb-2 text-xs font-medium text-[#868E96]">Stack</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {activeProject.stack.map((s) => (
-                          <span
-                            key={s}
-                            className="rounded-lg border border-black/[0.08] px-2.5 py-1 font-mono text-xs text-[#525860]"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>
-        </MagicMoveProvider>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       </section>
 
