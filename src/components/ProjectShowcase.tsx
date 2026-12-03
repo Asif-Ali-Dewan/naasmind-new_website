@@ -69,27 +69,12 @@ function ProjectVisualStage({
 }) {
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl border border-black/[0.06] p-4 sm:p-5 ${
+      className={`w-full overflow-hidden rounded-2xl p-4 sm:p-5 ${
         tall ? "h-64 sm:h-72" : "h-56 sm:h-64"
       }`}
-      style={{ backgroundColor: project.surfaceTint }}
+      style={{ backgroundColor: project.accent }}
     >
-      {/* Architectural solid accent backdrop & stepped corner squares */}
-      <div
-        className="pointer-events-none absolute right-0 bottom-0 h-[58%] w-[46%] rounded-tl-2xl opacity-95 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-        style={{ backgroundColor: project.accent }}
-      />
-      <div
-        className="pointer-events-none absolute right-[46%] bottom-[16%] h-6 w-6 opacity-90"
-        style={{ backgroundColor: project.accent }}
-      />
-      <div
-        className="pointer-events-none absolute right-[40%] bottom-[58%] h-5 w-5 opacity-40"
-        style={{ backgroundColor: project.accent }}
-      />
-
-      {/* Floating crisp preview frame */}
-      <div className="relative z-10 h-full w-full overflow-hidden rounded-xl bg-white p-1.5 shadow-[0_18px_42px_-14px_rgba(17,19,21,0.18)] ring-1 ring-black/[0.06] transition-transform duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1 group-hover:scale-[1.015]">
+      <div className="h-full w-full overflow-hidden rounded-xl border border-black/10 bg-white p-1.5">
         {project.imageUrl ? (
           <img
             src={project.imageUrl}
@@ -113,49 +98,34 @@ function WideProjectCard({
   onSelect: (project: ProjectItem) => void
 }) {
   return (
-    <motion.article
+    <article
       onClick={() => onSelect(project)}
       data-cursor="Inspect"
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="surface-card group cursor-pointer overflow-hidden rounded-3xl bg-white p-6 sm:p-8 lg:p-9"
+      className="cursor-pointer overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 lg:p-10"
     >
-      <span className="block font-mono text-xs font-semibold text-[#868E96]">
+      <span className="block font-mono text-[11px] font-medium text-[#868E96]">
         {project.index}
       </span>
 
       <div className="mt-5 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <div className="flex items-center gap-3">
-            <span
-              className="h-3 w-3 shrink-0 rounded-sm"
-              style={{ backgroundColor: project.accent }}
-            />
-            <h3 className="text-2xl font-semibold tracking-tight text-[#111315] sm:text-3xl">
-              {project.title}
-            </h3>
-          </div>
+          <h3 className="text-2xl font-bold tracking-tight text-[#111315] sm:text-3xl">
+            {project.title}
+          </h3>
 
-          <div className="mt-2 font-mono text-xs text-[#868E96]">
-            {project.category} · {project.year}
-          </div>
-
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#525860]">
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#525860]">
             {project.tagline}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <span
-              className="inline-flex items-center rounded-lg px-3.5 py-1.5 font-mono text-xs font-semibold"
-              style={{
-                backgroundColor: project.surfaceTint,
-                color: project.accent,
-              }}
+              className="inline-flex items-center rounded-lg px-3.5 py-1.5 font-mono text-xs font-bold text-white"
+              style={{ backgroundColor: project.accent }}
             >
               {project.metric} {project.metricLabel}
             </span>
             {project.deliverables[0] && (
-              <span className="text-xs font-medium text-[#525860]">
+              <span className="text-xs font-semibold text-[#111315]">
                 {project.deliverables[0]}
               </span>
             )}
@@ -166,7 +136,7 @@ function WideProjectCard({
           <ProjectVisualStage project={project} tall />
         </div>
       </div>
-    </motion.article>
+    </article>
   )
 }
 
@@ -267,52 +237,29 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
                     </BlurFade>
                   ) : (
                     <BlurFade key={project.id} delay={0.08 + idx * 0.05} className="h-full">
-                      <motion.article
+                      <article
                         onClick={() => setActiveProject(project)}
                         data-cursor="Inspect"
-                        whileHover={{ y: -4 }}
-                        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                        className="surface-card group flex h-full cursor-pointer flex-col justify-between rounded-3xl bg-white p-6 sm:p-8"
+                        className="flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8"
                       >
                         <div>
-                          <span className="block font-mono text-xs font-semibold text-[#868E96]">
+                          <span className="block font-mono text-[11px] font-medium text-[#868E96]">
                             {project.index}
                           </span>
 
-                          <div className="mt-5 flex items-center gap-2.5">
-                            <span
-                              className="h-2.5 w-2.5 shrink-0 rounded-sm"
-                              style={{ backgroundColor: project.accent }}
-                            />
-                            <h3 className="text-2xl font-semibold tracking-tight text-[#111315]">
-                              {project.title}
-                            </h3>
-                          </div>
+                          <h3 className="mt-4 text-2xl font-bold tracking-tight text-[#111315]">
+                            {project.title}
+                          </h3>
 
-                          <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#525860]">
+                          <p className="mt-2 max-w-md text-sm leading-relaxed text-[#525860]">
                             {project.tagline}
                           </p>
-
-                          <div className="mt-4 flex flex-wrap items-center gap-2">
-                            <span
-                              className="rounded-md px-2.5 py-1 font-mono text-[11px] font-semibold"
-                              style={{
-                                backgroundColor: project.surfaceTint,
-                                color: project.accent,
-                              }}
-                            >
-                              {project.metric} {project.metricLabel}
-                            </span>
-                            <span className="font-mono text-[11px] text-[#868E96]">
-                              {project.category} · {project.year}
-                            </span>
-                          </div>
                         </div>
 
-                        <div className="mt-7">
+                        <div className="mt-6">
                           <ProjectVisualStage project={project} />
                         </div>
-                      </motion.article>
+                      </article>
                     </BlurFade>
                   )
                 })}
