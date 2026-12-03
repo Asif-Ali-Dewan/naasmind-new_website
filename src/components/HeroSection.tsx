@@ -378,10 +378,40 @@ export function HeroSection() {
 
     let rafId = 0
     let lastFrameTime: number | null = null
+    let isHeroVisible = true
+    let pausedAt: number | null = null
     const CYCLE_MS = 4600
     const HALF_CYCLE_MS = CYCLE_MS / 2
 
+    // Avoid redundant SVG DOM opacity writes on idle/unused slots each animation frame
+    const orbHiddenState = new Uint8Array(totalSlots).fill(2)
+    const popHiddenState = new Uint8Array(totalSlots).fill(2)
+    const fallingHiddenState = new Uint8Array(FALLING_ICON_POOL_SIZE).fill(2)
+
+    const hideOrb = (idx: number, el: SVGGElement | null) => {
+      if (el && orbHiddenState[idx] !== 1) {
+        el.setAttribute("opacity", "0")
+        orbHiddenState[idx] = 1
+      }
+    }
+    const hidePop = (idx: number, el: SVGGElement | null) => {
+      if (el && popHiddenState[idx] !== 1) {
+        el.setAttribute("opacity", "0")
+        popHiddenState[idx] = 1
+      }
+    }
+    const hideFalling = (idx: number, el: SVGGElement) => {
+      if (fallingHiddenState[idx] !== 1) {
+        el.setAttribute("opacity", "0")
+        fallingHiddenState[idx] = 1
+      }
+    }
+
     const tick = (now: number) => {
+      if (!isHeroVisible) {
+        rafId = 0
+        return
+      }
       if (phaseStartRef.current === null) {
         phaseStartRef.current = now
       }
@@ -437,8 +467,8 @@ export function HeroSection() {
         const popEl = popGroupRefs.current[i]
 
         if (i >= visibleLimit) {
-          if (orbEl) orbEl.setAttribute("opacity", "0")
-          if (popEl) popEl.setAttribute("opacity", "0")
+          hideOrb(i, orbEl)
+          hidePop(i, popEl)
           continue
         }
 
@@ -453,7 +483,7 @@ export function HeroSection() {
             const toolId = nextToolId()
             bubbles[i] = spawnVectorBubble(i, visibleLimit, w, h, true, toolId)
             assignOrbTool(i, toolId)
-            if (popEl) popEl.setAttribute("opacity", "0")
+            hidePop(i, popEl)
             continue
           }
 
@@ -462,13 +492,14 @@ export function HeroSection() {
           const fade = Math.max(0, 1 - p)
           const scale = b.r / 100
 
-          if (orbEl) orbEl.setAttribute("opacity", "0")
+          hideOrb(i, orbEl)
           if (popEl) {
             popEl.setAttribute(
               "transform",
               `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) scale(${scale.toFixed(4)})`
             )
             popEl.setAttribute("opacity", fade.toFixed(3))
+            popHiddenState[i] = 0
           }
           const outerRing = popRingOuterRefs.current[i]
           const innerRing = popRingInnerRefs.current[i]
@@ -550,13 +581,13 @@ export function HeroSection() {
             assignFallingTool(freeIdx, b.toolId)
           }
 
-          if (orbEl) orbEl.setAttribute("opacity", "0")
+          hideOrb(i, orbEl)
           continue
         }
 
         if (committedOrbToolsRef.current[i] !== b.toolId) {
-          if (orbEl) orbEl.setAttribute("opacity", "0")
-          if (popEl) popEl.setAttribute("opacity", "0")
+          hideOrb(i, orbEl)
+          hidePop(i, popEl)
           continue
         }
 
@@ -566,13 +597,16 @@ export function HeroSection() {
         const sx = (b.r / 100) * pulse
         const sy = (b.r / 100) * (2 - pulse)
 
-        if (popEl) popEl.setAttribute("opacity", "0")
+        hidePop(i, popEl)
         if (orbEl) {
           orbEl.setAttribute(
             "transform",
             `translate(${b.x.toFixed(2)} ${b.y.toFixed(2)}) rotate(${tiltDeg.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`
           )
-          orbEl.setAttribute("opacity", "1")
+          if (orbHiddenState[i] !== 0) {
+            orbEl.setAttribute("opacity", "1")
+            orbHiddenState[i] = 0
+          }
         }
       }
 
@@ -584,7 +618,7 @@ export function HeroSection() {
         if (!fEl) continue
 
         if (!f.active) {
-          fEl.setAttribute("opacity", "0")
+          hideFalling(fIdx, fEl)
           continue
         }
 
@@ -596,13 +630,13 @@ export function HeroSection() {
         const fadeDist = Math.max(0, Math.min(1, (h + 20 - f.y) / 80))
         if (f.y > h + 40 || fadeDist <= 0.01) {
           f.active = false
-          fEl.setAttribute("opacity", "0")
+          hideFalling(fIdx, fEl)
           continue
         }
 
         // Wait until React commits the matching vector tool icon to DOM so wrong icons never appear
         if (committedFallingToolsRef.current[fIdx] !== f.toolId) {
-          fEl.setAttribute("opacity", "0")
+          hideFalling(fIdx, fEl)
           continue
         }
 
@@ -611,15 +645,45 @@ export function HeroSection() {
           `translate(${f.x.toFixed(2)} ${f.y.toFixed(2)}) rotate(${f.rot.toFixed(1)}) scale(${f.scale.toFixed(4)})`
         )
         fEl.setAttribute("opacity", fadeDist.toFixed(3))
+        fallingHiddenState[fIdx] = 0
       }
 
       rafId = requestAnimationFrame(tick)
     }
 
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        if (!entry) return
+        if (entry.isIntersecting) {
+          if (!isHeroVisible) {
+            isHeroVisible = true
+            if (pausedAt !== null && phaseStartRef.current !== null) {
+              phaseStartRef.current += performance.now() - pausedAt
+            }
+            pausedAt = null
+            lastFrameTime = null
+            if (!rafId) rafId = requestAnimationFrame(tick)
+          }
+        } else if (isHeroVisible) {
+          isHeroVisible = false
+          pausedAt = performance.now()
+          lastFrameTime = null
+          if (rafId) {
+            cancelAnimationFrame(rafId)
+            rafId = 0
+          }
+        }
+      },
+      { rootMargin: "120px" }
+    )
+    io.observe(section)
+
     rafId = requestAnimationFrame(tick)
 
     return () => {
       cancelAnimationFrame(rafId)
+      io.disconnect()
       ro.disconnect()
     }
   }, [])
@@ -657,6 +721,7 @@ export function HeroSection() {
         style={{
           backgroundColor: colors.hero,
           clipPath: "polygon(0% 0%, 23% 0%, 6% 100%, 0% 100%)",
+          willChange: "clip-path",
         }}
       >
         <div
@@ -872,7 +937,7 @@ export function HeroSection() {
       {/* ==================== CONTINUOUS SLIM BRAIDED ROPE & BLACK LOGO BOX ==================== */}
       <div
         ref={pendulumArmRef}
-        className="pointer-events-none absolute left-1/2 z-30 origin-top"
+        className="pointer-events-none absolute left-1/2 z-30 origin-top will-change-transform"
         style={{
           top: "-220%",
           width: "4px",

@@ -1,6 +1,8 @@
-import { motion } from "motion/react"
+import { useRef } from "react"
+import { motion, useInView, useReducedMotion } from "motion/react"
 
-function CloudBankSVG({ filterId, gradId }: { filterId: string; gradId: string }) {
+function CloudBankSVG({ gradId }: { gradId: string }) {
+  const softGradId = `${gradId}-soft`
   return (
     <svg
       viewBox="0 0 1440 260"
@@ -8,35 +10,28 @@ function CloudBankSVG({ filterId, gradId }: { filterId: string; gradId: string }
       className="h-full w-1/2 shrink-0 overflow-visible"
     >
       <defs>
-        <filter id={filterId} x="-10%" y="-20%" width="120%" height="140%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.016"
-            numOctaves="3"
-            seed="7"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="24"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="displaced"
-          />
-          <feGaussianBlur in="displaced" stdDeviation="2" />
-        </filter>
+        <linearGradient id={softGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.06" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
 
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.32" />
-          <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.12" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.30" />
+          <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.11" />
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
         </linearGradient>
       </defs>
 
-      <g filter={`url(#${filterId})`} fill={`url(#${gradId})`}>
-        <path d="M0,175 C70,162 115,112 185,122 C240,72 325,74 378,118 C438,98 505,115 552,148 C615,92 718,80 792,126 C852,100 932,108 982,142 C1050,84 1162,78 1236,124 C1305,102 1380,122 1440,175 L1440,260 L0,260 Z" />
-      </g>
+      {/* Soft atmospheric halo around crests without expensive SVG turbulence filters */}
+      <path
+        fill={`url(#${softGradId})`}
+        d="M0,164 C68,148 112,96 184,108 C238,56 328,58 380,104 C440,84 508,100 554,134 C618,76 720,64 794,112 C854,84 934,94 984,128 C1052,68 1166,62 1238,110 C1308,86 1382,108 1440,164 L1440,260 L0,260 Z"
+      />
+      <path
+        fill={`url(#${gradId})`}
+        d="M0,175 C70,162 115,112 185,122 C240,72 325,74 378,118 C438,98 505,115 552,148 C615,92 718,80 792,126 C852,100 932,108 982,142 C1050,84 1162,78 1236,124 C1305,102 1380,122 1440,175 L1440,260 L0,260 Z"
+      />
     </svg>
   )
 }
@@ -64,13 +59,18 @@ const BIRDS: BirdSpec[] = [
   { id: 5, startX: "108vw", endX: "-12vw", startY: 44, midY: 76, endY: 34, size: 26, duration: 29, delay: 12, flapSpeed: 1.25, flip: true, opacity: 0.54 },
 ]
 
-function FlyingBird({ bird }: { bird: BirdSpec }) {
+function FlyingBird({ bird, isActive }: { bird: BirdSpec; isActive: boolean }) {
   return (
     <motion.div
-      animate={{
-        x: [bird.startX, bird.endX],
-        y: [bird.startY, bird.midY, bird.endY],
-      }}
+      initial={{ x: bird.startX, y: bird.startY }}
+      animate={
+        isActive
+          ? {
+              x: [bird.startX, bird.endX],
+              y: [bird.startY, bird.midY, bird.endY],
+            }
+          : false
+      }
       transition={{
         x: { duration: bird.duration, repeat: Infinity, ease: "linear", delay: bird.delay },
         y: { duration: bird.duration, repeat: Infinity, ease: "easeInOut", delay: bird.delay },
@@ -78,30 +78,39 @@ function FlyingBird({ bird }: { bird: BirdSpec }) {
       style={{
         width: bird.size,
         opacity: bird.opacity,
-        transform: bird.flip ? "scaleX(-1)" : undefined,
       }}
       className="pointer-events-none absolute top-0 left-0 will-change-transform"
     >
-      <svg viewBox="0 0 40 26" fill="none" className="h-auto w-full overflow-visible">
+      <svg
+        viewBox="0 0 40 26"
+        fill="none"
+        className="h-auto w-full overflow-visible"
+        style={{ transform: bird.flip ? "scaleX(-1)" : undefined }}
+      >
         <motion.path
+          d="M2 18 Q11 0 20 13 Q29 0 38 18"
           stroke="#0B1215"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          animate={{
-            d: [
-              // Full high upstroke
-              "M2 18 Q11 0 20 13 Q29 0 38 18",
-              // Level soar
-              "M1 12 Q11 8 20 13 Q29 8 39 12",
-              // Full deep downstroke
-              "M2 7 Q11 24 20 13 Q29 24 38 7",
-              // Back to level soar
-              "M1 12 Q11 8 20 13 Q29 8 39 12",
-              // Back to high upstroke
-              "M2 18 Q11 0 20 13 Q29 0 38 18",
-            ],
-          }}
+          animate={
+            isActive
+              ? {
+                  d: [
+                    // Full high upstroke
+                    "M2 18 Q11 0 20 13 Q29 0 38 18",
+                    // Level soar
+                    "M1 12 Q11 8 20 13 Q29 8 39 12",
+                    // Full deep downstroke
+                    "M2 7 Q11 24 20 13 Q29 24 38 7",
+                    // Back to level soar
+                    "M1 12 Q11 8 20 13 Q29 8 39 12",
+                    // Back to high upstroke
+                    "M2 18 Q11 0 20 13 Q29 0 38 18",
+                  ],
+                }
+              : false
+          }
           transition={{
             duration: bird.flapSpeed,
             repeat: Infinity,
@@ -114,8 +123,14 @@ function FlyingBird({ bird }: { bird: BirdSpec }) {
 }
 
 export function AtmosphericClouds() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const isInView = useInView(containerRef, { margin: "120px" })
+  const shouldReduceMotion = useReducedMotion()
+  const isActive = isInView && !shouldReduceMotion
+
   return (
     <div
+      ref={containerRef}
       className="pointer-events-none absolute inset-0 z-20 w-full overflow-hidden"
       style={{
         maskImage:
@@ -126,27 +141,27 @@ export function AtmosphericClouds() {
     >
       {/* Light, airy single-layer cumulus clouds */}
       <motion.div
-        animate={{ x: ["0%", "-50%"] }}
+        animate={isActive ? { x: ["0%", "-50%"] } : false}
         transition={{ duration: 54, repeat: Infinity, ease: "linear" }}
         className="absolute inset-x-0 top-0 flex h-full w-[200%] will-change-transform"
       >
-        <CloudBankSVG filterId="cloud-filter-a" gradId="cloud-grad-a" />
-        <CloudBankSVG filterId="cloud-filter-a" gradId="cloud-grad-a" />
+        <CloudBankSVG gradId="cloud-grad-a-1" />
+        <CloudBankSVG gradId="cloud-grad-a-2" />
       </motion.div>
 
       {/* Subtle secondary distant wisp */}
       <motion.div
-        animate={{ x: ["-50%", "0%"] }}
+        animate={isActive ? { x: ["-50%", "0%"] } : false}
         transition={{ duration: 78, repeat: Infinity, ease: "linear" }}
         className="absolute inset-x-0 top-8 flex h-full w-[200%] opacity-40 will-change-transform"
       >
-        <CloudBankSVG filterId="cloud-filter-b" gradId="cloud-grad-b" />
-        <CloudBankSVG filterId="cloud-filter-b" gradId="cloud-grad-b" />
+        <CloudBankSVG gradId="cloud-grad-b-1" />
+        <CloudBankSVG gradId="cloud-grad-b-2" />
       </motion.div>
 
       {/* Vectorized Flying Birds */}
       {BIRDS.map((bird) => (
-        <FlyingBird key={bird.id} bird={bird} />
+        <FlyingBird key={bird.id} bird={bird} isActive={isActive} />
       ))}
     </div>
   )

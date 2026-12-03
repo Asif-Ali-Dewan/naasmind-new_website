@@ -1,5 +1,8 @@
+import { useRef } from "react"
 import {
   motion,
+  useInView,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -19,6 +22,11 @@ const SPOKE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
  * captain & ship lean smoothly toward whichever direction the user scrolls.
  */
 export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const isInView = useInView(containerRef, { margin: "120px" })
+  const shouldReduceMotion = useReducedMotion()
+  const isActive = isInView && !shouldReduceMotion
+
   const { scrollY } = useScroll()
   const scrollVelocity = useVelocity(scrollY)
 
@@ -51,14 +59,19 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
 
   return (
     <motion.div
+      ref={containerRef}
       style={{ rotate: bendRotate, x: bendShiftX }}
-      className="pointer-events-none relative flex origin-bottom items-end justify-center select-none"
+      className={
+        isActive
+          ? "pointer-events-none relative flex origin-bottom items-end justify-center select-none will-change-transform"
+          : "pointer-events-none relative flex origin-bottom items-end justify-center select-none"
+      }
     >
       <svg
         viewBox="0 0 320 260"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-auto w-[140px] drop-shadow-[0_8px_18px_rgba(17,19,21,0.10)] sm:w-[160px] md:w-[180px]"
+        className="h-auto w-[140px] sm:w-[160px] md:w-[180px] md:drop-shadow-[0_8px_18px_rgba(17,19,21,0.10)]"
         role="img"
         aria-label="Vectorized pirate captain with a black cap steering a ship wheel on a pirate ship"
       >
@@ -103,7 +116,7 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
 
         {/* Floating Ship & Captain Group */}
         <motion.g
-          animate={{ y: [0, -2, 0] }}
+          animate={isActive ? { y: [0, -2, 0] } : false}
           transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
         >
 
@@ -399,7 +412,7 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
             d="M -48 241 Q -36 234 -24 241 T 0 241 T 24 241 T 48 241 T 72 241 T 96 241 T 120 241 T 144 241 T 168 241 T 192 241 T 216 241 T 240 241 T 264 241 T 288 241 T 312 241 T 336 241 T 360 241 L 360 264 L -48 264 Z"
             fill="#38BDF8"
             fillOpacity="0.28"
-            animate={{ x: [0, -48] }}
+            animate={isActive ? { x: [0, -48] } : false}
             transition={{ duration: 2.6, repeat: Infinity, ease: "linear" }}
           />
 
@@ -408,7 +421,7 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
             d="M -48 244 Q -36 237 -24 244 T 0 244 T 24 244 T 48 244 T 72 244 T 96 244 T 120 244 T 144 244 T 168 244 T 192 244 T 216 244 T 240 244 T 264 244 T 288 244 T 312 244 T 336 244 T 360 244 L 360 264 L -48 264 Z"
             fill="#0EA5E9"
             fillOpacity="0.32"
-            animate={{ x: [-48, 0], y: [0, 1.2, 0] }}
+            animate={isActive ? { x: [-48, 0], y: [0, 1.2, 0] } : false}
             transition={{
               x: { duration: 3.1, repeat: Infinity, ease: "linear" },
               y: { duration: 2.2, repeat: Infinity, ease: "easeInOut" },
@@ -417,7 +430,7 @@ export function PirateCaptainWheel({ smoothProgress }: PirateCaptainWheelProps) 
 
           {/* Foreground Wave Crest & Foam Highlight */}
           <motion.g
-            animate={{ x: [0, -48], y: [0, -1, 0] }}
+            animate={isActive ? { x: [0, -48], y: [0, -1, 0] } : false}
             transition={{
               x: { duration: 1.9, repeat: Infinity, ease: "linear" },
               y: { duration: 1.8, repeat: Infinity, ease: "easeInOut" },

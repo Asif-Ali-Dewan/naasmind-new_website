@@ -58,6 +58,13 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
   }
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const hasFinePointer = window.matchMedia("(pointer: fine)").matches
+
+    if (prefersReducedMotion || !hasFinePointer) {
+      return
+    }
+
     const lenis = new Lenis({
       duration: 1.15,
       smoothWheel: true,
@@ -77,7 +84,7 @@ function AppContent() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-white text-[#111315]">
+    <div className="min-h-screen overflow-x-clip bg-white text-[#111315]">
       <SmoothCursor />
       <ScrollPercentageRing />
       <Navbar />

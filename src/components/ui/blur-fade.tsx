@@ -1,7 +1,8 @@
-import { useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   motion,
   useInView,
+  useReducedMotion,
   type MotionProps,
   type UseInViewOptions,
   type Variants,
@@ -35,13 +36,26 @@ export function BlurFade({
   offset = 28,
   direction = "up",
   inView = true,
-  inViewMargin = "-40px",
+  inViewMargin = "-12px",
   initialScale = 0.96,
+  style,
   ...props
 }: BlurFadeProps) {
-  const ref = useRef(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const shouldReduceMotion = useReducedMotion()
   const inViewResult = useInView(ref, { once: true, margin: inViewMargin })
-  const isInView = !inView || inViewResult
+  const isInView = !inView || inViewResult || Boolean(shouldReduceMotion)
+  const [hasSettled, setHasSettled] = useState(Boolean(shouldReduceMotion))
+
+  useEffect(() => {
+    if (!isInView || hasSettled) return
+    const timer = window.setTimeout(
+      () => setHasSettled(true),
+      Math.round((0.04 + delay + duration) * 1000) + 120
+    )
+    return () => window.clearTimeout(timer)
+  }, [isInView, hasSettled, delay, duration])
+
   const defaultVariants: Variants = {
     hidden: {
       [direction === "left" || direction === "right" ? "x" : "y"]:
@@ -60,13 +74,17 @@ export function BlurFade({
   return (
     <motion.div
       ref={ref}
-      initial="hidden"
+      initial={shouldReduceMotion ? false : "hidden"}
       animate={isInView ? "visible" : "hidden"}
       variants={combinedVariants}
       transition={{
-        delay: 0.04 + delay,
-        duration,
+        delay: shouldReduceMotion ? 0 : 0.04 + delay,
+        duration: shouldReduceMotion ? 0 : duration,
         ease: [0.22, 1, 0.36, 1],
+      }}
+      style={{
+        willChange: hasSettled ? "auto" : "transform, opacity",
+        ...style,
       }}
       className={className}
       {...props}
