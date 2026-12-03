@@ -2,28 +2,19 @@ import { useEffect, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import {
   ArrowLeft,
-  Box,
   Briefcase,
   Building,
-  Building2,
   Camera,
-  Car,
   ChevronDown,
   Code2,
-  Dumbbell,
   Gamepad2,
   HeartHandshake,
-  HeartPulse,
-  Landmark,
   Rocket,
-  Scale,
   Shirt,
   ShoppingCart,
   Smartphone,
-  Sprout,
   Truck,
   X,
-  Zap,
   type LucideIcon,
 } from "lucide-react"
 import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
@@ -187,26 +178,17 @@ interface IndustryItem {
 }
 
 const INDUSTRY_EXPERTISES: IndustryItem[] = [
-  { label: "Finance & Banking", icon: Landmark, accent: "#00D664" },
-  { label: "E-commerce", icon: ShoppingCart, accent: "#146EF5" },
-  { label: "Telecom", icon: Smartphone, accent: "#00D664" },
-  { label: "Real Estate", icon: Building2, accent: "#146EF5" },
+  { label: "E-commerce", icon: ShoppingCart, accent: "#00D664" },
+  { label: "Telecom", icon: Smartphone, accent: "#146EF5" },
   { label: "Software", icon: Code2, accent: "#00D664" },
-  { label: "Health & Fitness", icon: HeartPulse, accent: "#146EF5" },
-  { label: "Automotive", icon: Car, accent: "#00D664" },
   { label: "Photo & Video", icon: Camera, accent: "#146EF5" },
   { label: "Business", icon: Briefcase, accent: "#00D664" },
   { label: "Startup", icon: Rocket, accent: "#146EF5" },
-  { label: "AR / VR", icon: Box, accent: "#00D664" },
-  { label: "Legal Services", icon: Scale, accent: "#146EF5" },
   { label: "Non-profit", icon: HeartHandshake, accent: "#00D664" },
   { label: "Govt. & Public Sector", icon: Building, accent: "#146EF5" },
-  { label: "Sports & Fitness", icon: Dumbbell, accent: "#00D664" },
-  { label: "Gaming", icon: Gamepad2, accent: "#146EF5" },
-  { label: "Fashion & Apparel", icon: Shirt, accent: "#00D664" },
-  { label: "Energy & Utilities", icon: Zap, accent: "#146EF5" },
-  { label: "Agriculture", icon: Sprout, accent: "#00D664" },
-  { label: "Logistics", icon: Truck, accent: "#146EF5" },
+  { label: "Gaming", icon: Gamepad2, accent: "#00D664" },
+  { label: "Fashion & Apparel", icon: Shirt, accent: "#146EF5" },
+  { label: "Logistics", icon: Truck, accent: "#00D664" },
 ]
 
 interface ProjectShowcaseProps {
@@ -489,7 +471,7 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
             </p>
           </BlurFade>
 
-          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
             {INDUSTRY_EXPERTISES.map((item, idx) => {
               const Icon = item.icon
               return (
