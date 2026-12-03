@@ -48,7 +48,7 @@ export function Navbar() {
             </svg>
           </span>
           <span className="text-base font-semibold tracking-tight text-[#111315]">
-            naasmind
+            Naasmind
           </span>
         </a>
 
