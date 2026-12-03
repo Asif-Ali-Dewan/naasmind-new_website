@@ -22,7 +22,7 @@ export const CHARCOAL_THEME_COLORS: SectionColors = {
   flagship: "#F7F8F6",
   disciplines: "#14161A",
   projects: "#F7F8F6",
-  impact: "#0F1115",
+  impact: "#14161A",
   motion: "#F7F8F6",
   process: "#1A1D24",
   capabilities: "#F7F8F6",
