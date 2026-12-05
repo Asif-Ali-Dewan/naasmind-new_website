@@ -28,15 +28,10 @@ create table if not exists public.selected_works (
   slug text unique not null,
   index_label text not null,
   title text not null,
-  category text not null,
+  project_type text not null default 'App',
   tagline text not null,
-  year text not null default '2026',
-  metric text not null,
-  metric_label text not null,
   accent text not null default '#00D664',
   surface_tint text not null default '#ECFDF5',
-  stack text[] not null default '{}',
-  deliverables text[] not null default '{}',
   preview_type text not null default 'laundry',
   image_url text,
   is_published boolean not null default true,
@@ -219,14 +214,14 @@ select * from (values
 ) as v(sort_order, index_label, title, category, year, description, stat, bg, accent, accent_text, image_url)
 where not exists (select 1 from public.key_brands);
 
-insert into public.selected_works (sort_order, slug, index_label, title, category, tagline, year, metric, metric_label, accent, surface_tint, stack, deliverables, preview_type, image_url)
+insert into public.selected_works (sort_order, slug, index_label, title, project_type, tagline, accent, surface_tint, preview_type, image_url)
 values
-  (1, 'ultrawash', '01', 'UltraWash', 'On-Demand App', 'Multi-store laundry pickup, live order tracking & vendor suite.', '2026', '4.9★', 'Store Rating', '#00D664', '#ECFDF5', array['Flutter','Laravel','Stripe','Maps API'], array['iOS & Android Apps','Vendor Dashboard','Admin Panel'], 'laundry', null),
-  (2, 'fintrust', '02', 'FinTrust', 'Fintech Platform', 'Real-time treasury, multi-currency cards & instant payouts.', '2026', '1.8s', 'Transfer Speed', '#2563EB', '#EFF6FF', array['React','TypeScript','Motion','Tailwind'], array['Design System','Web Dashboard','Mobile UI'], 'fintech', null),
-  (3, 'ev-charge', '03', 'EV Charge', 'Smart Mobility', 'Live station availability, route planning & slot reservation.', '2025', '140+', 'Cities Mapped', '#0891B2', '#ECFEFF', array['Flutter','Node.js','GeoJSON','WebSockets'], array['Driver App','Live Map Engine','Operator Portal'], 'ev', null),
-  (4, 'fithome', '04', 'FitHome', 'Health & Motion', 'Adaptive home workouts with 3D form guides & daily streaks.', '2025', '92%', '30-Day Retention', '#EA580C', '#FFF7ED', array['React Native','3D Lottie','HealthKit','Firebase'], array['3D Motion Assets','Mobile App','Wearable Sync'], 'fitness', null),
-  (5, 'bahonx', '05', 'BahonX', 'Logistics SaaS', 'Automated dispatch, rider routing & instant proof of delivery.', '2025', '38%', 'Faster Dispatch', '#059669', '#F0FDF4', array['Next.js','Go','PostgreSQL','Mapbox'], array['Fleet Console','Rider App','API Gateway'], 'logistics', null),
-  (6, 'travelmate', '06', 'TravelMate', 'Travel Experience', 'Visual itinerary builder with one-tap stays and flight sync.', '2024', '60fps', 'Fluid Transitions', '#0284C7', '#F0F9FF', array['Flutter','GraphQL','Motion','Figma'], array['Product Design','Mobile App','Brand Identity'], 'travel', null)
+  (1, 'ultrawash', '01', 'UltraWash', 'iOS & Android Apps', 'Multi-store laundry pickup, live order tracking & vendor suite.', '#00D664', '#ECFDF5', 'laundry', null),
+  (2, 'fintrust', '02', 'FinTrust', 'SaaS & Web', 'Real-time treasury, multi-currency cards & instant payouts.', '#2563EB', '#EFF6FF', 'fintech', null),
+  (3, 'ev-charge', '03', 'EV Charge', 'iOS & Android Apps', 'Live station availability, route planning & slot reservation.', '#0891B2', '#ECFEFF', 'ev', null),
+  (4, 'fithome', '04', 'FitHome', 'App', 'Adaptive home workouts with 3D form guides & daily streaks.', '#EA580C', '#FFF7ED', 'fitness', null),
+  (5, 'bahonx', '05', 'BahonX', 'SaaS', 'Automated dispatch, rider routing & instant proof of delivery.', '#059669', '#F0FDF4', 'logistics', null),
+  (6, 'travelmate', '06', 'TravelMate', 'App', 'Visual itinerary builder with one-tap stays and flight sync.', '#0284C7', '#F0F9FF', 'travel', null)
 on conflict (slug) do nothing;
 
 insert into public.departments (sort_order, slug, name)

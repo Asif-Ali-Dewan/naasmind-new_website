@@ -26,15 +26,10 @@ interface SelectedWorkRow {
   slug: string
   index_label: string
   title: string
-  category: string
+  project_type: string
   tagline: string
-  year: string
-  metric: string
-  metric_label: string
   accent: string
   surface_tint: string
-  stack: string[] | null
-  deliverables: string[] | null
   preview_type: ProjectItem["previewType"]
   image_url: string | null
 }
@@ -44,15 +39,10 @@ function mapSelectedWorkRow(row: SelectedWorkRow): ProjectItem {
     id: row.slug || row.id,
     index: row.index_label,
     title: row.title,
-    category: row.category,
+    projectType: row.project_type || "App",
     tagline: row.tagline,
-    year: row.year,
-    metric: row.metric,
-    metricLabel: row.metric_label,
     accent: row.accent,
     surfaceTint: row.surface_tint,
-    stack: row.stack ?? [],
-    deliverables: row.deliverables ?? [],
     previewType: row.preview_type || "laundry",
     imageUrl: row.image_url,
   }
@@ -105,18 +95,10 @@ function WideProjectCard({ project }: { project: ProjectItem }) {
             {project.tagline}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <span
-              className="inline-flex items-center rounded-lg px-3.5 py-1.5 font-mono text-xs font-bold text-white"
-              style={{ backgroundColor: project.accent }}
-            >
-              {project.metric} {project.metricLabel}
+          <div className="mt-5">
+            <span className="inline-flex items-center rounded-lg bg-[#F4F5F6] px-3 py-1 font-mono text-[11px] font-semibold text-[#111315]">
+              {project.projectType}
             </span>
-            {project.deliverables[0] && (
-              <span className="text-xs font-semibold text-[#111315]">
-                {project.deliverables[0]}
-              </span>
-            )}
           </div>
         </div>
 
@@ -230,6 +212,12 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
                         <p className="mt-2 max-w-md text-sm leading-relaxed text-[#525860]">
                           {project.tagline}
                         </p>
+
+                        <div className="mt-4">
+                          <span className="inline-flex items-center rounded-lg bg-[#F4F5F6] px-3 py-1 font-mono text-[11px] font-semibold text-[#111315]">
+                            {project.projectType}
+                          </span>
+                        </div>
                       </div>
 
                       <div className="mt-6">
