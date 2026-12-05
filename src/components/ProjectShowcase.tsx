@@ -57,16 +57,12 @@ function ProjectVisualStage({
 }) {
   if (project.imageUrl) {
     return (
-      <div
-        className={`w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F7F8F6] ${
-          tall ? "h-64 sm:h-72" : "h-56 sm:h-64"
-        }`}
-      >
+      <div className="w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F7F8F6]">
         <img
           src={project.imageUrl}
           alt={project.title}
           loading="lazy"
-          className="h-full w-full object-cover"
+          className="block h-auto w-full"
         />
       </div>
     )
