@@ -55,25 +55,30 @@ function ProjectVisualStage({
   project: ProjectItem
   tall?: boolean
 }) {
+  if (project.imageUrl) {
+    return (
+      <div
+        className={`w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F7F8F6] ${
+          tall ? "h-64 sm:h-72" : "h-56 sm:h-64"
+        }`}
+      >
+        <img
+          src={project.imageUrl}
+          alt={project.title}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+      </div>
+    )
+  }
+
   return (
     <div
-      className={`w-full overflow-hidden rounded-2xl p-4 sm:p-5 ${
+      className={`w-full overflow-hidden rounded-2xl border border-black/[0.08] ${
         tall ? "h-64 sm:h-72" : "h-56 sm:h-64"
       }`}
-      style={{ backgroundColor: project.accent }}
     >
-      <div className="h-full w-full overflow-hidden rounded-xl border border-black/10 bg-white p-1.5">
-        {project.imageUrl ? (
-          <img
-            src={project.imageUrl}
-            alt={project.title}
-            loading="lazy"
-            className="h-full w-full rounded-lg object-cover"
-          />
-        ) : (
-          <ProjectPreviewArt project={project} expanded />
-        )}
-      </div>
+      <ProjectPreviewArt project={project} expanded />
     </div>
   )
 }
