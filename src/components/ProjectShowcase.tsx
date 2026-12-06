@@ -2,6 +2,7 @@ import { useState } from "react"
 import { motion } from "motion/react"
 import {
   ArrowLeft,
+  ArrowUpRight,
   Briefcase,
   Camera,
   ChevronDown,
@@ -11,6 +12,7 @@ import {
   HeartHandshake,
   Rocket,
   Shirt,
+  ShoppingBag,
   ShoppingCart,
   Truck,
   type LucideIcon,
@@ -32,6 +34,8 @@ interface SelectedWorkRow {
   surface_tint: string
   preview_type: ProjectItem["previewType"]
   image_url: string | null
+  buy_url: string | null
+  details_url: string | null
 }
 
 function mapSelectedWorkRow(row: SelectedWorkRow): ProjectItem {
@@ -45,7 +49,50 @@ function mapSelectedWorkRow(row: SelectedWorkRow): ProjectItem {
     surfaceTint: row.surface_tint,
     previewType: row.preview_type || "laundry",
     imageUrl: row.image_url,
+    buyUrl: row.buy_url,
+    detailsUrl: row.details_url,
   }
+}
+
+function getExternalLinkProps(url?: string | null) {
+  if (!url) return { href: "#contact" }
+  const isExternal = /^https?:\/\//i.test(url)
+  return isExternal
+    ? { href: url, target: "_blank", rel: "noopener noreferrer" }
+    : { href: url }
+}
+
+function ProjectActions({
+  project,
+  className = "",
+}: {
+  project: ProjectItem
+  className?: string
+}) {
+  const buyProps = getExternalLinkProps(project.buyUrl)
+  const detailsProps = getExternalLinkProps(project.detailsUrl)
+
+  return (
+    <div className={`flex flex-wrap items-center gap-2.5 ${className}`}>
+      <a
+        {...buyProps}
+        aria-label={`Buy ${project.title}`}
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#00D664] px-5 text-xs font-semibold text-[#111315] transition-all duration-150 hover:bg-[#00EA6A] active:scale-[0.97]"
+      >
+        <ShoppingBag className="h-3.5 w-3.5" />
+        <span>Buy Now</span>
+      </a>
+
+      <a
+        {...detailsProps}
+        aria-label={`View details for ${project.title}`}
+        className="group inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-black/15 bg-white px-4.5 text-xs font-semibold text-[#111315] transition-all duration-150 hover:border-[#111315] hover:bg-[#111315] hover:text-white active:scale-[0.97]"
+      >
+        <span>View Details</span>
+        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </a>
+    </div>
+  )
 }
 
 function ProjectVisualStage({
@@ -101,6 +148,8 @@ function WideProjectCard({ project }: { project: ProjectItem }) {
               {project.projectType}
             </span>
           </div>
+
+          <ProjectActions project={project} className="mt-7" />
         </div>
 
         <div className="lg:col-span-7">
@@ -223,6 +272,7 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
 
                       <div className="mt-6">
                         <ProjectVisualStage project={project} />
+                        <ProjectActions project={project} className="mt-5" />
                       </div>
                     </article>
                   </BlurFade>

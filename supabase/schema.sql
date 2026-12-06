@@ -34,6 +34,8 @@ create table if not exists public.selected_works (
   surface_tint text not null default '#ECFDF5',
   preview_type text not null default 'laundry',
   image_url text,
+  buy_url text,
+  details_url text,
   is_published boolean not null default true,
   created_at timestamptz not null default now()
 );
