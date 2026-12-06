@@ -18,6 +18,7 @@ interface KeyBrandRow {
   accent: string
   accent_text: string
   image_url: string
+  link_url?: string | null
 }
 
 function mapKeyBrandRow(row: KeyBrandRow): WheelProject {
@@ -32,6 +33,7 @@ function mapKeyBrandRow(row: KeyBrandRow): WheelProject {
     accent: row.accent,
     accentText: row.accent_text,
     image: row.image_url,
+    linkUrl: row.link_url,
   }
 }
 
@@ -46,6 +48,7 @@ interface WheelProject {
   accent: string
   accentText: string
   image: string
+  linkUrl?: string | null
 }
 
 const WHEEL_PROJECTS: WheelProject[] = [
@@ -223,7 +226,13 @@ function WheelCard({
         </div>
 
         <a
-          href="#projects"
+          {...(() => {
+            const raw = item.linkUrl?.trim()
+            if (!raw) return { href: "#projects" }
+            if (raw.startsWith("#") || raw.startsWith("/")) return { href: raw }
+            const href = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
+            return { href, target: "_blank", rel: "noopener noreferrer" }
+          })()}
           aria-label={`Explore ${item.title}`}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#111315] text-white transition-transform duration-150 hover:scale-105 active:scale-[0.96]"
         >

@@ -17,6 +17,7 @@ create table if not exists public.key_brands (
   accent text not null default '#00D664',
   accent_text text not null default '#111315',
   image_url text not null,
+  link_url text,
   is_published boolean not null default true,
   created_at timestamptz not null default now()
 );
