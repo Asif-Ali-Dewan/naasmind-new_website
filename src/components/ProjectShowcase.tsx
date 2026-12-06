@@ -21,6 +21,7 @@ import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
+import { resolveFreshStorageUrl } from "@/lib/supabase"
 
 interface SelectedWorkRow {
   id: string
@@ -46,7 +47,7 @@ function mapSelectedWorkRow(row: SelectedWorkRow): ProjectItem {
     accent: row.accent,
     surfaceTint: row.surface_tint,
     previewType: row.preview_type || "laundry",
-    imageUrl: row.image_url,
+    imageUrl: row.image_url ? resolveFreshStorageUrl(row.image_url) : null,
     detailsUrl: row.details_url,
   }
 }

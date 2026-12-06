@@ -5,6 +5,7 @@ import { BlurFade } from "@/components/ui/blur-fade"
 import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
+import { resolveFreshStorageUrl } from "@/lib/supabase"
 
 interface KeyBrandRow {
   id: string
@@ -32,7 +33,7 @@ function mapKeyBrandRow(row: KeyBrandRow): WheelProject {
     bg: row.bg,
     accent: row.accent,
     accentText: row.accent_text,
-    image: row.image_url,
+    image: resolveFreshStorageUrl(row.image_url),
     linkUrl: row.link_url,
   }
 }
