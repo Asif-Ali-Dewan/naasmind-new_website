@@ -8,7 +8,6 @@ export interface ProjectItem {
   surfaceTint: string
   previewType: "laundry" | "fintech" | "ev" | "fitness" | "logistics" | "travel"
   imageUrl?: string | null
-  buyUrl?: string | null
   detailsUrl?: string | null
 }
 
