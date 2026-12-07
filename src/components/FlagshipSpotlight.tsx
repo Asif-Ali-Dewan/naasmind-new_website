@@ -207,10 +207,13 @@ function WheelCard({
       </div>
 
       {/* Rectangular Project Preview Image */}
-      <div className="h-36 w-full overflow-hidden rounded-2xl bg-white outline-1 outline-black/10 sm:h-40 md:h-44">
+      <div className="h-36 w-full overflow-hidden rounded-2xl bg-[#F3F4F6] outline-1 outline-black/10 sm:h-40 md:h-44">
         <img
           src={item.image}
           alt={item.title}
+          loading={idx <= 1 ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={idx === 0 ? "high" : "auto"}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
       </div>
