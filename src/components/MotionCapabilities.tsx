@@ -19,9 +19,9 @@ interface PillarCard {
 const PILLARS: PillarCard[] = [
   {
     label: "Discipline",
-    title: "Built to hold up in production.",
+    title: "Done right from the start.",
     description:
-      "Clear visual hierarchy, measured motion timing, and clean engineering without unnecessary noise.",
+      "Clean design, smooth animations, and reliable code—built with care so everything works well.",
     capability: "UI Design · Engineering",
     surface: "#FFFFFF",
     text: "#111315",
@@ -31,9 +31,9 @@ const PILLARS: PillarCard[] = [
   },
   {
     label: "Perspective",
-    title: "Designed around real human clarity.",
+    title: "Made easy for every user.",
     description:
-      "Every screen is shaped for fast comprehension across mobile, desktop, and interactive 3D moments.",
+      "Simple, clear screens that feel natural to use on any phone, laptop, or 3D experience.",
     capability: "Mobile & Web · Motion",
     surface: "#146EF5",
     text: "#FFFFFF",
@@ -43,9 +43,9 @@ const PILLARS: PillarCard[] = [
   },
   {
     label: "Growth",
-    title: "Systems that evolve with your product.",
+    title: "Ready to grow with you.",
     description:
-      "Modular components and dependable pipelines so your team can ship faster after launch.",
+      "Flexible building blocks and a clean setup so your team can easily add new features after launch.",
     capability: "Architecture · Scale",
     surface: "#14161A",
     text: "#FFFFFF",

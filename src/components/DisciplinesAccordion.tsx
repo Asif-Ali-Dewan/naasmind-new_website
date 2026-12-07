@@ -12,7 +12,6 @@ const DISCIPLINES = [
     summary:
       "Visual systems, typography, and brand guidelines built to stand apart in crowded markets.",
     deliverables: ["Identity Systems", "Typography & Color", "Design Guidelines", "Launch Assets"],
-    image: "/images/hero-studio.jpg",
   },
   {
     num: "02",
@@ -21,7 +20,6 @@ const DISCIPLINES = [
     summary:
       "High-performance marketing sites, SaaS platforms, and WordPress ecosystems engineered for speed.",
     deliverables: ["React & Next.js", "WordPress Systems", "Design Systems", "CMS Architecture"],
-    image: "/images/project-dashboard.jpg",
   },
   {
     num: "03",
@@ -30,7 +28,6 @@ const DISCIPLINES = [
     summary:
       "Logos that move, 3D product renders, and 60fps micro-interactions that make launches feel alive.",
     deliverables: ["Motion Identity", "3D & CGI Modeling", "Product Films", "Social Motion Kits"],
-    image: "/images/project-mobile.jpg",
   },
   {
     num: "04",
@@ -39,9 +36,159 @@ const DISCIPLINES = [
     summary:
       "Native-feel Flutter and React Native apps with real-time dashboards and seamless UX.",
     deliverables: ["iOS & Android", "Admin Consoles", "API Integration", "App Store Launch"],
-    image: "/images/studio-culture.jpg",
   },
 ]
+
+function DisciplinePreview({ num }: { num: string }) {
+  if (num === "01") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between bg-[#101216] p-5 text-white">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#00D664] font-mono text-xs font-bold text-[#111315]">
+              N
+            </span>
+            <span className="font-mono text-[11px] tracking-wider text-white/60 uppercase">
+              Brand System v2.0
+            </span>
+          </div>
+          <span className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] text-white/70">
+            Geist · Mono
+          </span>
+        </div>
+
+        <div className="grid grid-cols-12 items-end gap-3">
+          <div className="col-span-7 rounded-xl border border-white/10 bg-[#181B22] p-3.5">
+            <div className="text-4xl font-extrabold tracking-tight text-white">Aa</div>
+            <div className="mt-1 font-mono text-[10px] text-white/55">
+              Display &amp; Editorial Hierarchy
+            </div>
+          </div>
+          <div className="col-span-5 grid grid-cols-3 gap-2">
+            <div className="h-14 rounded-lg bg-[#14161A] ring-1 ring-white/15" />
+            <div className="h-14 rounded-lg bg-[#00D664]" />
+            <div className="h-14 rounded-lg bg-[#146EF5]" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (num === "02") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between bg-[#101216] p-5 text-white">
+        <div className="flex items-center justify-between rounded-t-xl border border-white/10 bg-[#181B22] px-3.5 py-2">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-white/30" />
+            <span className="h-2 w-2 rounded-full bg-white/30" />
+            <span className="h-2 w-2 rounded-full bg-white/30" />
+          </div>
+          <span className="font-mono text-[10px] text-white/50">app.naasmind.com</span>
+          <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+        </div>
+
+        <div className="flex-1 rounded-b-xl border-x border-b border-white/10 bg-[#14171D] p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="h-2 w-20 rounded-full bg-[#00D664]" />
+              <div className="mt-2.5 text-sm font-semibold text-white">
+                Web &amp; SaaS Platform
+              </div>
+              <div className="mt-1 text-[11px] text-white/55">99 Lighthouse · Edge SSR</div>
+            </div>
+            <span className="rounded-full bg-[#146EF5] px-3 py-1 font-mono text-[10px] font-semibold text-white">
+              Live
+            </span>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="h-10 rounded-lg border border-white/10 bg-white/[0.04] p-2">
+              <div className="h-1.5 w-8 rounded-full bg-white/40" />
+              <div className="mt-2 h-1.5 w-12 rounded-full bg-[#00D664]/80" />
+            </div>
+            <div className="h-10 rounded-lg border border-white/10 bg-white/[0.04] p-2">
+              <div className="h-1.5 w-10 rounded-full bg-white/40" />
+              <div className="mt-2 h-1.5 w-9 rounded-full bg-[#146EF5]/80" />
+            </div>
+            <div className="h-10 rounded-lg border border-white/10 bg-white/[0.04] p-2">
+              <div className="h-1.5 w-7 rounded-full bg-white/40" />
+              <div className="mt-2 h-1.5 w-11 rounded-full bg-white/70" />
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (num === "03") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between bg-[#101216] p-5 text-white">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[11px] tracking-wider text-white/60 uppercase">
+            Motion Timeline · 60fps
+          </span>
+          <span className="rounded-full bg-[#00D664]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#00EA6A]">
+            3D &amp; Lottie
+          </span>
+        </div>
+
+        {/* Clean 3D / Bezier Motion Graph */}
+        <svg viewBox="0 0 320 96" className="h-24 w-full" fill="none" aria-hidden="true">
+          <line x1="0" y1="76" x2="320" y2="76" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+          <path
+            d="M16 74 C88 74, 108 16, 176 24 C228 30, 256 64, 304 18"
+            stroke="#00D664"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M16 74 C96 50, 148 58, 208 40 C252 28, 276 42, 304 38"
+            stroke="#146EF5"
+            strokeWidth="2"
+            strokeDasharray="4 4"
+            strokeLinecap="round"
+          />
+          <circle cx="176" cy="24" r="5" fill="#00EA6A" />
+          <circle cx="304" cy="18" r="4" fill="#FFFFFF" />
+        </svg>
+
+        <div className="flex items-center justify-between border-t border-white/10 pt-2.5 font-mono text-[10px] text-white/50">
+          <span>00.0s</span>
+          <span>ease(0.22, 1, 0.36, 1)</span>
+          <span>02.4s</span>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-between gap-4 bg-[#101216] p-5 text-white">
+      <div className="flex h-full flex-1 flex-col justify-between rounded-xl border border-white/10 bg-[#181B22] p-3.5">
+        <div className="flex items-center justify-between">
+          <span className="h-2 w-2 rounded-full bg-[#00D664]" />
+          <span className="font-mono text-[10px] text-white/50">iOS · Android</span>
+        </div>
+        <div>
+          <div className="text-xs font-semibold text-white">Flutter Native UI</div>
+          <div className="mt-1 font-mono text-[10px] text-[#00EA6A]">Realtime Sync</div>
+        </div>
+        <div className="space-y-1.5">
+          <div className="h-2 w-full rounded-full bg-white/15" />
+          <div className="h-2 w-3/4 rounded-full bg-[#146EF5]/70" />
+        </div>
+      </div>
+
+      <div className="flex h-full w-28 flex-col justify-between rounded-2xl border border-white/20 bg-[#14161A] p-3">
+        <div className="mx-auto h-1 w-8 rounded-full bg-white/25" />
+        <div className="space-y-2">
+          <div className="h-8 rounded-lg bg-[#00D664]/20 ring-1 ring-[#00D664]/40" />
+          <div className="h-5 rounded-lg bg-white/10" />
+          <div className="h-5 rounded-lg bg-[#146EF5]/30" />
+        </div>
+        <div className="mx-auto h-1 w-6 rounded-full bg-white/20" />
+      </div>
+    </div>
+  )
+}
 
 export function DisciplinesAccordion() {
   const [openNum, setOpenNum] = useState<string>("")
@@ -155,11 +302,7 @@ export function DisciplinesAccordion() {
                               : "bg-white/10 outline-white/25"
                               }`}
                           >
-                            <img
-                              src={item.image}
-                              alt={item.title}
-                              className="h-full w-full object-cover"
-                            />
+                            <DisciplinePreview num={item.num} />
                           </div>
                         </div>
                       </div>
