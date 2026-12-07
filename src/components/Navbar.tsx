@@ -10,8 +10,6 @@ const NAV_LINKS = [
   { label: "Contact", href: "#contact" },
 ] as const
 
-const MOBILE_NAV_LINKS = NAV_LINKS.filter((link) => link.label !== "Home")
-
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
@@ -148,7 +146,7 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Mobile dropdown menu with nav links (excluding Home) + green Hire us button */}
+      {/* Mobile dropdown menu with all nav links + green Hire us button */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -160,7 +158,7 @@ export function Navbar() {
             className="surface-card pointer-events-auto mt-2.5 overflow-hidden rounded-3xl bg-white/95 p-3 backdrop-blur-md md:hidden"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {MOBILE_NAV_LINKS.map((link) => (
+              {NAV_LINKS.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
