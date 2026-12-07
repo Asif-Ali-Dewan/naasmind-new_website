@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { motion, useScroll, useTransform } from "motion/react"
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react"
+import { ArrowUpRight, Mail, MapPin, MessageCircle } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { AtmosphericClouds } from "@/components/ui/atmospheric-clouds"
 import { useThemeColors } from "@/context/ThemeColorContext"
@@ -169,21 +169,26 @@ export function FooterSection() {
 
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="mailto:info@naasmind.com"
+                href="mailto:hello.naasmind@gmail.com"
                 data-cursor="Email Us"
                 className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-[#0B1215] pl-7 pr-6 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
               >
                 <Mail className="h-4 w-4 text-[#38BDF8]" />
-                <span>info@naasmind.com</span>
+                <span>hello.naasmind@gmail.com</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
 
               <a
-                href="tel:+8801772337656"
-                className="inline-flex h-14 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#0B1215] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
+                href="https://wa.me/8801822908830"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="WhatsApp"
+                aria-label="Message +8801822908830 on WhatsApp"
+                className="group inline-flex h-14 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#0B1215] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
               >
-                <Phone className="h-4 w-4" />
-                <span>+880 1772 337656</span>
+                <MessageCircle className="h-4 w-4 text-[#00D664]" />
+                <span>+880 1822 908830</span>
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </div>
