@@ -6,18 +6,32 @@ import { AtmosphericClouds } from "@/components/ui/atmospheric-clouds"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 
+const DEFAULT_PRODUCT_LINKS = [
+  { label: "UltraWash", href: "#projects" },
+  { label: "EV Charging Station", href: "#projects" },
+  { label: "MindBloom", href: "#projects" },
+  { label: "FitHome", href: "#projects" },
+  { label: "Fintrack", href: "#projects" },
+  { label: "NPDF PDF", href: "#projects" },
+  { label: "Tasbeeh Go", href: "#projects" },
+  { label: "Volume Booster", href: "#projects" },
+]
+
+interface FooterProductRow {
+  slug: string
+  title: string
+  details_url?: string | null
+}
+
+function mapFooterProductRow(row: FooterProductRow): { label: string; href: string } {
+  const url = row.details_url?.trim()
+  return {
+    label: row.title,
+    href: url || "#projects",
+  }
+}
+
 const FOOTER_COLUMNS = [
-  {
-    heading: "Products",
-    links: [
-      { label: "UltraWash", href: "#flagship" },
-      { label: "FinTrust", href: "#flagship" },
-      { label: "FitHome", href: "#flagship" },
-      { label: "EV Charge", href: "#flagship" },
-      { label: "BahonX", href: "#projects" },
-      { label: "TravelMate", href: "#projects" },
-    ],
-  },
   {
     heading: "Services",
     links: [
@@ -135,6 +149,18 @@ export function FooterSection() {
     fallbackData: DEFAULT_SOCIAL_LINKS,
     mapRow: mapSocialLinkRow,
   })
+  const { items: productLinks } = useSupabaseTable<
+    FooterProductRow,
+    { label: string; href: string }
+  >({
+    table: "selected_works",
+    select: "slug, title, details_url",
+    orderBy: "sort_order",
+    filterColumn: "is_published",
+    fallbackData: DEFAULT_PRODUCT_LINKS,
+    mapRow: mapFooterProductRow,
+  })
+  const columns = [{ heading: "Products", links: productLinks }, ...FOOTER_COLUMNS]
   const { scrollYProgress } = useScroll({
     target: wordmarkRef,
     offset: ["start end", "end end"],
@@ -197,22 +223,28 @@ export function FooterSection() {
         {/* Multi-Column Directory & Global Studios */}
         <BlurFade delay={0.08} className="grid grid-cols-1 gap-12 border-t border-black/15 py-16 md:grid-cols-12">
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-            {FOOTER_COLUMNS.map((col) => (
+            {columns.map((col) => (
               <div key={col.heading}>
                 <div className="mb-5 font-mono text-xs font-semibold tracking-wider text-[#0B1215]/70 uppercase">
                   {col.heading}
                 </div>
                 <ul className="space-y-3 text-sm font-medium">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-[#0B1215]/90 transition-colors hover:text-white"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
+                  {col.links.map((link) => {
+                    const isExternal = /^https?:\/\//i.test(link.href)
+                    return (
+                      <li key={link.label}>
+                        <a
+                          href={link.href}
+                          {...(isExternal
+                            ? { target: "_blank", rel: "noopener noreferrer" }
+                            : {})}
+                          className="text-[#0B1215]/90 transition-colors hover:text-white"
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             ))}
