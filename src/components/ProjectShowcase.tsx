@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { motion } from "motion/react"
 import {
   ArrowLeft,
@@ -86,18 +86,42 @@ function ProjectActions({
 function ProjectVisualStage({
   project,
   tall = false,
+  priority = false,
 }: {
   project: ProjectItem
   tall?: boolean
+  priority?: boolean
 }) {
+  const imgRef = useRef<HTMLImageElement>(null)
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true)
+    } else {
+      setLoaded(false)
+    }
+  }, [project.imageUrl])
+
   if (project.imageUrl) {
     return (
-      <div className="w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F7F8F6]">
+      <div
+        className={`w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F3F4F6] ${
+          !loaded ? "min-h-[180px] sm:min-h-[220px]" : ""
+        }`}
+      >
         <img
+          ref={imgRef}
           src={project.imageUrl}
           alt={project.title}
-          loading="lazy"
-          className="block h-auto w-full"
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          className={`block h-auto w-full transition-opacity duration-200 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
         />
       </div>
     )
@@ -114,7 +138,13 @@ function ProjectVisualStage({
   )
 }
 
-function WideProjectCard({ project }: { project: ProjectItem }) {
+function WideProjectCard({
+  project,
+  priority = false,
+}: {
+  project: ProjectItem
+  priority?: boolean
+}) {
   return (
     <article className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8 lg:p-10">
       <span className="block font-mono text-[11px] font-medium text-[#868E96]">
@@ -141,7 +171,7 @@ function WideProjectCard({ project }: { project: ProjectItem }) {
         </div>
 
         <div className="lg:col-span-7">
-          <ProjectVisualStage project={project} tall />
+          <ProjectVisualStage project={project} tall priority={priority} />
         </div>
       </div>
     </article>
@@ -217,7 +247,7 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
           {/* Full-Width Staggered Lead Card (01) */}
           {featuredProject && (
             <BlurFade delay={0}>
-              <WideProjectCard project={featuredProject} />
+              <WideProjectCard project={featuredProject} priority />
             </BlurFade>
           )}
 
