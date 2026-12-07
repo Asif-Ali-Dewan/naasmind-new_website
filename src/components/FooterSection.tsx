@@ -195,12 +195,12 @@ export function FooterSection() {
 
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="mailto:hello.naasmind@gmail.com"
+                href="mailto:info@naasmind.com"
                 data-cursor="Email Us"
                 className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-[#0B1215] pl-7 pr-6 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
               >
                 <Mail className="h-4 w-4 text-[#38BDF8]" />
-                <span>hello.naasmind@gmail.com</span>
+                <span>info@naasmind.com</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
 
