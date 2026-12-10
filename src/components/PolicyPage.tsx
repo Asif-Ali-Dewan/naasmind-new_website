@@ -1,36 +1,39 @@
 import { ArrowLeft } from "lucide-react"
 import { motion } from "motion/react"
 import { useThemeColors } from "@/context/ThemeColorContext"
+import { useContactSettings } from "@/hooks/useContactSettings"
 
 interface PolicyPageProps {
   onBackHome: () => void
 }
 
-const POLICY_SECTIONS = [
-  {
-    title: "1. Information We Collect",
-    body: "When you contact Naasmind Limited, apply for a role, or submit a project inquiry, we may collect your name, email address, phone number, portfolio links, and any project details you choose to share.",
-  },
-  {
-    title: "2. How We Use Information",
-    body: "We use your information strictly to respond to project inquiries, evaluate career applications, deliver contracted digital product services, and improve our website performance.",
-  },
-  {
-    title: "3. Data Protection & Retention",
-    body: "We do not sell, rent, or trade your personal information to third parties. Project and recruitment records are retained only as long as necessary for active collaboration or legal compliance.",
-  },
-  {
-    title: "4. Cookies & Analytics",
-    body: "Our site uses minimal technical storage and privacy-respecting telemetry to ensure smooth 60fps rendering, navigation state, and responsive performance across devices.",
-  },
-  {
-    title: "5. Contact Regarding Privacy",
-    body: "If you would like to request access to, correction of, or deletion of your personal data, please email us directly at info@naasmind.com.",
-  },
-]
-
 export function PolicyPage({ onBackHome }: PolicyPageProps) {
   const { colors } = useThemeColors()
+  const contact = useContactSettings()
+
+  const sections = [
+    {
+      title: "1. Information We Collect",
+      body: "When you contact Naasmind Limited, apply for a role, or submit a project inquiry, we may collect your name, email address, phone number, portfolio links, and any project details you choose to share.",
+    },
+    {
+      title: "2. How We Use Information",
+      body: "We use your information strictly to respond to project inquiries, evaluate career applications, deliver contracted digital product services, and improve our website performance.",
+    },
+    {
+      title: "3. Data Protection & Retention",
+      body: "We do not sell, rent, or trade your personal information to third parties. Project and recruitment records are retained only as long as necessary for active collaboration or legal compliance.",
+    },
+    {
+      title: "4. Cookies & Analytics",
+      body: "Our site uses minimal technical storage and privacy-respecting telemetry to ensure smooth 60fps rendering, navigation state, and responsive performance across devices.",
+    },
+    {
+      title: "5. Contact Regarding Privacy",
+      body: `If you would like to request access to, correction of, or deletion of your personal data, please email us directly at ${contact.email}.`,
+    },
+  ]
+
   return (
     <div
       className="min-h-screen text-[#111315] transition-colors duration-300"
@@ -63,7 +66,7 @@ export function PolicyPage({ onBackHome }: PolicyPageProps) {
           </p>
 
           <div className="mt-10 space-y-5">
-            {POLICY_SECTIONS.map((sec) => (
+            {sections.map((sec) => (
               <div key={sec.title} className="surface-card rounded-3xl bg-white p-6 md:p-8">
                 <h2 className="text-lg font-semibold tracking-tight text-[#111315]">
                   {sec.title}
