@@ -126,6 +126,21 @@ create table if not exists public.social_links (
 create index if not exists idx_social_links_active_order
   on public.social_links (is_active, sort_order);
 
+-- 5C. CONTACT SETTINGS TABLE (Editable email, phone/WhatsApp & office locations)
+create table if not exists public.contact_settings (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null default 'default',
+  email text not null,
+  phone_display text not null,
+  whatsapp_number text not null,
+  office_title text not null,
+  office_address text not null,
+  secondary_office_title text,
+  secondary_office_address text,
+  is_active boolean not null default true,
+  updated_at timestamptz not null default now()
+);
+
 -- 6. ENABLE ROW LEVEL SECURITY & READ-ONLY DATA API ACCESS
 alter table public.key_brands enable row level security;
 alter table public.selected_works enable row level security;
@@ -133,6 +148,7 @@ alter table public.departments enable row level security;
 alter table public.employees enable row level security;
 alter table public.careers enable row level security;
 alter table public.social_links enable row level security;
+alter table public.contact_settings enable row level security;
 
 grant usage on schema public to anon, authenticated;
 grant select on
@@ -141,7 +157,8 @@ grant select on
   public.departments,
   public.employees,
   public.careers,
-  public.social_links
+  public.social_links,
+  public.contact_settings
 to anon, authenticated;
 
 drop policy if exists "Public read key_brands" on public.key_brands;
@@ -180,6 +197,12 @@ create policy "Public read social_links"
   to anon, authenticated
   using (is_active = true);
 
+drop policy if exists "Public read contact_settings" on public.contact_settings;
+create policy "Public read contact_settings"
+  on public.contact_settings for select
+  to anon, authenticated
+  using (is_active = true);
+
 -- 7. ENABLE REALTIME UPDATES
 alter table public.key_brands replica identity full;
 alter table public.selected_works replica identity full;
@@ -187,6 +210,7 @@ alter table public.departments replica identity full;
 alter table public.employees replica identity full;
 alter table public.careers replica identity full;
 alter table public.social_links replica identity full;
+alter table public.contact_settings replica identity full;
 
 alter publication supabase_realtime add table public.key_brands;
 alter publication supabase_realtime add table public.selected_works;
@@ -194,6 +218,7 @@ alter publication supabase_realtime add table public.departments;
 alter publication supabase_realtime add table public.employees;
 alter publication supabase_realtime add table public.careers;
 alter publication supabase_realtime add table public.social_links;
+alter publication supabase_realtime add table public.contact_settings;
 
 -- 8. PUBLIC STORAGE BUCKET FOR IMAGES
 insert into storage.buckets (id, name, public)
@@ -279,4 +304,26 @@ values
   (3, 'facebook', 'Facebook', 'https://www.facebook.com/share/1DnEfHRDcx/', 'facebook'),
   (4, 'x', 'X', 'https://x.com/naasmind', 'x'),
   (5, 'dribbble', 'Dribbble', 'https://dribbble.com/naasmind-ltd', 'dribbble')
+on conflict (slug) do nothing;
+
+insert into public.contact_settings (
+  slug,
+  email,
+  phone_display,
+  whatsapp_number,
+  office_title,
+  office_address,
+  secondary_office_title,
+  secondary_office_address
+)
+values (
+  'default',
+  'info@naasmind.com',
+  '+880 1822 908830',
+  '8801822908830',
+  'Dhaka Studio',
+  '2nd Floor, Jabbar Tower, Mirpur 13, Dhaka, Bangladesh',
+  'Global Remote Hub',
+  'Collaborating asynchronously across Asia, Europe, and North America'
+)
 on conflict (slug) do nothing;

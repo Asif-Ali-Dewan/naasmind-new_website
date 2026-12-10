@@ -4,6 +4,7 @@ import { ArrowUpRight, Mail, MapPin, MessageCircle } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { AtmosphericClouds } from "@/components/ui/atmospheric-clouds"
 import { useThemeColors } from "@/context/ThemeColorContext"
+import { useContactSettings } from "@/hooks/useContactSettings"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 
 const DEFAULT_PRODUCT_LINKS = [
@@ -142,6 +143,7 @@ const LETTERS = "NAASMIND".split("")
 export function FooterSection() {
   const wordmarkRef = useRef<HTMLDivElement>(null)
   const { colors } = useThemeColors()
+  const contact = useContactSettings()
   const { items: socialLinks } = useSupabaseTable<SocialLinkRow, SocialLinkItem>({
     table: "social_links",
     orderBy: "sort_order",
@@ -195,25 +197,25 @@ export function FooterSection() {
 
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="mailto:info@naasmind.com"
+                href={`mailto:${contact.email}`}
                 data-cursor="Email Us"
                 className="group inline-flex h-14 items-center gap-2.5 rounded-full bg-[#0B1215] pl-7 pr-6 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
               >
                 <Mail className="h-4 w-4 text-[#38BDF8]" />
-                <span>info@naasmind.com</span>
+                <span>{contact.email}</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
 
               <a
-                href="https://wa.me/8801822908830"
+                href={`https://wa.me/${contact.whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="WhatsApp"
-                aria-label="Message +8801822908830 on WhatsApp"
+                aria-label={`Message ${contact.phoneDisplay} on WhatsApp`}
                 className="group inline-flex h-14 items-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-[#0B1215] transition-transform duration-150 hover:scale-[1.03] active:scale-[0.96]"
               >
                 <MessageCircle className="h-4 w-4 text-[#00D664]" />
-                <span>+880 1822 908830</span>
+                <span>{contact.phoneDisplay}</span>
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
@@ -260,25 +262,29 @@ export function FooterSection() {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0B1215]" />
                 <div>
-                  <div className="text-sm font-semibold text-[#0B1215]">Dhaka Studio</div>
+                  <div className="text-sm font-semibold text-[#0B1215]">{contact.officeTitle}</div>
                   <div className="mt-1 text-xs leading-relaxed text-[#0B1215]/85">
-                    2nd Floor, Jabbar Tower, Mirpur 13, Dhaka, Bangladesh
+                    {contact.officeAddress}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-white/25 p-5 backdrop-blur-xs">
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0B1215]" />
-                <div>
-                  <div className="text-sm font-semibold text-[#0B1215]">Global Remote Hub</div>
-                  <div className="mt-1 text-xs leading-relaxed text-[#0B1215]/85">
-                    Collaborating asynchronously across Asia, Europe, and North America
+            {contact.secondaryOfficeTitle && contact.secondaryOfficeAddress && (
+              <div className="rounded-2xl bg-white/25 p-5 backdrop-blur-xs">
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0B1215]" />
+                  <div>
+                    <div className="text-sm font-semibold text-[#0B1215]">
+                      {contact.secondaryOfficeTitle}
+                    </div>
+                    <div className="mt-1 text-xs leading-relaxed text-[#0B1215]/85">
+                      {contact.secondaryOfficeAddress}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </BlurFade>
 

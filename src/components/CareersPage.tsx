@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowUpRight, Minus, Plus } from "lucide-react"
 import { useThemeColors } from "@/context/ThemeColorContext"
+import { useContactSettings } from "@/hooks/useContactSettings"
 import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 import {
   buildDepartmentTabs,
@@ -351,6 +352,7 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<JobCategory>("All")
   const [openJobId, setOpenJobId] = useState<string>("")
   const { colors } = useThemeColors()
+  const contact = useContactSettings()
 
   useEffect(() => {
     if (
@@ -626,12 +628,12 @@ export function CareersPage({ onBackHome }: CareersPageProps) {
                           <span className="text-xs text-[#525860]">
                             Send your CV &amp; portfolio to{" "}
                             <span className="font-mono font-semibold text-[#111315]">
-                              info@naasmind.com
+                              {contact.email}
                             </span>
                           </span>
 
                           <a
-                            href={`mailto:info@naasmind.com?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                            href={`mailto:${contact.email}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
                             data-cursor="Apply"
                             data-cursor-color={job.accent}
                             className="inline-flex items-center gap-2 rounded-full bg-[#111315] py-2.5 pr-3.5 pl-5 text-xs font-semibold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
