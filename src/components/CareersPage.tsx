@@ -3,15 +3,10 @@ import { AnimatePresence, motion } from "motion/react"
 import { ArrowLeft, ArrowUpRight, Minus, Plus } from "lucide-react"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useContactSettings } from "@/hooks/useContactSettings"
-import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 import {
   buildDepartmentTabs,
   DEFAULT_DEPARTMENTS,
-  mapDepartmentRow,
   resolveDepartmentName,
-  type DepartmentOption,
-  type DepartmentRow,
-  type EmbeddedDepartment,
 } from "@/lib/departments"
 
 export type JobCategory = string
@@ -32,7 +27,7 @@ interface JobOpening {
   accentText: string
 }
 
-const JOB_OPENINGS: JobOpening[] = [
+export const JOB_OPENINGS: JobOpening[] = [
   {
     id: "ui-ux-designer",
     title: "Senior UI/UX & Product Designer",
@@ -269,62 +264,9 @@ interface CareersPageProps {
   onBackHome: () => void
 }
 
-interface CareerRow {
-  id: string
-  slug: string
-  title: string
-  department_id: string
-  department?: EmbeddedDepartment | EmbeddedDepartment[] | null
-  location: string
-  job_type: string
-  level: string
-  compensation: string
-  about: string
-  responsibilities: string[] | null
-  qualifications: string[] | null
-  accent: string
-  accent_text: string
-}
-
-function mapCareerRow(row: CareerRow): JobOpening {
-  const rel = Array.isArray(row.department) ? row.department[0] : row.department
-  return {
-    id: row.slug || row.id,
-    title: row.title,
-    departmentId: row.department_id,
-    category: rel?.name?.trim() || "General",
-    location: row.location,
-    jobType: row.job_type,
-    level: row.level,
-    compensation: row.compensation,
-    about: row.about,
-    responsibilities: row.responsibilities ?? [],
-    qualifications: row.qualifications ?? [],
-    accent: row.accent,
-    accentText: row.accent_text,
-  }
-}
-
 export function CareersPage({ onBackHome }: CareersPageProps) {
-  const { items: supabaseDepartments } = useSupabaseTable<
-    DepartmentRow,
-    DepartmentOption
-  >({
-    table: "departments",
-    orderBy: "sort_order",
-    filterColumn: "is_active",
-    fallbackData: DEFAULT_DEPARTMENTS,
-    mapRow: mapDepartmentRow,
-  })
-
-  const { items: rawJobs } = useSupabaseTable<CareerRow, JobOpening>({
-    table: "careers",
-    select: "*, department:departments(id, slug, name)",
-    orderBy: "sort_order",
-    filterColumn: "is_active",
-    fallbackData: JOB_OPENINGS,
-    mapRow: mapCareerRow,
-  })
+  const supabaseDepartments = DEFAULT_DEPARTMENTS
+  const rawJobs: JobOpening[] = []
 
   const departmentsById = useMemo(
     () => new Map(supabaseDepartments.map((d) => [d.id, d.name])),

@@ -4,39 +4,6 @@ import { ArrowUpRight } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { PirateCaptainWheel } from "@/components/PirateCaptainWheel"
 import { useThemeColors } from "@/context/ThemeColorContext"
-import { useSupabaseTable } from "@/hooks/useSupabaseTable"
-import { resolveFreshStorageUrl } from "@/lib/supabase"
-
-interface KeyBrandRow {
-  id: string
-  index_label: string
-  title: string
-  category: string
-  year: string
-  description: string
-  stat: string
-  bg: string
-  accent: string
-  accent_text: string
-  image_url: string
-  link_url?: string | null
-}
-
-function mapKeyBrandRow(row: KeyBrandRow): WheelProject {
-  return {
-    index: row.index_label,
-    title: row.title,
-    category: row.category,
-    year: row.year,
-    description: row.description,
-    stat: row.stat,
-    bg: row.bg,
-    accent: row.accent,
-    accentText: row.accent_text,
-    image: resolveFreshStorageUrl(row.image_url),
-    linkUrl: row.link_url,
-  }
-}
 
 interface WheelProject {
   index: string
@@ -55,75 +22,82 @@ interface WheelProject {
 const WHEEL_PROJECTS: WheelProject[] = [
   {
     index: "01",
-    title: "UltraWash",
-    category: "On-Demand App",
+    title: "KR Corporation",
+    category: "RMG industry",
     year: "2026",
-    description: "Multi-store laundry pickup, live rider tracking & vendor suite.",
-    stat: "140+ Stores",
-    bg: "#DCFCE7",
+    description:
+      "KR Corporation’s apparel sourcing website, making it easy for buyers to explore services and get a price estimate.",
+    stat: "500K+ Monthly Capacity",
+    bg: "#FFFFFF",
     accent: "#00D664",
     accentText: "#111315",
-    image: "/images/project-mobile.jpg",
+    image: "/images/brands/kr-corporation.jpg",
+    linkUrl: "https://krcorporation.jp/",
   },
   {
     index: "02",
-    title: "FinTrust",
-    category: "Fintech SaaS",
+    title: "Naas Emart",
+    category: "E-commerce platform",
     year: "2026",
-    description: "Real-time treasury telemetry, multi-currency cards & instant payouts.",
-    stat: "1.8s Transfers",
-    bg: "#DBEAFE",
-    accent: "#2563EB",
+    description: "Online store for retailers",
+    stat: "20+ Categories",
+    bg: "#FFFFFF",
+    accent: "#F97316",
     accentText: "#FFFFFF",
-    image: "/images/project-dashboard.jpg",
+    image: "/images/brands/naas-emart.jpg",
+    linkUrl: "https://naasemart.com/",
   },
   {
     index: "03",
-    title: "FitHome",
-    category: "Health & 3D Motion",
-    year: "2025",
-    description: "Adaptive home workouts powered by 3D form guides & wearable sync.",
-    stat: "92% Retention",
-    bg: "#FFEDD5",
-    accent: "#F97316",
+    title: "Lexiva Academy",
+    category: "IELTS preparation platform",
+    year: "2026",
+    description: "IELTS preparation platform",
+    stat: "IELTS Focused",
+    bg: "#FFFFFF",
+    accent: "#2563EB",
     accentText: "#FFFFFF",
-    image: "/images/hero-studio.jpg",
+    image: "/images/brands/lexiva-academy.jpg",
+    linkUrl: "https://lexivaacademy.com/",
   },
   {
     index: "04",
-    title: "EV Charge",
-    category: "Smart Mobility",
+    title: "Naas Fashion",
+    category: "Online Fashion store",
     year: "2025",
-    description: "Live charging station map, smart routing & instant slot booking.",
-    stat: "140+ Cities",
-    bg: "#ECFEFF",
-    accent: "#0891B2",
+    description: "Naas Fashion’s online store for elegant women’s fashion collections",
+    stat: "Online Style Store",
+    bg: "#FFFFFF",
+    accent: "#6D6000",
     accentText: "#FFFFFF",
-    image: "/images/studio-culture.jpg",
+    image: "/images/brands/naas-fashion.jpg",
+    linkUrl: "https://naasfashion.com/",
   },
   {
     index: "05",
-    title: "BahonX",
-    category: "Logistics SaaS",
+    title: "HAJIME",
+    category: "Education & Training Center",
     year: "2025",
-    description: "Automated dispatch, fleet routing & instant proof of delivery.",
-    stat: "38% Faster",
-    bg: "#F3E8FF",
+    description: "Language courses · Study abroad · Work in Japan",
+    stat: "200+ Students in Japan",
+    bg: "#FFFFFF",
     accent: "#6366F1",
     accentText: "#FFFFFF",
-    image: "/images/project-dashboard.jpg",
+    image: "/images/brands/hajime.jpg",
+    linkUrl: "https://hajimeeducation.com.bd/",
   },
   {
     index: "06",
-    title: "TravelMate",
-    category: "Travel Experience",
+    title: "Moula",
+    category: "Departmental Store",
     year: "2024",
-    description: "Visual itinerary builder with one-tap stays and flight sync.",
-    stat: "60fps Fluid",
-    bg: "#FFE4E6",
+    description: "Moula Departmental Store",
+    stat: "POS-Powered Retail",
+    bg: "#FFFFFF",
     accent: "#F43F5E",
     accentText: "#FFFFFF",
-    image: "/images/project-mobile.jpg",
+    image: "/images/brands/moula.jpg",
+    linkUrl: "https://mouladepartmentalshop.com/",
   },
 ]
 
@@ -250,13 +224,7 @@ function WheelCard({
 export function FlagshipSpotlight() {
   const sectionRef = useRef<HTMLDivElement>(null)
   const { colors } = useThemeColors()
-  const { items: brands } = useSupabaseTable<KeyBrandRow, WheelProject>({
-    table: "key_brands",
-    orderBy: "sort_order",
-    filterColumn: "is_published",
-    fallbackData: WHEEL_PROJECTS,
-    mapRow: mapKeyBrandRow,
-  })
+  const brands = WHEEL_PROJECTS
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],

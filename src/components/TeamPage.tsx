@@ -4,15 +4,10 @@ import { ArrowLeft, ArrowUpRight, MapPin } from "lucide-react"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { NumberTicker } from "@/components/ui/number-ticker"
 import { useThemeColors } from "@/context/ThemeColorContext"
-import { useSupabaseTable } from "@/hooks/useSupabaseTable"
 import {
   buildDepartmentTabs,
   DEFAULT_DEPARTMENTS,
-  mapDepartmentRow,
   resolveDepartmentName,
-  type DepartmentOption,
-  type DepartmentRow,
-  type EmbeddedDepartment,
 } from "@/lib/departments"
 
 export interface TeamMember {
@@ -34,7 +29,7 @@ export interface TeamMember {
   accentText: string
 }
 
-const TEAM_MEMBERS: TeamMember[] = [
+export const TEAM_MEMBERS: TeamMember[] = [
   {
     id: "zahin-mahmud",
     name: "Zahin Mahmud",
@@ -165,48 +160,6 @@ const STUDIO_GALLERY = [
   { src: "/images/project-mobile.jpg", alt: "Mobile product testing and motion UI" },
 ]
 
-interface EmployeeRow {
-  id: string
-  slug: string
-  name: string
-  role: string
-  department_id: string
-  department?: EmbeddedDepartment | EmbeddedDepartment[] | null
-  badge_label: string | null
-  location: string
-  experience_label: string | null
-  bio: string
-  skills: string[] | null
-  avatar_url: string | null
-  linkedin_url: string | null
-  portfolio_url: string | null
-  email: string | null
-  accent: string
-  accent_text: string
-}
-
-function mapEmployeeRow(row: EmployeeRow): TeamMember {
-  const rel = Array.isArray(row.department) ? row.department[0] : row.department
-  return {
-    id: row.slug || row.id,
-    name: row.name,
-    role: row.role,
-    departmentId: row.department_id,
-    department: rel?.name?.trim() || "Studio",
-    badgeLabel: row.badge_label,
-    location: row.location,
-    experienceLabel: row.experience_label,
-    bio: row.bio,
-    skills: row.skills ?? [],
-    avatarUrl: row.avatar_url,
-    linkedinUrl: row.linkedin_url,
-    portfolioUrl: row.portfolio_url,
-    email: row.email,
-    accent: row.accent || "#00D664",
-    accentText: row.accent_text || "#111315",
-  }
-}
-
 function getInitials(name: string): string {
   const cleaned = name
     .trim()
@@ -285,25 +238,8 @@ interface TeamPageProps {
 }
 
 export function TeamPage({ onBackHome }: TeamPageProps) {
-  const { items: supabaseDepartments } = useSupabaseTable<
-    DepartmentRow,
-    DepartmentOption
-  >({
-    table: "departments",
-    orderBy: "sort_order",
-    filterColumn: "is_active",
-    fallbackData: DEFAULT_DEPARTMENTS,
-    mapRow: mapDepartmentRow,
-  })
-
-  const { items: rawMembers } = useSupabaseTable<EmployeeRow, TeamMember>({
-    table: "employees",
-    select: "*, department:departments(id, slug, name)",
-    orderBy: "sort_order",
-    filterColumn: "is_published",
-    fallbackData: TEAM_MEMBERS,
-    mapRow: mapEmployeeRow,
-  })
+  const supabaseDepartments = DEFAULT_DEPARTMENTS
+  const rawMembers: TeamMember[] = []
 
   const departmentsById = useMemo(
     () => new Map(supabaseDepartments.map((d) => [d.id, d.name])),

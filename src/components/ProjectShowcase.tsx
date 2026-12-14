@@ -20,37 +20,6 @@ import { NAASMIND_PROJECTS, type ProjectItem } from "@/data/projects"
 import { ProjectPreviewArt } from "@/components/ProjectPreviewArt"
 import { BlurFade } from "@/components/ui/blur-fade"
 import { useThemeColors } from "@/context/ThemeColorContext"
-import { useSupabaseTable } from "@/hooks/useSupabaseTable"
-import { resolveFreshStorageUrl } from "@/lib/supabase"
-
-interface SelectedWorkRow {
-  id: string
-  slug: string
-  index_label: string
-  title: string
-  project_type: string
-  tagline: string
-  accent: string
-  surface_tint: string
-  preview_type: ProjectItem["previewType"]
-  image_url: string | null
-  details_url: string | null
-}
-
-function mapSelectedWorkRow(row: SelectedWorkRow): ProjectItem {
-  return {
-    id: row.slug || row.id,
-    index: row.index_label,
-    title: row.title,
-    projectType: row.project_type || "App",
-    tagline: row.tagline,
-    accent: row.accent,
-    surfaceTint: row.surface_tint,
-    previewType: row.preview_type || "laundry",
-    imageUrl: row.image_url ? resolveFreshStorageUrl(row.image_url) : null,
-    detailsUrl: row.details_url,
-  }
-}
 
 function getExternalLinkProps(url?: string | null) {
   if (!url) return { href: "#contact" }
@@ -202,13 +171,7 @@ interface ProjectShowcaseProps {
 }
 
 export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
-  const { items: projects } = useSupabaseTable<SelectedWorkRow, ProjectItem>({
-    table: "selected_works",
-    orderBy: "sort_order",
-    filterColumn: "is_published",
-    fallbackData: NAASMIND_PROJECTS,
-    mapRow: mapSelectedWorkRow,
-  })
+  const projects = NAASMIND_PROJECTS
   const [showAll, setShowAll] = useState(false)
   const { colors } = useThemeColors()
 

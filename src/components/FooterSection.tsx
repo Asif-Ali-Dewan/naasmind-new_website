@@ -5,32 +5,12 @@ import { BlurFade } from "@/components/ui/blur-fade"
 import { AtmosphericClouds } from "@/components/ui/atmospheric-clouds"
 import { useThemeColors } from "@/context/ThemeColorContext"
 import { useContactSettings } from "@/hooks/useContactSettings"
-import { useSupabaseTable } from "@/hooks/useSupabaseTable"
+import { NAASMIND_PROJECTS } from "@/data/projects"
 
-const DEFAULT_PRODUCT_LINKS = [
-  { label: "UltraWash", href: "#projects" },
-  { label: "EV Charging Station", href: "#projects" },
-  { label: "MindBloom", href: "#projects" },
-  { label: "FitHome", href: "#projects" },
-  { label: "Fintrack", href: "#projects" },
-  { label: "NPDF PDF", href: "#projects" },
-  { label: "Tasbeeh Go", href: "#projects" },
-  { label: "Volume Booster", href: "#projects" },
-]
-
-interface FooterProductRow {
-  slug: string
-  title: string
-  details_url?: string | null
-}
-
-function mapFooterProductRow(row: FooterProductRow): { label: string; href: string } {
-  const url = row.details_url?.trim()
-  return {
-    label: row.title,
-    href: url || "#projects",
-  }
-}
+const DEFAULT_PRODUCT_LINKS = NAASMIND_PROJECTS.map((project) => ({
+  label: project.title,
+  href: project.detailsUrl || "#projects",
+}))
 
 const FOOTER_COLUMNS = [
   {
@@ -61,15 +41,6 @@ interface SocialLinkItem {
   label: string
   href: string
   iconPath: string
-}
-
-interface SocialLinkRow {
-  id: string
-  slug: string
-  label: string
-  href: string
-  icon_key: string | null
-  icon_path: string | null
 }
 
 const SOCIAL_ICON_PATHS: Record<string, string> = {
@@ -113,12 +84,6 @@ const DEFAULT_SOCIAL_LINKS: SocialLinkItem[] = [
     iconPath: SOCIAL_ICON_PATHS.facebook,
   },
   {
-    id: "x",
-    label: "X",
-    href: "https://x.com/naasmind",
-    iconPath: SOCIAL_ICON_PATHS.x,
-  },
-  {
     id: "dribbble",
     label: "Dribbble",
     href: "https://dribbble.com/naasmind-ltd",
@@ -126,42 +91,14 @@ const DEFAULT_SOCIAL_LINKS: SocialLinkItem[] = [
   },
 ]
 
-function mapSocialLinkRow(row: SocialLinkRow): SocialLinkItem {
-  const key = (row.icon_key || row.slug || "").trim().toLowerCase()
-  const resolvedPath =
-    row.icon_path?.trim() || SOCIAL_ICON_PATHS[key] || SOCIAL_ICON_PATHS.globe
-  return {
-    id: row.slug || row.id,
-    label: row.label,
-    href: row.href,
-    iconPath: resolvedPath,
-  }
-}
-
 const LETTERS = "NAASMIND".split("")
 
 export function FooterSection() {
   const wordmarkRef = useRef<HTMLDivElement>(null)
   const { colors } = useThemeColors()
   const contact = useContactSettings()
-  const { items: socialLinks } = useSupabaseTable<SocialLinkRow, SocialLinkItem>({
-    table: "social_links",
-    orderBy: "sort_order",
-    filterColumn: "is_active",
-    fallbackData: DEFAULT_SOCIAL_LINKS,
-    mapRow: mapSocialLinkRow,
-  })
-  const { items: productLinks } = useSupabaseTable<
-    FooterProductRow,
-    { label: string; href: string }
-  >({
-    table: "selected_works",
-    select: "slug, title, details_url",
-    orderBy: "sort_order",
-    filterColumn: "is_published",
-    fallbackData: DEFAULT_PRODUCT_LINKS,
-    mapRow: mapFooterProductRow,
-  })
+  const socialLinks = DEFAULT_SOCIAL_LINKS
+  const productLinks = DEFAULT_PRODUCT_LINKS
   const columns = [{ heading: "Products", links: productLinks }, ...FOOTER_COLUMNS]
   const { scrollYProgress } = useScroll({
     target: wordmarkRef,
