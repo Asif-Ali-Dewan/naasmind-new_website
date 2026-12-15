@@ -54,11 +54,9 @@ function ProjectActions({
 
 function ProjectVisualStage({
   project,
-  tall = false,
   priority = false,
 }: {
   project: ProjectItem
-  tall?: boolean
   priority?: boolean
 }) {
   const imgRef = useRef<HTMLImageElement>(null)
@@ -75,9 +73,8 @@ function ProjectVisualStage({
   if (project.imageUrl) {
     return (
       <div
-        className={`w-full overflow-hidden rounded-2xl border border-black/[0.08] bg-[#F3F4F6] ${
-          !loaded ? "min-h-[180px] sm:min-h-[220px]" : ""
-        }`}
+        className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl border border-black/[0.08] p-3"
+        style={{ backgroundColor: project.surfaceTint || "#F4F5F6" }}
       >
         <img
           ref={imgRef}
@@ -88,7 +85,7 @@ function ProjectVisualStage({
           fetchPriority={priority ? "high" : "auto"}
           onLoad={() => setLoaded(true)}
           onError={() => setLoaded(true)}
-          className={`block h-auto w-full transition-opacity duration-200 ${
+          className={`h-full w-full rounded-xl object-contain transition-opacity duration-200 ${
             loaded ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -97,11 +94,7 @@ function ProjectVisualStage({
   }
 
   return (
-    <div
-      className={`w-full overflow-hidden rounded-2xl border border-black/[0.08] ${
-        tall ? "h-64 sm:h-72" : "h-56 sm:h-64"
-      }`}
-    >
+    <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/[0.08]">
       <ProjectPreviewArt project={project} expanded />
     </div>
   )
@@ -140,7 +133,7 @@ function WideProjectCard({
         </div>
 
         <div className="lg:col-span-7">
-          <ProjectVisualStage project={project} tall priority={priority} />
+          <ProjectVisualStage project={project} priority={priority} />
         </div>
       </div>
     </article>
@@ -230,8 +223,8 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
                   </BlurFade>
                 ) : (
                   <BlurFade key={project.id} delay={0.08 + idx * 0.05} className="h-full">
-                    <article className="flex h-full flex-col justify-between rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8">
-                      <div>
+                    <article className="flex h-full flex-col rounded-2xl border border-black/[0.08] bg-white p-6 sm:p-8">
+                      <div className="flex-1">
                         <span className="block font-mono text-[11px] font-medium text-[#868E96]">
                           {project.index}
                         </span>
@@ -240,7 +233,7 @@ export function ProjectShowcase({ onBackHome }: ProjectShowcaseProps) {
                           {project.title}
                         </h3>
 
-                        <p className="mt-2 max-w-md text-sm leading-relaxed text-[#525860]">
+                        <p className="mt-2 min-h-[2.85rem] max-w-md text-sm leading-relaxed text-[#525860]">
                           {project.tagline}
                         </p>
 
