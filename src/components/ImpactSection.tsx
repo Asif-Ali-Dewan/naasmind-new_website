@@ -41,28 +41,28 @@ const EXPERTISE_COLUMNS = [
 
 const TESTIMONIALS = [
   {
-    name: "Marcus Chen",
-    role: "Product Lead, Singapore",
+    name: "Hannah Lin",
+    role: "Product Manager, VoltWay Singapore",
     quote:
-      "Naasmind turned a complex EV charging workflow into a fast, intuitive mobile experience our drivers love.",
+      "We handed them a rough spec for our EV booking flow. They nailed the wireframes in days and caught edge cases we'd missed.",
   },
   {
-    name: "Sarah Rahman",
-    role: "Founder, UltraWash",
+    name: "Tariq Hasan",
+    role: "Co-Founder, CleanDrop",
     quote:
-      "Their Flutter engineering and motion craft cut our booking friction in half within the first month.",
+      "They simplified our pickup scheduling and got both the mobile app and admin panel live right on schedule.",
   },
   {
-    name: "Daniel Reyes",
-    role: "VP Engineering, FinTrust",
+    name: "David Okafor",
+    role: "Engineering Lead, PayLedger",
     quote:
-      "Clean architecture, zero bloat, and a design system that our internal team adopted immediately.",
+      "When our in-house devs took over the repo, everything was clean and easy to follow—no weird workarounds to untangle.",
   },
   {
-    name: "Amina Karim",
-    role: "Director, FitHome",
+    name: "Samira Rahman",
+    role: "Founder, MoveWell",
     quote:
-      "From 3D workout visuals to mobile polish, Naasmind delivered beyond every milestone.",
+      "The 3D previews gave our fitness app real character, and any mid-sprint tweak was sorted out on a quick call.",
   },
 ]
 
