@@ -7,10 +7,31 @@ import { useThemeColors } from "@/context/ThemeColorContext"
 import { useContactSettings } from "@/hooks/useContactSettings"
 import { NAASMIND_PROJECTS } from "@/data/projects"
 
-const DEFAULT_PRODUCT_LINKS = NAASMIND_PROJECTS.map((project) => ({
+const DEFAULT_PRODUCT_LINKS = NAASMIND_PROJECTS.slice(0, 6).map((project) => ({
   label: project.title,
   href: project.detailsUrl || "#projects",
 }))
+
+function FooterLinkList({ links }: { links: { label: string; href: string }[] }) {
+  return (
+    <ul className="space-y-3 text-sm font-medium">
+      {links.map((link) => {
+        const isExternal = /^https?:\/\//i.test(link.href)
+        return (
+          <li key={link.label}>
+            <a
+              href={link.href}
+              {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="text-[#0B1215]/90 transition-colors hover:text-white"
+            >
+              {link.label}
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
 
 const FOOTER_COLUMNS = [
   {
@@ -98,8 +119,6 @@ export function FooterSection() {
   const { colors } = useThemeColors()
   const contact = useContactSettings()
   const socialLinks = DEFAULT_SOCIAL_LINKS
-  const productLinks = DEFAULT_PRODUCT_LINKS
-  const columns = [{ heading: "Products", links: productLinks }, ...FOOTER_COLUMNS]
   const { scrollYProgress } = useScroll({
     target: wordmarkRef,
     offset: ["start end", "end end"],
@@ -162,29 +181,12 @@ export function FooterSection() {
         {/* Multi-Column Directory & Global Studios */}
         <BlurFade delay={0.08} className="grid grid-cols-1 gap-12 border-t border-black/15 py-16 md:grid-cols-12">
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-            {columns.map((col) => (
+            {[{ heading: "Products", links: DEFAULT_PRODUCT_LINKS }, ...FOOTER_COLUMNS].map((col) => (
               <div key={col.heading}>
                 <div className="mb-5 font-mono text-xs font-semibold tracking-wider text-[#0B1215]/70 uppercase">
                   {col.heading}
                 </div>
-                <ul className="space-y-3 text-sm font-medium">
-                  {col.links.map((link) => {
-                    const isExternal = /^https?:\/\//i.test(link.href)
-                    return (
-                      <li key={link.label}>
-                        <a
-                          href={link.href}
-                          {...(isExternal
-                            ? { target: "_blank", rel: "noopener noreferrer" }
-                            : {})}
-                          className="text-[#0B1215]/90 transition-colors hover:text-white"
-                        >
-                          {link.label}
-                        </a>
-                      </li>
-                    )
-                  })}
-                </ul>
+                <FooterLinkList links={col.links} />
               </div>
             ))}
           </div>
